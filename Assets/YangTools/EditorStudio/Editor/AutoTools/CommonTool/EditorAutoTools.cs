@@ -759,8 +759,9 @@ namespace YangTools
                         maxSize = 2048;
                         break;
                     default:
-                        Debug.LogError("自动设置图片大小失败,UI图片大小不应该大于2048");
-                        return;
+                        maxSize = 2048;
+                        Debug.LogWarning($"UI 图片 {assetPath} 的源尺寸为 {width}×{height}，导入尺寸上限设为 {maxSize}。");
+                        break;
                 }
 
                 textureImporter.maxTextureSize = maxSize;

@@ -14,9 +14,6 @@ public class DamageCheckBehaviour : AutoBehaviour
     [LabelText("检测模式")] public TimeLineCheckType timeLineCheckType; // 单次或间隔检测
     [HideIf("@(timeLineCheckType != TimeLineCheckType.间隔伤害)")]
     [LabelText("间隔时间")] public float intervalTime; // 片段时间间隔
-    [LabelText("伤害类型")]
-    [PropertyTooltip("保留旧配置 当前 ThroughWorld 伤害结算由技能表决定")]
-    public DamageType damageType; // 旧配置的伤害类型
     [LabelText("检测信息")] public CheckConfig checkConfig; // 物理查询参数
 
     private SkillControl castControl; // 当前片段关联的控制器

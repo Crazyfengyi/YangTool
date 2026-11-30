@@ -30,13 +30,13 @@
       → SkillUseAction
           ├─ Timeline → PlayableDirector.Play
           │             → DamageCheckClip / DamageCheckBehaviour
-          └─ 技能树 → DemoSkillExecution
+          └─ 技能树 → DemoSkillExecution（A）或 DemoSkillExecutionB（B）
                        → 攻击动画 → Wait → SkillFlowDamageAction → Wait
   → RoleBase.DamageCheck
   → PhysicsCheckManager → RoleBase.Atk → GameBattleManager.HitProcess
   → 测试靶子 BeHit 记录生命与次数
   → Director.stopped 或 OnBehaviorEnd
-  → SkillControl.SkillEnd
+  → SkillControl.EndExecution
 ```
 
 控制器的 `IsExecuting` 表示执行节点已经启动；请求被接受不等于已经命中。Timeline 使用实际停止事件完成，行为树使用执行结束事件完成。打断会先清除请求，再停止实际执行器，避免被误当作正常完成。
@@ -72,13 +72,42 @@
 
 旧流程在执行器启动时开始技能冷却，已启动的技能结束或打断后再进入公共间隔。整合示例在 Timeline 自然结束时由 `SkillCaster` 开始表配置的冷却，拒绝或打断不会启动本次冷却。
 
+## 技能资源关系
+
+`Skills` 放场景直接绑定的配置、调度树及它们引用的整合技能资产。`Resources/Skills` 放旧技能执行资源，由 `SkillControl` 根据 `ResName` 按名称加载，资源名省略扩展名。
+
+### 旧 ThroughWorld 路径
+
+三个测试配置由 `SkillFlowDemoController` 转为各自的 `RunTimeSkillData` 并提交给 `SkillControl`。请求被接受后，共用的 `DemoSkillScheduler` 启动实际执行器。
+
+| 文件 | 谁使用 | 职责与后续资源 |
+| --- | --- | --- |
+| [TimelineSkill.asset](Skills/TimelineSkill.asset) | 「Timeline 技能」按钮 | 测试技能 `99001`，执行方式为 Timeline，`ResName` 为 `SkillFlowDemoTimeline` |
+| [BehaviorSkill.asset](Skills/BehaviorSkill.asset) | 「行为树 A / B」按钮的 A 分支 | 测试技能 `99002`，执行方式为行为树，`ResName` 为 `DemoSkillExecution` |
+| [BehaviorSkillB.asset](Skills/BehaviorSkillB.asset) | 「行为树 A / B」按钮的 B 分支 | 测试技能 `99003`，执行方式为行为树，`ResName` 为 `DemoSkillExecutionB` |
+| [DemoSkillScheduler.asset](Skills/DemoSkillScheduler.asset) | `Caster` 的 AI 调度行为树 | 通过 `NeedUseSkill` 检查待执行请求，由 `SkillUseAction` 启动 `SkillControl` 已选定的执行器 |
+| [SkillFlowDemoTimeline.playable](Resources/Skills/SkillFlowDemoTimeline.playable) | `SkillControl` 按 `TimelineSkill` 的资源名加载 | 由 Director 播放动画，约 0.8 秒时通过伤害片段执行一次矩形检测 |
+| [DemoSkillExecution.asset](Resources/Skills/DemoSkillExecution.asset) | `SkillControl` 按 `BehaviorSkill` 的资源名加载 | A 的技能执行树，约 0.8 秒时通过 `SkillFlowDamageAction` 检测伤害 |
+| [DemoSkillExecutionB.asset](Resources/Skills/DemoSkillExecutionB.asset) | `SkillControl` 按 `BehaviorSkillB` 的资源名加载 | B 的技能执行树，约 0.3 秒时通过同一个节点检测伤害 |
+
+旧 Timeline 源自 `Skill_1001` 的独立副本，保留动画并使用单次矩形检测。三条旧执行分支的检测范围均为宽 3、高 3、长 3。只有行为树请求的资源名为空时，才会回退至原绑定的技能执行树。
+
+### Battle 整合路径
+
+`IntegratedScheduler` 按 `IntegratedMapping` 提交施法请求。映射把 Luban 技能表行、Battle 技能定义和播放用 Timeline 关联到同一次施法。
+
+| 文件 | 谁使用 | 职责与后续资源 |
+| --- | --- | --- |
+| [IntegratedScheduler.asset](Skills/IntegratedScheduler.asset) | 「表驱动整合技能」按钮通过 `SkillFlowBattleDemo` 启动 | `ThroughWorldBattleSkillAction` 引用 `IntegratedMapping` 和演示用 JSON 技能表，提交请求并等待会话结束 |
+| [IntegratedMapping.asset](Skills/IntegratedMapping.asset) | `ThroughWorldBattleSkillAction` 与角色适配器 | 以 `1002` 查找 Luban 表行，并直接引用 `IntegratedSkill` 和 `IntegratedTimeline` |
+| [IntegratedSkill.asset](Skills/IntegratedSkill.asset) | `SkillCaster` | Battle 技能定义，内部 ID 为 `throughworld_demo_1002`，用于提供目标类型等施法配置 |
+| [IntegratedTimeline.playable](Skills/IntegratedTimeline.playable) | `SkillTimelinePlayer` 根据映射播放 | 编排动画，Battle 效果轨道在 0.5 秒和 0.9 秒通过两个片段调用同一个 `IntegratedDamage` |
+| [IntegratedDamage.asset](Skills/IntegratedDamage.asset) | `IntegratedTimeline` 的两个效果片段 | Battle 直接伤害效果，伤害来源设为技能表，读取本次施法从表行 `1002` 获得的固定伤害和攻击倍率 |
+
 ## 资源与 Inspector 配置
 
-- `DemoManager`：显式绑定施法者、靶子、三个技能配置、四个 Button 和两个 TMP 状态文本；只放置测试需要的战斗与调试绘制管理器。
-- `Caster`：复用现有怪物 Prefab 的模型与 Animator，在本场景中移除正式怪物 AI、移动和寻路组件，替换为 `SkillFlowDemoRole`。`AI调度行为树` 与 `技能执行行为树` 分别绑定两个 BehaviorTree，禁止自动启动、自动循环及停用后保留暂停状态。
-- `DemoSkillScheduler.asset`：手动启动的一轮 AI 技能调度。`Resources/Skills/DemoSkillExecution.asset` 和 `DemoSkillExecutionB.asset`：不同前摇时长的技能序列，两棵树都可用 Behavior Designer 打开。
-- `TimelineSkill.asset`、`BehaviorSkill.asset` 与 `BehaviorSkillB.asset`：独立测试定义，创建与正式入口兼容的临时 `cfg.skill.Skill`，不读取或修改全局技能表。Timeline 按 `Resources/Skills` 下的资源名加载；行为树按 `ResName` 从同一路径加载，仅资源名为空时回退至原绑定树。
-- `Resources/Skills/SkillFlowDemoTimeline.playable`：现有 `Skill_1001` 的独立副本，保留动画，移除不参与对照的特效轨道，将伤害检测设为单次矩形。两种方式的范围参数均为宽 3、高 3、长 3。
+- `DemoManager`：`SkillFlowDemoController` 绑定施法者、靶子、三个旧技能配置与面板控件。`SkillFlowBattleDemo` 绑定整合调度树、Battle 施法器和整合技能按钮。
+- `Caster`：复用怪物 Prefab 的模型与 Animator，由 `SkillFlowDemoRole` 提供演示角色逻辑。旧 AI 调度树、旧技能执行树和 Battle 整合调度树分别使用独立的 BehaviorTree。
 - `DemoUIFont.asset`：使用项目已有 NotoSans 字体源生成的专用 TMP 字体，预填面板中文字与动态状态，避免影响其他界面的字体设置。
 
 ## 测试边界

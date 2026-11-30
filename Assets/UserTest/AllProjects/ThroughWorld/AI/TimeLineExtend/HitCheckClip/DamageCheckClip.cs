@@ -1,41 +1,28 @@
-/** 
- *Copyright(C) 2020 by XCHANGE 
- *All rights reserved. 
- *Author:       YangWork 
- *UnityVersion：2020.3.7f1c1 
- *创建时间:         2021-05-28 
-*/
-using UnityEngine;
-using System.Collections;
-using UnityEngine.Playables;
-using UnityEngine.Timeline;
 using System;
 using Sirenix.OdinInspector;
+using UnityEngine;
+using UnityEngine.Playables;
+using UnityEngine.Timeline;
 
+/// <summary>
+/// 创建使用独立运行状态的伤害检测片段
+/// </summary>
 [LabelText("伤害检测")]
 [Serializable]
 public class DamageCheckClip : AutoClip, ITimelineClipAsset
 {
-    public DamageCheckBehaviour data = new DamageCheckBehaviour();
-    public ClipCaps clipCaps
-    {
-        get { return ClipCaps.None; }
-    }
+    public DamageCheckBehaviour data = new DamageCheckBehaviour(); // 伤害检测配置
+    public ClipCaps clipCaps => ClipCaps.None;
+
+    /// <summary>
+    /// 将本次片段实例绑定到 Director 所在角色
+    /// </summary>
     public override Playable CreatePlayable(PlayableGraph graph, GameObject owner)
     {
-        ScriptPlayable<DamageCheckBehaviour> playable = ScriptPlayable<DamageCheckBehaviour>.Create(graph, data);
-        DamageCheckBehaviour clone = playable.GetBehaviour();
-        clone.bindRole = owner.GetComponent<RoleBase>();
-        clone.Init();
-
+        var playable = ScriptPlayable<DamageCheckBehaviour>.Create(graph, data ?? new DamageCheckBehaviour());
+        var behaviour = playable.GetBehaviour();
+        behaviour.bindRole = owner != null ? owner.GetComponent<RoleBase>() : null;
+        behaviour.Init();
         return playable;
     }
-    ///// <summary>
-    ///// 创建clip在轨道上--反射调用
-    ///// </summary>
-    //public static TimelineClip CreateClip(TrackAsset trackAsset)
-    //{
-    //    TimelineClip info = trackAsset.CreateClip<DamageCheckClip>();
-    //    return info;
-    //}
 }

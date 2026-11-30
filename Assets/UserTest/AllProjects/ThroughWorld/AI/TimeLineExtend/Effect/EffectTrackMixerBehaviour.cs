@@ -1,35 +1,28 @@
-using System;
-using UnityEngine;
 using UnityEngine.Playables;
-using UnityEngine.Timeline;
 
 namespace TimelineExtend
 {
+    /// <summary>
+    /// æ ¹æ®è½¨é“ç»‘å®šå’Œæ··åˆæƒé‡ç®¡ç†ç‰¹æ•ˆå®ä¾‹
+    /// </summary>
     public class EffectTrackMixerBehaviour : PlayableBehaviour
     {
         /// <summary>
-        /// ¸Ãº¯ÊıÔÚÔËĞĞÊ±ºÍ±à¼­Ê±µ÷ÓÃ,ÔÚÉèÖÃÊôĞÔÖµÊ±Çë¼Ç×¡ÕâÒ»µã¡£
+        /// æ›´æ–°æœ‰æ•ˆç‰‡æ®µå¹¶æ¸…ç†ç¦»å¼€çš„ç‰‡æ®µ
         /// </summary>
         public override void ProcessFrame(Playable playable, FrameData info, object playerData)
         {
-            RoleBase trackBinding = playerData as RoleBase;
-
-            if (!trackBinding)
-                return;
-
-            int inputCount = playable.GetInputCount();
-
-            for (int i = 0; i < inputCount; i++)
+            var binding = playerData as RoleBase;
+            for (int i = 0; i < playable.GetInputCount(); i++)
             {
-                float inputWeight = playable.GetInputWeight(i);
-                ScriptPlayable<EffectTrackBehaviour> inputPlayable = (ScriptPlayable<EffectTrackBehaviour>)playable.GetInput(i);
-                EffectTrackBehaviour input = inputPlayable.GetBehaviour();
-                if (input.effect && inputWeight == 0)
-                {
-                    input.Destory();
-                }
+                var input = playable.GetInput(i);
+                if (!input.IsValid() || input.GetPlayableType() != typeof(EffectTrackBehaviour)) continue;
+                var effect = ((ScriptPlayable<EffectTrackBehaviour>)input).GetBehaviour();
+                if (playable.GetInputWeight(i) > 0f && info.effectiveWeight > 0f)
+                    effect.Evaluate(binding, input.GetTime());
+                else
+                    effect.Deactivate();
             }
-
         }
     }
 }

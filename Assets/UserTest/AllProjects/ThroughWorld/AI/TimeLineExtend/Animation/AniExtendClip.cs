@@ -1,72 +1,55 @@
-/** 
- *Copyright(C) 2020 by XCHANGE 
- *All rights reserved. 
- *Author:       YangWork 
- *UnityVersion：2020.3.7f1c1 
- *创建时间:         2021-06-09 
-*/
-using UnityEngine;
-using System.Collections;
-using UnityEngine.Timeline;
-using UnityEngine.Playables;
 using Sirenix.OdinInspector;
+using UnityEngine;
+using UnityEngine.Playables;
+using UnityEngine.Timeline;
 
 namespace TimelineExtend
 {
+    /// <summary>
+    /// 按导演所属角色选择动画 并保留原生动画播放图
+    /// </summary>
     public class AniExtendClip : AnimationPlayableAsset
     {
-        [InfoBox("请只更改最后4个属性和第一个属性,无视其他属性")]
-        [LabelText("目标动画")]
-        /// <summary>
-        /// 目标动画
-        /// </summary>
-        public AnimationClip defaultAni;
-        [LabelText("备用动画名称")]
-        /// <summary>
-        /// 备用动画
-        /// </summary>
-        public string reserveAniName;
+        [LabelText("目标动画")] public AnimationClip defaultAni; // 优先匹配的动画
+        [LabelText("备用动画名称")] public string reserveAniName; // 动画控制器中的备用片段名
 
+        /// <summary>
+        /// 构图时使用本次匹配的动画 随后恢复序列化配置
+        /// </summary>
         public override Playable CreatePlayable(PlayableGraph graph, GameObject go)
         {
-            RoleBase role = go.GetComponent<RoleBase>();
-            if (role)
+            var original = clip;
+            var animator = go != null ? go.GetComponent<RoleBase>()?.Animator : null;
+            var resolved = Resolve(animator, original);
+            if (resolved == original) return base.CreatePlayable(graph, go);
+
+            try
             {
-                bool haveThisAni = false;
-                RuntimeAnimatorController runtimeAniController = role.Animator.runtimeAnimatorController;
-                AnimationClip[] clips = runtimeAniController.animationClips;
+                clip = resolved;
+                return base.CreatePlayable(graph, go);
+            }
+            finally
+            {
+                clip = original;
+            }
+        }
 
-                if (defaultAni != null)
-                {
-                    for (int i = 0; i < clips.Length; i++)
-                    {
-                        if (clips[i] == defaultAni)
-                        {
-                            haveThisAni = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (haveThisAni)
-                {
-                    clip = defaultAni;
-                }
-                else
-                {
-                    //尝试找到备用动画
-                    for (int i = 0; i < clips.Length; i++)
-                    {
-                        if (clips[i].name.Equals(reserveAniName))
-                        {
-                            clip = clips[i];
-                            break;
-                        }
-                    }
-                }
+        /// <summary>
+        /// 优先使用目标动画 其次按名称找备用动画
+        /// </summary>
+        private AnimationClip Resolve(Animator animator, AnimationClip original)
+        {
+            if (animator == null || animator.runtimeAnimatorController == null) return original;
+            AnimationClip fallback = null;
+            foreach (var candidate in animator.runtimeAnimatorController.animationClips)
+            {
+                if (candidate == null) continue;
+                if (candidate == defaultAni) return candidate;
+                if (fallback == null && !string.IsNullOrEmpty(reserveAniName) && candidate.name == reserveAniName)
+                    fallback = candidate;
             }
 
-            return base.CreatePlayable(graph, go);
+            return fallback != null ? fallback : original;
         }
     }
 }

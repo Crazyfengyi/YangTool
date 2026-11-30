@@ -1,47 +1,19 @@
-/** 
- *Copyright(C) 2020 by XCHANGE 
- *All rights reserved. 
- *Author:       YangWork 
- *UnityVersion：2020.3.7f1c1 
- *创建时间:         2021-06-04 
-*/
-using UnityEngine;
-using System.Collections;
-using UnityEngine.Playables;
 using System;
-using UnityEngine.UI;
-using Sirenix.OdinInspector;
+using UnityEngine.Playables;
 
 /// <summary>
-/// 不要直接使用基类
+/// 保存各播放实例的触发状态
 /// </summary>
 [Serializable]
 public class AutoBehaviour : PlayableBehaviour
 {
-    //是否触发
-    protected bool isTrigger;
+    protected bool isTrigger; // 当前实例是否已触发
+
+    /// <summary>
+    /// 在构建播放图时初始化实例状态
+    /// </summary>
     public virtual void Init()
     {
-        
-    }
-    //TimeLine开始时执行
-    public override void OnGraphStart(Playable playable)
-    {
-    }
-    //TimeLine停止时执行
-    public override void OnGraphStop(Playable playable)
-    {
-    }
-    //进入区域时(或者编辑器下在区域内恢复(暂停))
-    public override void OnBehaviourPlay(Playable playable, FrameData info)
-    {
-        base.OnBehaviourPlay(playable, info);
-        isTrigger = false;
-    }
-    //离开区域时(或者编辑器下在区域内暂停)
-    public override void OnBehaviourPause(Playable playable, FrameData info)
-    {
-        base.OnBehaviourPause(playable, info);
         isTrigger = false;
     }
 }

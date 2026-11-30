@@ -98,11 +98,11 @@
 
 | 文件 | 谁使用 | 职责与后续资源 |
 | --- | --- | --- |
-| [IntegratedScheduler.asset](Skills/IntegratedScheduler.asset) | 「表驱动整合技能」按钮通过 `SkillFlowBattleDemo` 启动 | `ThroughWorldBattleSkillAction` 引用 `IntegratedMapping` 和演示用 JSON 技能表，提交请求并等待会话结束 |
-| [IntegratedMapping.asset](Skills/IntegratedMapping.asset) | `ThroughWorldBattleSkillAction` 与角色适配器 | 以 `1002` 查找 Luban 表行，并直接引用 `IntegratedSkill` 和 `IntegratedTimeline` |
-| [IntegratedSkill.asset](Skills/IntegratedSkill.asset) | `SkillCaster` | Battle 技能定义，内部 ID 为 `throughworld_demo_1002`，用于提供目标类型等施法配置 |
-| [IntegratedTimeline.playable](Skills/IntegratedTimeline.playable) | `SkillTimelinePlayer` 根据映射播放 | 编排动画，Battle 效果轨道在 0.5 秒和 0.9 秒通过两个片段调用同一个 `IntegratedDamage` |
-| [IntegratedDamage.asset](Skills/IntegratedDamage.asset) | `IntegratedTimeline` 的两个效果片段 | Battle 直接伤害效果，伤害来源设为技能表，读取本次施法从表行 `1002` 获得的固定伤害和攻击倍率 |
+| [IntegratedScheduler.asset](Skills/New/IntegratedScheduler.asset) | 「表驱动整合技能」按钮通过 `SkillFlowBattleDemo` 启动 | `ThroughWorldBattleSkillAction` 引用 `IntegratedMapping` 和演示用 JSON 技能表，提交请求并等待会话结束 |
+| [IntegratedMapping.asset](Skills/New/IntegratedMapping.asset) | `ThroughWorldBattleSkillAction` 与角色适配器 | 以 `1002` 查找 Luban 表行，并直接引用 `IntegratedSkill` 和 `IntegratedTimeline` |
+| [IntegratedSkill.asset](Skills/New/IntegratedSkill.asset) | `SkillCaster` | Battle 技能定义，内部 ID 为 `throughworld_demo_1002`，用于提供目标类型等施法配置 |
+| [IntegratedTimeline.playable](Skills/New/IntegratedTimeline.playable) | `SkillTimelinePlayer` 根据映射播放 | 编排动画，Battle 效果轨道在 0.5 秒和 0.9 秒通过两个片段调用同一个 `IntegratedDamage` |
+| [IntegratedDamage.asset](Skills/New/IntegratedDamage.asset) | `IntegratedTimeline` 的两个效果片段 | Battle 直接伤害效果，伤害来源设为技能表，读取本次施法从表行 `1002` 获得的固定伤害和攻击倍率 |
 
 ## 资源与 Inspector 配置
 

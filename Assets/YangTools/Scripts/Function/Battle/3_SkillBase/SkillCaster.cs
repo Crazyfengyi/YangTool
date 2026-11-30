@@ -36,6 +36,7 @@ public class SkillCaster : MonoBehaviour
 
     // 按技能记录基于游戏时间的冷却结束时刻
     private readonly Dictionary<SkillDefinition, float> cooldownEndTimes = new Dictionary<SkillDefinition, float>();
+    private readonly Dictionary<int, float> tableCooldownEndTimes = new Dictionary<int, float>();
     // 当前施法协程句柄
     private Coroutine castingRoutine;
     // 等待动画事件生效的技能请求
@@ -254,12 +255,14 @@ public class SkillCaster : MonoBehaviour
             }
         }
 
-        if (request.Skill.Cost != null && resource != null)
+        float cost = request.ResourceCostOverride ?? (request.Skill.Cost != null ? request.Skill.Cost.Resource : 0f);
+        if (resource != null && !resource.TryCost(cost))
         {
-            resource.TryCost(request.Skill.Cost.Resource);
+            OnCastFailed?.Invoke(request.Skill, SkillCastFailReason.NotEnoughResource);
+            return false;
         }
 
-        session = new SkillCastSession(++castSessionSeed, request.Skill);
+        session = new SkillCastSession(++castSessionSeed, request.Skill, request.TableSkillId);
         activeSession = session;
         OnCastSessionStarted?.Invoke(session);
 
@@ -284,11 +287,21 @@ public class SkillCaster : MonoBehaviour
     }
 
     /// <summary>
+    /// 取得技能表编号对应的剩余冷却秒数。
+    /// </summary>
+    public float GetCooldownRemaining(int tableSkillId)
+    {
+        return tableCooldownEndTimes.TryGetValue(tableSkillId, out float endTime)
+            ? Mathf.Max(0f, endTime - Time.time) : 0f;
+    }
+
+    /// <summary>
     /// 在明确重置战斗状态时清除该施法器的技能冷却
     /// </summary>
     public void ResetCooldowns()
     {
         cooldownEndTimes.Clear();
+        tableCooldownEndTimes.Clear();
     }
 
     /// <summary>
@@ -373,7 +386,7 @@ public class SkillCaster : MonoBehaviour
             }
             yield return new WaitUntil(() => session.IsCompleted || !timelinePlayer.IsPlaying);
             if (session.IsCompleted) yield break;
-            if (request.SourceWeapon == null) StartCooldown(skill, request.CooldownOverride);
+            if (request.SourceWeapon == null) StartCooldown(request);
             session.IsCompleted = true;
             if (activeSession == session) activeSession = null;
             castingRoutine = null;
@@ -408,7 +421,7 @@ public class SkillCaster : MonoBehaviour
         if (session.IsCompleted) yield break;
         if (request.SourceWeapon == null)
         {
-            StartCooldown(skill);
+            StartCooldown(request);
         }
         session.IsCompleted = true;
         if (activeSession == session)
@@ -484,7 +497,7 @@ public class SkillCaster : MonoBehaviour
         session.WasInterrupted = !succeeded;
         activeSession = null;
         castingRoutine = null;
-        if (succeeded && request.SourceWeapon == null) StartCooldown(request.Skill, request.CooldownOverride);
+        if (succeeded && request.SourceWeapon == null) StartCooldown(request);
         ReleaseExecutor();
         if (succeeded) OnCastCompleted?.Invoke(request.Skill);
         OnCastSessionCompleted?.Invoke(session);
@@ -510,13 +523,14 @@ public class SkillCaster : MonoBehaviour
     /// <summary>
     /// 按当前游戏时间记录技能冷却结束时刻
     /// </summary>
-    /// <param name="skill">本次操作的技能定义</param>
-    private void StartCooldown(SkillDefinition skill, float? duration = null)
+    /// <param name="request">本次施法请求</param>
+    private void StartCooldown(SkillCastRequest request)
     {
-        if (skill != null && (duration ?? skill.Cooldown) > 0f)
-        {
-            cooldownEndTimes[skill] = Time.time + (duration ?? skill.Cooldown);
-        }
+        float duration = request.CooldownOverride ?? request.Skill.Cooldown;
+        if (duration <= 0f) return;
+        float endTime = Time.time + duration;
+        if (request.TableSkillId.HasValue) tableCooldownEndTimes[request.TableSkillId.Value] = endTime;
+        else cooldownEndTimes[request.Skill] = endTime;
     }
 
     /// <summary>
@@ -540,13 +554,16 @@ public class SkillCaster : MonoBehaviour
             return SkillCastFailReason.AlreadyCasting;
         }
 
-        if (request.SourceWeapon == null && GetCooldownRemaining(request.Skill) > 0f)
+        float cooldown = request.TableSkillId.HasValue
+            ? GetCooldownRemaining(request.TableSkillId.Value) : GetCooldownRemaining(request.Skill);
+        if (request.SourceWeapon == null && cooldown > 0f)
         {
             return SkillCastFailReason.OnCooldown;
         }
 
-        float cost = request.Skill.Cost != null ? request.Skill.Cost.Resource : 0f;
-        if (resource != null && !resource.HasEnough(cost))
+        float cost = request.ResourceCostOverride ?? (request.Skill.Cost != null ? request.Skill.Cost.Resource : 0f);
+        if ((request.ResourceCostOverride.HasValue && cost > 0f && resource == null)
+            || (resource != null && !resource.HasEnough(cost)))
         {
             return SkillCastFailReason.NotEnoughResource;
         }

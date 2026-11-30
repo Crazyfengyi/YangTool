@@ -8,7 +8,8 @@ using BehaviorDesigner.Runtime;
 [TaskCategory("ThroughWorld/技能")]
 public sealed class ThroughWorldBattleSkillAction : Action
 {
-    [LabelText("技能映射")] public ThroughWorldBattleSkill mapping; // 对应技能表与时间线
+    [LabelText("技能编号")] public int skillId;
+    [UnityEngine.HideInInspector] public ThroughWorldBattleSkill mapping; // 兼容已有行为树资源
     public SharedGameObject target; // 可选显式目标 默认使用角色当前目标
     public UnityEngine.TextAsset demoTable; // 独立演示可指定 Luban JSON 正式使用已加载的表
     private ThroughWorldBattleAdapter adapter; // 当前角色适配器
@@ -22,15 +23,16 @@ public sealed class ThroughWorldBattleSkillAction : Action
         adapter = GetComponent<ThroughWorldBattleAdapter>();
         RoleBase role = GetComponent<RoleBase>();
         session = null;
-        if (adapter == null || role == null || mapping == null) return;
+        if (adapter == null || role == null) return;
+        int selectedSkillId = skillId != 0 ? skillId : mapping != null ? mapping.skillId : 0;
         var selectedTarget = target != null && target.Value != null ? target.Value : role.Target;
-        if (demoTable == null) adapter.TryCast(mapping, selectedTarget, out session, Owner);
+        if (demoTable == null) adapter.TryCast(selectedSkillId, selectedTarget, out session, Owner);
         else
         {
             try
             {
                 var table = new cfg.skill.TbSkill(SimpleJSON.JSON.Parse(demoTable.text));
-                adapter.TryCast(mapping, table.GetOrDefault(mapping.skillId), selectedTarget, out session, Owner);
+                adapter.TryCast(selectedSkillId, table.GetOrDefault(selectedSkillId), selectedTarget, out session, Owner);
             }
             catch (System.Exception exception)
             {

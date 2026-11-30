@@ -48,6 +48,30 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
     }
 
     /// <summary>
+    /// 根据技能编号读取技能表并提交整合技能。
+    /// </summary>
+    public bool TryCast(int skillId, GameObject target, out SkillCastSession session, Behavior scheduler = null)
+    {
+        session = null;
+        if (GameTableManager.Instance == null || GameTableManager.Instance.Tables == null)
+            return Reject(skillId, "技能表未初始化");
+        return TryCast(skillId, GameTableManager.Instance.Tables.TbSkill.GetOrDefault(skillId), target, out session, scheduler);
+    }
+
+    /// <summary>
+    /// 根据已读取的表行加载技能映射并提交施法。
+    /// </summary>
+    public bool TryCast(int skillId, cfg.skill.Skill table, GameObject target, out SkillCastSession session, Behavior scheduler = null)
+    {
+        session = null;
+        if (table == null || table.Id != skillId) return Reject(skillId, "技能表行缺失或编号不符");
+        if (string.IsNullOrWhiteSpace(table.ResName)) return Reject(skillId, "映射资源地址为空");
+        var mapping = Resources.Load<ThroughWorldBattleSkill>(table.ResName);
+        if (mapping == null) return Reject(skillId, $"无法加载技能映射 {table.ResName}");
+        return TryCast(mapping, table, target, out session, scheduler);
+    }
+
+    /// <summary>
     /// 根据技能表与映射提交一次独立 Battle 施法会话
     /// </summary>
     public bool TryCast(ThroughWorldBattleSkill mapping, GameObject target, out SkillCastSession session, Behavior scheduler = null)
@@ -68,8 +92,10 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
         session = null;
         if (role == null || caster == null || mapping == null || mapping.skill == null)
             return Reject(mapping, "角色、施法器或技能定义缺失");
-        if (table == null || table.Atk == null || table.Id != mapping.skillId)
-            return Reject(mapping, "技能表行缺失、编号不符或未配置伤害");
+        if (table == null || table.Atk == null)
+            return Reject(table != null ? table.Id : mapping.skillId, "技能表行缺失或未配置伤害");
+        if (table.ResourceCost < 0f || float.IsNaN(table.ResourceCost ?? 0f) || float.IsInfinity(table.ResourceCost ?? 0f))
+            return Reject(table.Id, "资源消耗必须为非负有限数值");
 
         ISkillCastExecutor executor = null;
         switch (table.TimelineORbehavior)
@@ -77,19 +103,19 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
             case 0:
                 var player = caster.GetComponent<SkillTimelinePlayer>();
                 if (mapping.timeline == null || player == null || !player.CanPlay(mapping.timeline))
-                    return Reject(mapping, "Timeline 资源或执行器不可用");
+                    return Reject(table.Id, "Timeline 资源或执行器不可用");
                 break;
             case 1:
                 if (mapping.behaviorTree == null || treeExecutor == null)
-                    return Reject(mapping, "缺少技能执行树资源或组件");
+                    return Reject(table.Id, "缺少技能执行树资源或组件");
                 if (treeExecutor.ConflictsWith(role, scheduler, mapping.behaviorTree))
-                    return Reject(mapping, "技能执行树与调度树或旧技能树冲突");
+                    return Reject(table.Id, "技能执行树与调度树或旧技能树冲突");
                 executor = treeExecutor.Create(mapping.behaviorTree);
                 if (!executor.CanBegin())
-                    return Reject(mapping, "技能执行树不可用，请检查组件、根节点及专用执行树设置");
+                    return Reject(table.Id, "技能执行树不可用，请检查组件、根节点及专用执行树设置");
                 break;
             default:
-                return Reject(mapping, $"不支持的 TimelineORbehavior 值 {table.TimelineORbehavior}");
+                return Reject(table.Id, $"不支持的 TimelineORbehavior 值 {table.TimelineORbehavior}");
         }
         caster.AddSkill(mapping.skill);
         Vector3 origin = caster.GetOriginPosition();
@@ -98,11 +124,13 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
         return caster.TryCast(new SkillCastRequest
         {
             Skill = mapping.skill,
+            TableSkillId = table.Id,
             Timeline = table.TimelineORbehavior == 0 ? mapping.timeline : null,
             Executor = executor,
             TableDamage = new SkillTableDamage(table.Atk.Num, table.Atk.Percent),
             RangeOverride = table.AtkRang,
             CooldownOverride = table.Cd,
+            ResourceCostOverride = table.ResourceCost ?? 0f,
             Target = target,
             Point = point,
             Direction = direction.sqrMagnitude > 0 ? direction.normalized : transform.forward
@@ -114,7 +142,15 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
     /// </summary>
     private bool Reject(ThroughWorldBattleSkill mapping, string reason)
     {
-        Debug.LogWarning($"ThroughWorld Battle 技能 {mapping?.skillId}：{reason}", this);
+        return Reject(mapping != null ? mapping.skillId : 0, reason);
+    }
+
+    /// <summary>
+    /// 根据技能编号记录施法请求被拒绝的原因。
+    /// </summary>
+    private bool Reject(int skillId, string reason)
+    {
+        Debug.LogWarning($"ThroughWorld Battle 技能 {skillId}：{reason}", this);
         return false;
     }
 

@@ -30,7 +30,9 @@
     "exchange_column": {
       "id": 10001,
       "num": 0
-    }
+    },
+    "iconAddress": "",
+    "resourceCost": 0
   },
   {
     "id": 1001,
@@ -63,7 +65,9 @@
     "exchange_column": {
       "id": 10001,
       "num": 0
-    }
+    },
+    "iconAddress": "",
+    "resourceCost": 0
   },
   {
     "id": 1002,
@@ -76,7 +80,7 @@
     "atkRang": 2,
     "cd": 5,
     "timelineORbehavior": 0,
-    "resName": "Skill_1002",
+    "resName": "Skills/IntegratedMappings/TimelineSkillMapping",
     "batch_useable": false,
     "quality": 1,
     "exchange_stream": {
@@ -96,7 +100,9 @@
     "exchange_column": {
       "id": 10001,
       "num": 0
-    }
+    },
+    "iconAddress": "",
+    "resourceCost": 0
   },
   {
     "id": 1003,
@@ -109,7 +115,7 @@
     "atkRang": 2,
     "cd": 5,
     "timelineORbehavior": 1,
-    "resName": "IntegratedBehaviorExecution",
+    "resName": "Skills/IntegratedMappings/BehaviorSkillMapping",
     "batch_useable": false,
     "quality": 1,
     "exchange_stream": {
@@ -129,6 +135,8 @@
     "exchange_column": {
       "id": 10001,
       "num": 0
-    }
+    },
+    "iconAddress": "",
+    "resourceCost": 0
   }
 ]

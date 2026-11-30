@@ -17,7 +17,6 @@ public sealed class SkillFlowBattleDemo : MonoBehaviour
     [SerializeField] private TMP_Text label; // 状态文本
     [SerializeField] private Button interruptButton; // 同一面板的打断入口
     [SerializeField] private Button resetButton; // 同一面板的重置入口
-    [SerializeField] private SkillFlowDemoRole role; // 旧技能流程状态
     private SkillCastSession current; // 最近一次施法会话
     private BehaviorTree activeDispatch;
 
@@ -59,10 +58,10 @@ public sealed class SkillFlowBattleDemo : MonoBehaviour
     /// </summary>
     private void Dispatch(BehaviorTree tree)
     {
-        if (tree == null || IsCasting || role.SkillControl.NeedUseSkill) return;
+        if (tree == null || IsCasting) return;
         current = null;
         activeDispatch = tree;
-        label.text = "整合技能 / AI 调度中";
+        label.text = "技能 / AI 调度中";
         tree.EnableBehavior();
     }
 
@@ -72,7 +71,7 @@ public sealed class SkillFlowBattleDemo : MonoBehaviour
     private void OnStarted(SkillCastSession session)
     {
         current = session;
-        label.text = activeDispatch == behaviorIntegrationTree ? "整合技能 / 行为树执行中" : "整合技能 / Timeline 执行中";
+        label.text = activeDispatch == behaviorIntegrationTree ? "技能 / 行为树执行中" : "技能 / 时间线执行中";
     }
 
     /// <summary>
@@ -81,7 +80,7 @@ public sealed class SkillFlowBattleDemo : MonoBehaviour
     private void OnCompleted(SkillCastSession session)
     {
         if (session != current) return;
-        label.text = $"整合技能 / {(session.WasInterrupted ? "失败或打断" : "完成")}\n命中 {session.HitCount}  靶子生命 {target.CurrentHealth:0.##}";
+        label.text = $"技能 / {(session.WasInterrupted ? "失败或打断" : "完成")}\n命中 {session.HitCount}  靶子生命 {target.CurrentHealth:0.##}";
     }
 
     /// <summary>
@@ -92,7 +91,7 @@ public sealed class SkillFlowBattleDemo : MonoBehaviour
         if (behavior != activeDispatch) return;
         activeDispatch = null;
         if (current == null)
-            label.text = "整合技能 / 请求失败";
+            label.text = "技能 / 请求失败";
     }
 
     /// <summary>
@@ -114,7 +113,7 @@ public sealed class SkillFlowBattleDemo : MonoBehaviour
         Interrupt();
         caster.ResetCooldowns();
         current = null;
-        label.text = "整合技能 / 待执行";
+        label.text = "技能 / 待执行";
     }
 
     /// <summary>

@@ -56,12 +56,15 @@ public class SkillCost
 /// </summary>
 public class SkillCastRequest
 {
+    // 本次施法的技能表编号，空值表示使用 Battle 独立技能冷却
+    public int? TableSkillId;
     // 可选的整合技能时间线及表数值快照
     public UnityEngine.Timeline.TimelineAsset Timeline;
     public ISkillCastExecutor Executor;
     public SkillTableDamage? TableDamage;
     public float? RangeOverride;
     public float? CooldownOverride;
+    public float? ResourceCostOverride;
     // 要施放的技能定义
     public SkillDefinition Skill;
     // 技能施法的目标对象（如果有）

@@ -29,17 +29,8 @@ public class SkillFlowDemoRole : RoleBase
         roleAttributeControl = new RoleAttributeControl(this);
         roleAttributeControl.ChangeAttribute(RoleAttribute.Atk, demoAttack);
         roleAttributeControl.ChangeAttribute(RoleAttribute.Def, demoDefense);
-        InitializeSkillControl();
         InitRecord();
         ResetHealth();
-    }
-
-    /// <summary>
-    /// 从本次技能取得固定伤害 不依赖角色属性表
-    /// </summary>
-    public override DamageInfo GetDamageInfo()
-    {
-        return new DamageInfo { damage = SkillControl?.CurrentRunTimeSkillData?.skill.Atk.Num ?? 0 };
     }
 
     /// <summary>

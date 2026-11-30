@@ -32,10 +32,12 @@ public sealed partial class Skill :  Bright.Config.BeanBase
         { if(!_json["exchange_stream"].IsObject) { throw new SerializationException(); }  ExchangeStream = item.ItemExchange.DeserializeItemExchange(_json["exchange_stream"]);  }
         { var __json0 = _json["exchange_list"]; if(!__json0.IsArray) { throw new SerializationException(); } ExchangeList = new System.Collections.Generic.List<item.ItemExchange>(__json0.Count); foreach(JSONNode __e0 in __json0.Children) { item.ItemExchange __v0;  { if(!__e0.IsObject) { throw new SerializationException(); }  __v0 = item.ItemExchange.DeserializeItemExchange(__e0);  }  ExchangeList.Add(__v0); }   }
         { if(!_json["exchange_column"].IsObject) { throw new SerializationException(); }  ExchangeColumn = item.ItemExchange.DeserializeItemExchange(_json["exchange_column"]);  }
+        { var _j = _json["iconAddress"]; if (_j.Tag != JSONNodeType.None && _j.Tag != JSONNodeType.NullValue) { { if(!_j.IsString) { throw new SerializationException(); }  IconAddress = _j; } } else { IconAddress = null; } }
+        { var _j = _json["resourceCost"]; if (_j.Tag != JSONNodeType.None && _j.Tag != JSONNodeType.NullValue) { { if(!_j.IsNumber) { throw new SerializationException(); }  ResourceCost = _j; } } else { ResourceCost = null; } }
         PostInit();
     }
 
-    public Skill(int id, string name, string desc, skill.AtkData atk, int atkRang, int cd, int timelineORbehavior, string resName, long? expire_time, bool batch_useable, item.EQuality quality, item.ItemExchange exchange_stream, System.Collections.Generic.List<item.ItemExchange> exchange_list, item.ItemExchange exchange_column ) 
+    public Skill(int id, string name, string desc, skill.AtkData atk, int atkRang, int cd, int timelineORbehavior, string resName, long? expire_time, bool batch_useable, item.EQuality quality, item.ItemExchange exchange_stream, System.Collections.Generic.List<item.ItemExchange> exchange_list, item.ItemExchange exchange_column, string iconAddress, float? resourceCost )
     {
         this.Id = id;
         this.Name = name;
@@ -51,6 +53,8 @@ public sealed partial class Skill :  Bright.Config.BeanBase
         this.ExchangeStream = exchange_stream;
         this.ExchangeList = exchange_list;
         this.ExchangeColumn = exchange_column;
+        this.IconAddress = iconAddress;
+        this.ResourceCost = resourceCost;
         PostInit();
     }
 
@@ -112,6 +116,14 @@ public sealed partial class Skill :  Bright.Config.BeanBase
     /// 道具兑换配置
     /// </summary>
     public item.ItemExchange ExchangeColumn { get; private set; }
+    /// <summary>
+    /// 技能图标地址
+    /// </summary>
+    public string IconAddress { get; private set; }
+    /// <summary>
+    /// 技能资源消耗
+    /// </summary>
+    public float? ResourceCost { get; private set; }
 
     public const int __ID__ = 1155715156;
     public override int GetTypeId() => __ID__;
@@ -150,6 +162,8 @@ public sealed partial class Skill :  Bright.Config.BeanBase
         + "ExchangeStream:" + ExchangeStream + ","
         + "ExchangeList:" + Bright.Common.StringUtil.CollectionToString(ExchangeList) + ","
         + "ExchangeColumn:" + ExchangeColumn + ","
+        + "IconAddress:" + IconAddress + ","
+        + "ResourceCost:" + ResourceCost + ","
         + "}";
     }
     

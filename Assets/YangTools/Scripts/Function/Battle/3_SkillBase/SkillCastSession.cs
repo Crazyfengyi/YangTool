@@ -10,6 +10,7 @@ public sealed class SkillCastSession
 
     public int Id { get; }
     public SkillDefinition Skill { get; }
+    public int? TableSkillId { get; }
     public bool IsCompleted { get; internal set; }
     public bool WasInterrupted { get; internal set; }
     public int HitCount => hitCount;
@@ -24,10 +25,11 @@ public sealed class SkillCastSession
     /// </summary>
     /// <param name="id">本次施法会话的标识</param>
     /// <param name="skill">本次操作的技能定义</param>
-    internal SkillCastSession(int id, SkillDefinition skill)
+    internal SkillCastSession(int id, SkillDefinition skill, int? tableSkillId)
     {
         Id = id;
         Skill = skill;
+        TableSkillId = tableSkillId;
     }
 
     /// <summary>

@@ -22,8 +22,8 @@ public sealed class YooAssetQuestDataLoader : IDisposable
     public async UniTask<int> LoadAsync(QuestManager manager, string packageName = "DefaultPackage", string assetTag = "SO")
     {
         if (manager == null) throw new ArgumentNullException(nameof(manager));
-        if (!YooAssets.Initialized) throw new InvalidOperationException("YooAsset尚未初始化");
-        ResourcePackage package = YooAssets.TryGetPackage(packageName);
+        if (!YooAssets.IsInitialized) throw new InvalidOperationException("YooAsset尚未初始化");
+        YooAssets.TryGetPackage(packageName, out ResourcePackage package);
         if (package == null) throw new InvalidOperationException($"未找到资源包 {packageName}");
 
         AssetInfo[] assetInfos = package.GetAssetInfos(assetTag);
@@ -68,9 +68,9 @@ public sealed class YooAssetQuestDataLoader : IDisposable
         {
             handle = package.LoadAssetAsync<ScriptableObject>(assetInfo.Address);
             await handle.ToUniTask();
-            if (handle.Status != EOperationStatus.Succeed)
+            if (handle.Status != EOperationStatus.Succeeded)
             {
-                Debug.LogError($"加载任务配置失败:{assetInfo.Address} {handle.LastError}");
+                Debug.LogError($"加载任务配置失败:{assetInfo.Address} {handle.Error}");
                 return 0;
             }
 

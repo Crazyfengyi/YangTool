@@ -26,7 +26,7 @@ namespace YangTools
         {
             var locationPath = GetSelectPathOrFallback();
             var icon = EditorGUIUtility.FindTexture("cs Script Icon");
-            ProjectWindowUtil.StartNameEditingIfProjectWindowExists(0, ScriptableObject.CreateInstance<CreatScriptableObject>(), locationPath + "/NewBehaviourScript.cs", icon, MyScriptDefault);
+            ProjectWindowUtil.StartNameEditingIfProjectWindowExists(EntityId.None, ScriptableObject.CreateInstance<CreatScriptableObject>(), locationPath + "/NewBehaviourScript.cs", icon, MyScriptDefault);
         }
         
         private static string GetSelectPathOrFallback()

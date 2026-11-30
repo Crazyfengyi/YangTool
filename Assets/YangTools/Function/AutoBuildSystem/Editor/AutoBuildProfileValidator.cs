@@ -88,12 +88,12 @@ namespace YangTools.AutoBuildSystem
 
             if (string.IsNullOrWhiteSpace(profile.bundles.packageVersion)) errors.Add("YooAsset 包版本不能为空");
             if (profile.bundles.pipeline != EBuildPipeline.ScriptableBuildPipeline &&
-                profile.bundles.pipeline != EBuildPipeline.BuiltinBuildPipeline)
+                profile.bundles.pipeline != EBuildPipeline.LegacyBuildPipeline)
             {
                 errors.Add("自动构建仅支持 YooAsset SBP 或 BBP 资源管线");
             }
 
-            bool packageExists = AssetBundleCollectorSettingData.Setting.Packages.Exists(
+            bool packageExists = BundleCollectorSettingData.Setting.Packages.Exists(
                 package => package != null && package.PackageName == profile.bundles.packageName);
             if (!packageExists) errors.Add($"YooAsset 收集配置中不存在包：{profile.bundles.packageName}");
         }

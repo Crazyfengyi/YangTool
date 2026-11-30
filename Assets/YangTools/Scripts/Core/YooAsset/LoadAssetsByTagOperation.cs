@@ -4,7 +4,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using YooAsset;
 
-public class LoadAssetsByTagOperation<TObject> : GameAsyncOperation where TObject : UnityEngine.Object
+/// <summary>
+/// 按标签批量加载资源并保留加载句柄
+/// </summary>
+public class LoadAssetsByTagOperation<TObject> : CustomAsyncOperation where TObject : UnityEngine.Object
 {
     private enum ESteps
     {
@@ -28,22 +31,29 @@ public class LoadAssetsByTagOperation<TObject> : GameAsyncOperation where TObjec
     {
         _tag = tag;
     }
-    protected override void OnStart()
+    /// <summary>
+    /// 启动批量加载
+    /// </summary>
+    protected override void InternalStart()
     {
         _steps = ESteps.LoadAssets;
     }
-    protected override void OnUpdate()
+    /// <summary>
+    /// 加载资源并检查所有句柄的结果
+    /// </summary>
+    protected override void InternalUpdate()
     {
         if (_steps == ESteps.None || _steps == ESteps.Done)
             return;
 
         if (_steps == ESteps.LoadAssets)
         {
-            AssetInfo[] assetInfos = YooAssets.GetAssetInfos(_tag);
+            ResourcePackage package = YooAssets.GetPackage("DefaultPackage");
+            AssetInfo[] assetInfos = package.GetAssetInfos(_tag);
             _handles = new List<AssetHandle>(assetInfos.Length);
             foreach (var assetInfo in assetInfos)
             {
-                var handle = YooAssets.LoadAssetAsync(assetInfo);
+                var handle = package.LoadAssetAsync(assetInfo);
                 _handles.Add(handle);
             }
             _steps = ESteps.CheckResult;
@@ -65,7 +75,7 @@ public class LoadAssetsByTagOperation<TObject> : GameAsyncOperation where TObjec
             AssetObjects = new List<TObject>(_handles.Count);
             foreach (var handle in _handles)
             {
-                if (handle.Status == EOperationStatus.Succeed)
+                if (handle.Status == EOperationStatus.Succeeded)
                 {
                     var assetObject = handle.AssetObject as TObject;
                     if (assetObject != null)
@@ -83,9 +93,9 @@ public class LoadAssetsByTagOperation<TObject> : GameAsyncOperation where TObjec
                 }
                 else
                 {
-                    Debug.LogError($"{handle.LastError}");
+                    Debug.LogError($"{handle.Error}");
                     AssetObjects.Clear();
-                    SetFinish(false, handle.LastError);
+                    SetFinish(false, handle.Error);
                     return;
                 }
             }
@@ -93,13 +103,24 @@ public class LoadAssetsByTagOperation<TObject> : GameAsyncOperation where TObjec
             SetFinish(true);
         }
     }
-    protected override void OnAbort()
+    /// <summary>
+    /// 在加载失败或中止时释放已获取的句柄
+    /// </summary>
+    protected override void InternalDispose()
     {
+        if (Status != EOperationStatus.Succeeded)
+            ReleaseHandle();
     }
+
+    /// <summary>
+    /// 标记批量加载结果
+    /// </summary>
     private void SetFinish(bool succeed, string error = "")
     {
-        Error = error;
-        Status = succeed ? EOperationStatus.Succeed : EOperationStatus.Failed;
+        if (succeed)
+            SetResult();
+        else
+            SetError(error);
         _steps = ESteps.Done;
     }
 
@@ -108,6 +129,9 @@ public class LoadAssetsByTagOperation<TObject> : GameAsyncOperation where TObjec
     /// </summary>
     public void ReleaseHandle()
     {
+        if (_handles == null)
+            return;
+
         foreach (var handle in _handles)
         {
             handle.Release();

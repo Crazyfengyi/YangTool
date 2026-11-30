@@ -65,7 +65,7 @@ namespace YangTools.AutoBuildSystem
         public EBuildPipeline pipeline = EBuildPipeline.ScriptableBuildPipeline;
         public ECompressOption compression = ECompressOption.LZ4;
         public EFileNameStyle fileNameStyle = EFileNameStyle.HashName;
-        public EBuildinFileCopyOption buildinFileCopyOption = EBuildinFileCopyOption.None;
+        public EBundledCopyOption buildinFileCopyOption = EBundledCopyOption.None;
         public string buildinFileCopyParams;
         public bool clearBuildCacheFiles;
         public bool verifyBuildingResult = true;

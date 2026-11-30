@@ -34,13 +34,21 @@ namespace GameMain
         private IEnumerator BeginDownload()
         {
             var downloader = (ResourceDownloaderOperation)machine.GetBlackboardValue("Downloader");
-            downloader.DownloadErrorCallback = WebFileDownloadFailed.SendEventMessage;
-            downloader.DownloadUpdateCallback = DownloadUpdate.SendEventMessage;
-            downloader.BeginDownload();
-            yield return downloader;
+            downloader.DownloadError += WebFileDownloadFailed.SendEventMessage;
+            downloader.DownloadProgressChanged += DownloadUpdate.SendEventMessage;
+            try
+            {
+                downloader.StartDownload();
+                yield return downloader;
+            }
+            finally
+            {
+                downloader.DownloadError -= WebFileDownloadFailed.SendEventMessage;
+                downloader.DownloadProgressChanged -= DownloadUpdate.SendEventMessage;
+            }
 
             // 检测下载结果
-            if (downloader.Status != EOperationStatus.Succeed)
+            if (downloader.Status != EOperationStatus.Succeeded)
             {
                 yield break;
             }

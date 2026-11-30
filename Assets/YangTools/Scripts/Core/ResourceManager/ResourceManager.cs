@@ -51,13 +51,9 @@ namespace YangTools.Scripts.Core.ResourceManager
 
             try
             {
-                if (YooAssets.Initialized)
+                if (YooAssets.IsInitialized && YooAssets.TryGetPackage("DefaultPackage", out ResourcePackage package))
                 {
-                    ResourcePackage package = YooAssets.TryGetPackage("DefaultPackage");
-                    if (package != null)
-                    {
-                        await package.UnloadUnusedAssetsAsync().ToUniTask();
-                    }
+                    await package.UnloadUnusedAssetsAsync().ToUniTask();
                 }
             }
             finally
@@ -94,13 +90,9 @@ namespace YangTools.Scripts.Core.ResourceManager
 
             try
             {
-                if (YooAssets.Initialized)
+                if (YooAssets.IsInitialized && YooAssets.TryGetPackage("DefaultPackage", out ResourcePackage package))
                 {
-                    ResourcePackage package = YooAssets.TryGetPackage("DefaultPackage");
-                    if (package != null)
-                    {
-                        await package.UnloadUnusedAssetsAsync().ToUniTask();
-                    }
+                    await package.UnloadUnusedAssetsAsync().ToUniTask();
                 }
             }
             finally
@@ -289,7 +281,7 @@ namespace YangTools.Scripts.Core.ResourceManager
             }
 
             Debug.Log($"加载资源:{location}");
-            AssetHandle handler = YooAssets.LoadAssetAsync<T>(location);
+            AssetHandle handler = YooAssets.GetPackage("DefaultPackage").LoadAssetAsync<T>(location);
             try
             {
                 await handler.ToUniTask(progress, timing);
@@ -367,7 +359,7 @@ namespace YangTools.Scripts.Core.ResourceManager
             }
 
             Debug.Log($"加载资源:{location}");
-            SubAssetsHandle handler = YooAssets.LoadSubAssetsAsync<TObject>(location);
+            SubAssetsHandle handler = YooAssets.GetPackage("DefaultPackage").LoadSubAssetsAsync<TObject>(location);
             try
             {
                 await handler.ToUniTask(progress, timing);
@@ -402,7 +394,8 @@ namespace YangTools.Scripts.Core.ResourceManager
         public static async UniTask<SceneHandle> LoadSceneAsync(string location, LoadSceneMode sceneMode = LoadSceneMode.Single,LocalPhysicsMode localPhysicsMode = LocalPhysicsMode.Physics3D , bool suspendLoad = false, uint priority = 100)
         {
             Debug.Log($"YooAssets场景加载---{location}---"); 
-            SceneHandle handler = YooAssets.LoadSceneAsync(location, sceneMode,localPhysicsMode,suspendLoad, priority);
+            SceneHandle handler = YooAssets.GetPackage("DefaultPackage")
+                .LoadSceneAsync(location, sceneMode, localPhysicsMode, allowSceneActivation: !suspendLoad, priority: priority);
             await handler.ToUniTask();
 
             return handler;

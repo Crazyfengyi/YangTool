@@ -375,13 +375,13 @@ public sealed class YangEventTests
         {
             Type playModeType = operationType.GetConstructors()[0].GetParameters()[2].ParameterType;
             operation = Activator.CreateInstance(operationType, "event_regression", "", Enum.Parse(playModeType, "EditorSimulateMode"));
-            if (abort) Invoke(operation, "OnAbort");
+            if (abort) operationType.GetMethod("Abort").Invoke(operation, null);
             else
             {
                 operationType.GetField("stepsType", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(operation, StepsType.Update);
                 object machine = operationType.GetField("machine", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(operation);
                 machine.GetType().GetMethod("Run", new[] { typeof(string) }).Invoke(machine, new object[] { "GameMain.FsmLoadDone" });
-                Invoke(operation, "OnUpdate");
+                operationType.GetMethod("Update").Invoke(operation, null);
             }
             new UserTryInitialize().SendEvent();
             Assert.AreEqual(1, count);
@@ -389,7 +389,7 @@ public sealed class YangEventTests
         }
         finally
         {
-            if (operation != null) Invoke(operation, "OnAbort");
+            if (operation != null) operationType.GetMethod("Abort").Invoke(operation, null);
             GameInit.Instance = previous;
         }
     }

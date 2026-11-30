@@ -69,7 +69,7 @@ namespace GameMain
         public long TotalDownloadSizeBytes;
         public long CurrentDownloadSizeBytes;
         
-        public static void SendEventMessage(DownloadUpdateData updateData)
+        public static void SendEventMessage(DownloadProgressChangedEventArgs updateData)
         {
             var msg = new DownloadUpdate
             {
@@ -90,7 +90,7 @@ namespace GameMain
         public string FileName;
         public string Error;
         
-        public static void SendEventMessage(DownloadErrorData errorData)
+        public static void SendEventMessage(DownloadErrorEventArgs errorData)
         {
             var msg = new WebFileDownloadFailed
             {

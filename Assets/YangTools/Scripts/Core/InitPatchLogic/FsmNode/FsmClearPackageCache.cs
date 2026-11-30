@@ -15,8 +15,12 @@ namespace GameMain
         {
         }
 
+        /// <summary>
+        /// 保存补丁状态机引用
+        /// </summary>
         public void OnCreate(StateMachine machine)
         {
+            this.machine = machine;
         }
 
         void IStateNode.OnEnter()
@@ -29,7 +33,7 @@ namespace GameMain
   
             var packageName = (string)machine.GetBlackboardValue("PackageName");
             var package = YooAssets.GetPackage(packageName);
-            var operation = package.ClearCacheFilesAsync(EFileClearMode.ClearUnusedBundleFiles);
+            var operation = package.ClearCacheAsync(new ClearCacheOptions(ClearCacheMethods.ClearUnusedBundleFiles));
             operation.Completed += Operation_Completed;
         }
 

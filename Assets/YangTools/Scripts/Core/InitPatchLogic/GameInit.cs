@@ -45,9 +45,6 @@ public class GameInit : MonoBehaviour
         YooAssets.StartOperation(operation);
         yield return operation;
 
-        //设置默认的资源包
-        var gamePackage = YooAssets.GetPackage("DefaultPackage");
-        YooAssets.SetDefaultPackage(gamePackage);
         yield return null;
         
         GameSceneManager.Instance.Load("GameEntry");

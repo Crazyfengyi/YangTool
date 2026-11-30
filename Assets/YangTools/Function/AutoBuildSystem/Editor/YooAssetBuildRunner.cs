@@ -31,9 +31,9 @@ namespace YangTools.AutoBuildSystem
             }
             else
             {
-                BuiltinBuildParameters builtinParameters = CreateBuiltinParameters(profile, target, outputRoot, runId);
+                LegacyBuildParameters builtinParameters = CreateBuiltinParameters(profile, target, outputRoot, runId);
                 parameters = new BuildParametersBase(builtinParameters);
-                pipeline = new BuiltinBuildPipeline();
+                pipeline = new LegacyBuildPipeline();
             }
 
             YooAssetBuildResult result = parameters.Run(pipeline);
@@ -56,9 +56,9 @@ namespace YangTools.AutoBuildSystem
             return new ScriptableBuildParameters
             {
                 BuildOutputRoot = outputRoot,
-                BuildinFileRoot = AssetBundleBuilderHelper.GetStreamingAssetsRoot(),
+                BundledFileRoot = BundleBuilderHelper.GetStreamingAssetsRoot(),
                 BuildPipeline = EBuildPipeline.ScriptableBuildPipeline.ToString(),
-                BuildBundleType = (int)EBuildBundleType.AssetBundle,
+                BuildBundleType = (int)EBundleType.AssetBundle,
                 BuildTarget = target,
                 PackageName = profile.bundles.packageName,
                 PackageVersion = profile.bundles.packageVersion,
@@ -66,8 +66,8 @@ namespace YangTools.AutoBuildSystem
                 EnableSharePackRule = true,
                 VerifyBuildingResult = profile.bundles.verifyBuildingResult,
                 FileNameStyle = profile.bundles.fileNameStyle,
-                BuildinFileCopyOption = profile.bundles.buildinFileCopyOption,
-                BuildinFileCopyParams = profile.bundles.buildinFileCopyParams ?? string.Empty,
+                BundledCopyOption = profile.bundles.buildinFileCopyOption,
+                BundledCopyParams = profile.bundles.buildinFileCopyParams ?? string.Empty,
                 CompressOption = profile.bundles.compression,
                 ClearBuildCacheFiles = profile.bundles.clearBuildCacheFiles,
                 UseAssetDependencyDB = profile.bundles.useAssetDependencyDB,
@@ -75,15 +75,15 @@ namespace YangTools.AutoBuildSystem
             };
         }
 
-        private static BuiltinBuildParameters CreateBuiltinParameters(AutoBuildProfile profile, BuildTarget target,
+        private static LegacyBuildParameters CreateBuiltinParameters(AutoBuildProfile profile, BuildTarget target,
             string outputRoot, string runId)
         {
-            return new BuiltinBuildParameters
+            return new LegacyBuildParameters
             {
                 BuildOutputRoot = outputRoot,
-                BuildinFileRoot = AssetBundleBuilderHelper.GetStreamingAssetsRoot(),
-                BuildPipeline = EBuildPipeline.BuiltinBuildPipeline.ToString(),
-                BuildBundleType = (int)EBuildBundleType.AssetBundle,
+                BundledFileRoot = BundleBuilderHelper.GetStreamingAssetsRoot(),
+                BuildPipeline = EBuildPipeline.LegacyBuildPipeline.ToString(),
+                BuildBundleType = (int)EBundleType.AssetBundle,
                 BuildTarget = target,
                 PackageName = profile.bundles.packageName,
                 PackageVersion = profile.bundles.packageVersion,
@@ -91,8 +91,8 @@ namespace YangTools.AutoBuildSystem
                 EnableSharePackRule = true,
                 VerifyBuildingResult = profile.bundles.verifyBuildingResult,
                 FileNameStyle = profile.bundles.fileNameStyle,
-                BuildinFileCopyOption = profile.bundles.buildinFileCopyOption,
-                BuildinFileCopyParams = profile.bundles.buildinFileCopyParams ?? string.Empty,
+                BundledCopyOption = profile.bundles.buildinFileCopyOption,
+                BundledCopyParams = profile.bundles.buildinFileCopyParams ?? string.Empty,
                 CompressOption = profile.bundles.compression,
                 ClearBuildCacheFiles = profile.bundles.clearBuildCacheFiles,
                 UseAssetDependencyDB = profile.bundles.useAssetDependencyDB
@@ -101,8 +101,8 @@ namespace YangTools.AutoBuildSystem
 
         private static string GetBuiltinShaderBundleName(string packageName)
         {
-            bool uniqueNames = AssetBundleCollectorSettingData.Setting.UniqueBundleName;
-            return DefaultPackRule.CreateShadersPackRuleResult().GetBundleName(packageName, uniqueNames);
+            bool uniqueNames = BundleCollectorSettingData.Setting.UniqueBundleName;
+            return DefaultBundlePackRule.CreateShadersPackRuleResult().GetBundleName(packageName, uniqueNames);
         }
 
         private sealed class BuildParametersBase

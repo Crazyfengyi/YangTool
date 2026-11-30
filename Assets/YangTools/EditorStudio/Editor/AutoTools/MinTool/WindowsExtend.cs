@@ -28,7 +28,10 @@ namespace YangTools
         }
 
         private static readonly List<Type> Types = new List<Type>();
-        private static void HierarchyWindowItemOnGUI(int instanceID, Rect selectionRect)
+        /// <summary>
+        /// 按实体标识绘制组件图标
+        /// </summary>
+        private static void HierarchyWindowItemOnGUI(EntityId instanceID, Rect selectionRect)
         {
             GameObject go = EditorUtility.EntityIdToObject(instanceID) as GameObject;
             if (go == null) return;

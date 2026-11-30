@@ -36,9 +36,9 @@ public class GameTableManager : MonoSingleton<GameTableManager>
         {
             AssetHandle handle = package.LoadAssetAsync<TextAsset>(assetInfo.Address);
             await handle.ToUniTask();
-            if (handle.Status != EOperationStatus.Succeed)
+            if (handle.Status != EOperationStatus.Succeeded)
             {
-                Debug.LogError(handle.LastError);
+                Debug.LogError(handle.Error);
                 continue;
             }
             TextAsset config = handle.AssetObject as TextAsset;
@@ -195,9 +195,9 @@ public class GameTableManager : MonoSingleton<GameTableManager>
             var package = YooAsset.YooAssets.GetPackage("DefaultPackage");
             AssetHandle handle = package.LoadAssetAsync<UnityEngine.Object>(address);
             await handle.ToUniTask();
-            if (handle.Status != EOperationStatus.Succeed)
+            if (handle.Status != EOperationStatus.Succeeded)
             {
-                Debug.LogError(handle.LastError);
+                Debug.LogError(handle.Error);
                 completionSource.TrySetResult(null);
                 return;
             }

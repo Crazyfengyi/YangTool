@@ -36,7 +36,7 @@ internal class FsmRequestPackageVersion : IStateNode
         var operation = package.RequestPackageVersionAsync();
         yield return operation;
 
-        if (operation.Status != EOperationStatus.Succeed)
+        if (operation.Status != EOperationStatus.Succeeded)
         {
             Debug.LogWarning(operation.Error);
             PackageVersionRequestFailed temp = new PackageVersionRequestFailed();
@@ -44,7 +44,7 @@ internal class FsmRequestPackageVersion : IStateNode
         }
         else
         {
-            Debug.Log($"Request package version: {operation.PackageVersion}");
+            Debug.Log($"[YooAsset] 资源包 {packageName} 的版本为 {operation.PackageVersion}");
             machine.SetBlackboardValue("PackageVersion", operation.PackageVersion);
             machine.ChangeState<FsmUpdatePackageManifest>();
         }

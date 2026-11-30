@@ -213,9 +213,9 @@ namespace YangTools.AutoBuildSystem
             settings.pipeline = (YooAsset.Editor.EBuildPipeline)EditorGUILayout.EnumPopup("构建管线", settings.pipeline);
             settings.compression = (YooAsset.Editor.ECompressOption)EditorGUILayout.EnumPopup("压缩方式", settings.compression);
             settings.fileNameStyle = (EFileNameStyle)EditorGUILayout.EnumPopup("文件名样式", settings.fileNameStyle);
-            settings.buildinFileCopyOption = (YooAsset.Editor.EBuildinFileCopyOption)EditorGUILayout.EnumPopup("内置文件拷贝", settings.buildinFileCopyOption);
-            if (settings.buildinFileCopyOption == YooAsset.Editor.EBuildinFileCopyOption.ClearAndCopyByTags ||
-                settings.buildinFileCopyOption == YooAsset.Editor.EBuildinFileCopyOption.OnlyCopyByTags)
+            settings.buildinFileCopyOption = (YooAsset.Editor.EBundledCopyOption)EditorGUILayout.EnumPopup("内置文件拷贝", settings.buildinFileCopyOption);
+            if (settings.buildinFileCopyOption == YooAsset.Editor.EBundledCopyOption.ClearAndCopyByTags ||
+                settings.buildinFileCopyOption == YooAsset.Editor.EBundledCopyOption.OnlyCopyByTags)
             {
                 settings.buildinFileCopyParams = EditorGUILayout.TextField("拷贝标签", settings.buildinFileCopyParams);
             }

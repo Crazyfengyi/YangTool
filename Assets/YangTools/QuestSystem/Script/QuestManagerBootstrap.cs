@@ -152,9 +152,8 @@ public sealed class QuestManagerBootstrap : MonoBehaviour
 
     private bool IsResourcePackageReady()
     {
-        if (!YooAssets.Initialized) return false;
-        ResourcePackage package = YooAssets.TryGetPackage(GetPackageName());
-        return package != null && package.InitializeStatus == EOperationStatus.Succeed && package.PackageValid;
+        if (!YooAssets.IsInitialized) return false;
+        return YooAssets.TryGetPackage(GetPackageName(), out ResourcePackage package) && package.InitializeStatus == EOperationStatus.Succeeded && package.PackageValid;
     }
 
     private void CompleteRegistrationWithWarning(string reason)

@@ -8,7 +8,7 @@ namespace GameMain
     /// <summary>
     /// 热更新流程 仅管理自身注册的事件监听
     /// </summary>
-    public class PatchOperation : GameAsyncOperation
+    public class PatchOperation : CustomAsyncOperation
     {
         private readonly StateMachine machine;
         private StepsType stepsType = StepsType.None;
@@ -49,7 +49,7 @@ namespace GameMain
         /// <summary>
         /// 开始执行更新状态机
         /// </summary>
-        protected override void OnStart()
+        protected override void InternalStart()
         {
             stepsType = StepsType.Update;
             machine.Run<FsmInitializePackage>();
@@ -58,7 +58,7 @@ namespace GameMain
         /// <summary>
         /// 推进更新并在完成后释放监听
         /// </summary>
-        protected override void OnUpdate()
+        protected override void InternalUpdate()
         {
             if (stepsType is StepsType.None or StepsType.Done)
             {
@@ -70,17 +70,16 @@ namespace GameMain
                 machine.Update();
                 if (machine.CurrentNode == typeof(FsmLoadDone).FullName)
                 {
-                    ReleaseListeners();
-                    Status = EOperationStatus.Succeed;
+                    SetResult();
                     stepsType = StepsType.Done;
                 }
             }
         }
 
         /// <summary>
-        /// 中止操作时释放本次监听
+        /// 操作结束时释放本次监听
         /// </summary>
-        protected override void OnAbort()
+        protected override void InternalDispose()
         {
             ReleaseListeners();
             stepsType = StepsType.Done;

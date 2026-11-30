@@ -1,4 +1,4 @@
-﻿using System.IO;
+﻿using System.Collections.Generic;
 using System.Collections;
 using UniFramework.Machine;
 using UnityEngine;
@@ -11,6 +11,8 @@ namespace GameMain
     /// </summary>
     internal class FsmInitializePackage : IStateNode
     {
+        public static readonly string HostServerIP = "http://127.0.0.1";
+
         private StateMachine machine;
 
         public FsmInitializePackage()
@@ -40,41 +42,42 @@ namespace GameMain
         {
         }
 
+        /// <summary>
+        /// 为当前运行模式创建文件系统并初始化资源包
+        /// </summary>
         private IEnumerator InitPackage()
         {
             var playMode = (EPlayMode)machine.GetBlackboardValue("PlayMode");
             var packageName = (string)machine.GetBlackboardValue("PackageName");
-            var buildPipeline = (string)machine.GetBlackboardValue("BuildPipeline");
 
             // 创建资源包裹类
-            var package = YooAssets.TryGetPackage(packageName);
-            if (package == null)
+            if (!YooAssets.TryGetPackage(packageName, out ResourcePackage package))
             {
                 package = YooAssets.CreatePackage(packageName);
             }
 
             // 编辑器下的模拟模式
-            InitializationOperation initializationOperation = null;
+            InitializePackageOperation initializationOperation = null;
             if (playMode == EPlayMode.EditorSimulateMode)
             {
-                var buildResult = EditorSimulateModeHelper.SimulateBuild(packageName);
+                var buildResult = EditorSimulateBuildInvoker.Build(packageName, (int)EBundleType.VirtualAssetBundle);
                 var packageRoot = buildResult.PackageRootDirectory;
-                var createParameters = new EditorSimulateModeParameters
+                var createParameters = new EditorSimulateModeOptions
                 {
                     EditorFileSystemParameters =
                         FileSystemParameters.CreateDefaultEditorFileSystemParameters(packageRoot)
                 };
-                initializationOperation = package.InitializeAsync(createParameters);
+                initializationOperation = package.InitializePackageAsync(createParameters);
             }
 
             // 单机运行模式
             if (playMode == EPlayMode.OfflinePlayMode)
             {
-                var createParameters = new OfflinePlayModeParameters
+                var createParameters = new OfflinePlayModeOptions
                 {
-                    BuildinFileSystemParameters = FileSystemParameters.CreateDefaultBuildinFileSystemParameters()
+                    BuiltinFileSystemParameters = FileSystemParameters.CreateDefaultBuiltinFileSystemParameters()
                 };
-                initializationOperation = package.InitializeAsync(createParameters);
+                initializationOperation = package.InitializePackageAsync(createParameters);
             }
 
             // 联机运行模式
@@ -82,40 +85,42 @@ namespace GameMain
             {
                 string defaultHostServer = GetHostServerURL();
                 string fallbackHostServer = GetHostServerURL();
-                IRemoteServices remoteServices = new RemoteServices(defaultHostServer, fallbackHostServer);
-                var createParameters = new HostPlayModeParameters
+                IRemoteService remoteServices = new RemoteServices(defaultHostServer, fallbackHostServer);
+                var createParameters = new HostPlayModeOptions
                 {
-                    BuildinFileSystemParameters = FileSystemParameters.CreateDefaultBuildinFileSystemParameters(),
+                    BuiltinFileSystemParameters = FileSystemParameters.CreateDefaultBuiltinFileSystemParameters(),
                     CacheFileSystemParameters =
-                        FileSystemParameters.CreateDefaultCacheFileSystemParameters(remoteServices)
+                        FileSystemParameters.CreateDefaultSandboxFileSystemParameters(remoteServices)
                 };
-                initializationOperation = package.InitializeAsync(createParameters);
+                initializationOperation = package.InitializePackageAsync(createParameters);
             }
 
             // WebGL运行模式
             if (playMode == EPlayMode.WebPlayMode)
             {
-#if UNITY_WEBGL && WEIXINMINIGAME && !UNITY_EDITOR
-            var createParameters = new WebPlayModeParameters();
+#if UNITY_WEBGL && (WEIXINMINIGAME || UNITY_WECHATMINIGAME) && !UNITY_EDITOR
+            var createParameters = new WebPlayModeOptions();
 			string defaultHostServer = GetHostServerURL();
             string fallbackHostServer = GetHostServerURL();
             string packageRoot = $"{WeChatWASM.WX.env.USER_DATA_PATH}/__GAME_FILE_CACHE"; //注意：如果有子目录，请修改此处！
-            IRemoteServices remoteServices = new RemoteServices(defaultHostServer, fallbackHostServer);
-            createParameters.WebServerFileSystemParameters = WechatFileSystemCreater.CreateFileSystemParameters(packageRoot, remoteServices);
-            initializationOperation = package.InitializeAsync(createParameters);
+            IRemoteService remoteServices = new RemoteServices(defaultHostServer, fallbackHostServer);
+            createParameters.WebNetworkFileSystemParameters = WechatFileSystemCreater.CreateFileSystemParameters(packageRoot, remoteServices);
+            initializationOperation = package.InitializePackageAsync(createParameters);
 #else
-                var createParameters = new WebPlayModeParameters
+                var createParameters = new WebPlayModeOptions
                 {
                     WebServerFileSystemParameters = FileSystemParameters.CreateDefaultWebServerFileSystemParameters()
                 };
-                initializationOperation = package.InitializeAsync(createParameters);
+                initializationOperation = package.InitializePackageAsync(createParameters);
 #endif
             }
 
             yield return initializationOperation;
 
+            Debug.Log($"[YooAsset] 资源包 {packageName} 初始化模式 {playMode} 状态 {initializationOperation?.Status}");
+
             // 如果初始化失败弹出提示界面
-            if (initializationOperation?.Status != EOperationStatus.Succeed)
+            if (initializationOperation?.Status != EOperationStatus.Succeeded)
             {
                 Debug.LogWarning($"{initializationOperation?.Error}");
                 InitializeFailed temp = new InitializeFailed();
@@ -126,8 +131,7 @@ namespace GameMain
                 machine.ChangeState<FsmRequestPackageVersion>();
             }
         }
-        
-        public static readonly string HostServerIP = "http://127.0.0.1";
+
         /// <summary>
         /// 获取资源服务器地址
         /// </summary>
@@ -145,20 +149,20 @@ namespace GameMain
                 return $"{HostServerIP}/CDN/PC/{appVersion}";
 #else
             if (Application.platform == RuntimePlatform.Android)
-                return $"{hostServerIP}/CDN/Android/{appVersion}";
+                return $"{HostServerIP}/CDN/Android/{appVersion}";
             else if (Application.platform == RuntimePlatform.IPhonePlayer)
-                return $"{hostServerIP}/CDN/IPhone/{appVersion}";
+                return $"{HostServerIP}/CDN/IPhone/{appVersion}";
             else if (Application.platform == RuntimePlatform.WebGLPlayer)
-                return $"{hostServerIP}/CDN/WebGL/{appVersion}";
+                return $"{HostServerIP}/CDN/WebGL/{appVersion}";
             else
-                return $"{hostServerIP}/CDN/PC/{appVersion}";
+                return $"{HostServerIP}/CDN/PC/{appVersion}";
 #endif
         }
 
         /// <summary>
         /// 远端资源地址查询服务类
         /// </summary>
-        private class RemoteServices : IRemoteServices
+        private class RemoteServices : IRemoteService
         {
             private readonly string _defaultHostServer;
             private readonly string _fallbackHostServer;
@@ -169,14 +173,15 @@ namespace GameMain
                 _fallbackHostServer = fallbackHostServer;
             }
 
-            string IRemoteServices.GetRemoteMainURL(string fileName)
+            /// <summary>
+            /// 按主地址和备用地址的顺序返回候选下载地址
+            /// </summary>
+            IReadOnlyList<string> IRemoteService.GetRemoteUrls(string fileName)
             {
-                return $"{_defaultHostServer}/{fileName}";
-            }
+                if (_defaultHostServer == _fallbackHostServer)
+                    return new[] { $"{_defaultHostServer}/{fileName}" };
 
-            string IRemoteServices.GetRemoteFallbackURL(string fileName)
-            {
-                return $"{_fallbackHostServer}/{fileName}";
+                return new[] { $"{_defaultHostServer}/{fileName}", $"{_fallbackHostServer}/{fileName}" };
             }
         }
     }

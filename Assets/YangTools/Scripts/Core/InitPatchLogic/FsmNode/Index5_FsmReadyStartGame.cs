@@ -5,7 +5,6 @@ using UniFramework.Machine;
 using UnityEngine;
 using YangTools.Scripts.Core.ResourceManager;
 using YangTools.Scripts.Core.YangSaveData;
-using YooAsset;
 
 namespace GameMain
 {
@@ -20,8 +19,6 @@ namespace GameMain
 
         async void IStateNode.OnEnter()
         {
-            var gamePackage = YooAssets.GetPackage("DefaultPackage");
-            YooAssets.SetDefaultPackage(gamePackage);
             UserResourcesReadyPress press = new UserResourcesReadyPress();
             press.press = 0.2f;
             press.SendEvent();

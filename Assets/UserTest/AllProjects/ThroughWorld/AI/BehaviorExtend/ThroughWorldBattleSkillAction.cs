@@ -24,13 +24,13 @@ public sealed class ThroughWorldBattleSkillAction : Action
         session = null;
         if (adapter == null || role == null || mapping == null) return;
         var selectedTarget = target != null && target.Value != null ? target.Value : role.Target;
-        if (demoTable == null) adapter.TryCast(mapping, selectedTarget, out session);
+        if (demoTable == null) adapter.TryCast(mapping, selectedTarget, out session, Owner);
         else
         {
             try
             {
                 var table = new cfg.skill.TbSkill(SimpleJSON.JSON.Parse(demoTable.text));
-                adapter.TryCast(mapping, table.GetOrDefault(mapping.skillId), selectedTarget, out session);
+                adapter.TryCast(mapping, table.GetOrDefault(mapping.skillId), selectedTarget, out session, Owner);
             }
             catch (System.Exception exception)
             {
@@ -54,6 +54,6 @@ public sealed class ThroughWorldBattleSkillAction : Action
     /// </summary>
     public override void OnEnd()
     {
-        if (adapter != null && session != null && !session.IsCompleted) adapter.CancelCast();
+        if (adapter != null && session != null && !session.IsCompleted) adapter.CancelCast(session);
     }
 }

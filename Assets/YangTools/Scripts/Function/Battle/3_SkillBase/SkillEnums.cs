@@ -35,7 +35,8 @@ public enum SkillCastFailReason
     [LabelText("正在施法")]
     AlreadyCasting,
     [LabelText("时间线配置无效")]
-    InvalidTimeline
+    InvalidTimeline,
+    InvalidExecutor
 }
 
 /// <summary>
@@ -57,6 +58,7 @@ public class SkillCastRequest
 {
     // 可选的整合技能时间线及表数值快照
     public UnityEngine.Timeline.TimelineAsset Timeline;
+    public ISkillCastExecutor Executor;
     public SkillTableDamage? TableDamage;
     public float? RangeOverride;
     public float? CooldownOverride;

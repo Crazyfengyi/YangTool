@@ -21,6 +21,7 @@ public class SkillFlowDemoController : MonoBehaviour
     [SerializeField] private Button resetButton; // 重置按钮
     [SerializeField] private TMP_Text statusText; // 当前阶段文本
     [SerializeField] private TMP_Text healthText; // 靶子血量文本
+    [SerializeField] private SkillFlowBattleDemo battleDemo; // 面板共享的整合技能状态
     private Vector3 casterPosition, targetPosition; // 重置位置
     private Quaternion casterRotation, targetRotation; // 重置朝向
     private bool pending; // 是否正在观察一次施放
@@ -97,8 +98,7 @@ public class SkillFlowDemoController : MonoBehaviour
     /// </summary>
     private bool Cast(RunTimeSkillData data, string modeName)
     {
-        var battleCaster = caster.GetComponent<SkillCaster>();
-        if (battleCaster != null && battleCaster.IsCasting) return false;
+        if (battleDemo != null && battleDemo.IsCasting) return false;
         if (pending || caster.SkillControl.NeedUseSkill) return false;
         mode = modeName;
         hitsBeforeCast = target.ReceivedHits;
@@ -158,9 +158,10 @@ public class SkillFlowDemoController : MonoBehaviour
     {
         statusText.text = $"执行方式  {mode}\n当前阶段  {stage}\n\nSkillControl → AI调度树\n→ Timeline / 技能行为树\n→ 伤害检测 → SkillEnd";
         healthText.text = $"靶子生命  {target.CurrentHealth:0}\n累计命中  {target.ReceivedHits}    公共间隔  {caster.SkillControl.CommonCooldownRemaining:0.0}s";
-        timelineButton.interactable = !pending;
-        behaviorButton.interactable = !pending;
-        interruptButton.interactable = pending;
+        bool battlePending = battleDemo != null && battleDemo.IsCasting;
+        timelineButton.interactable = !pending && !battlePending;
+        behaviorButton.interactable = !pending && !battlePending;
+        interruptButton.interactable = pending || battlePending;
         shownHits = target.ReceivedHits;
         shownStage = stage;
         nextPanelRefresh = Time.unscaledTime + 0.1f;

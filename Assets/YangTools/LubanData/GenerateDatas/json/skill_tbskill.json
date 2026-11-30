@@ -97,5 +97,38 @@
       "id": 10001,
       "num": 0
     }
+  },
+  {
+    "id": 1003,
+    "name": "整合行为树演示",
+    "desc": "SkillFlowDemo 行为树执行",
+    "atk": {
+      "percent": 1,
+      "num": 50
+    },
+    "atkRang": 2,
+    "cd": 5,
+    "timelineORbehavior": 1,
+    "resName": "IntegratedBehaviorExecution",
+    "batch_useable": false,
+    "quality": 1,
+    "exchange_stream": {
+      "id": 10001,
+      "num": 2
+    },
+    "exchange_list": [
+      {
+        "id": 10001,
+        "num": 2
+      },
+      {
+        "id": 10002,
+        "num": 3
+      }
+    ],
+    "exchange_column": {
+      "id": 10001,
+      "num": 0
+    }
   }
 ]

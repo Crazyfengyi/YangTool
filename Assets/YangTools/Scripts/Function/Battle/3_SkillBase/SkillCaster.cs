@@ -47,6 +47,7 @@ public class SkillCaster : MonoBehaviour
     // 为每次施法分配递增会话标识
     private int castSessionSeed;
     private SkillTimelinePlayer timelinePlayer; // 当前施法使用的时间线执行器
+    private ISkillCastExecutor activeExecutor; // 当前会话独占的外部执行器
 
     public bool IsCasting => activeSession != null && !activeSession.IsCompleted;
 
@@ -237,6 +238,12 @@ public class SkillCaster : MonoBehaviour
             return false;
         }
 
+        if (request.Executor != null && (request.Timeline != null || !request.Executor.CanBegin()))
+        {
+            OnCastFailed?.Invoke(request.Skill, SkillCastFailReason.InvalidExecutor);
+            return false;
+        }
+
         if (request.Timeline != null)
         {
             SkillTimelinePlayer player = GetComponent<SkillTimelinePlayer>();
@@ -342,6 +349,17 @@ public class SkillCaster : MonoBehaviour
         OnCastStarted?.Invoke(skill);
         if (session.IsCompleted || activeSession != session) yield break;
 
+        if (request.Executor != null)
+        {
+            activeExecutor = request.Executor;
+            bool started = BeginExecution(request.Executor, CreateContext(request, session));
+            if (started && !session.IsCompleted && request.Executor.Status == SkillExecutionStatus.Running)
+                yield return new WaitUntil(() => session.IsCompleted || request.Executor.Status != SkillExecutionStatus.Running);
+            if (!session.IsCompleted)
+                FinishExecution(request, session, started && request.Executor.Status == SkillExecutionStatus.Succeeded);
+            yield break;
+        }
+
         if (request.Timeline != null)
         {
             timelinePlayer = GetComponent<SkillTimelinePlayer>();
@@ -387,6 +405,7 @@ public class SkillCaster : MonoBehaviour
         }
 
         ExecuteSkill(request, session);
+        if (session.IsCompleted) yield break;
         if (request.SourceWeapon == null)
         {
             StartCooldown(skill);
@@ -410,7 +429,7 @@ public class SkillCaster : MonoBehaviour
     {
         var context = CreateContext(request, session);
 
-        for (int i = 0; i < request.Skill.Effects.Count; i++)
+        for (int i = 0; i < request.Skill.Effects.Count && !session.IsCompleted; i++)
         {
             SkillEffect effect = request.Skill.Effects[i];
             if (effect != null)
@@ -421,7 +440,7 @@ public class SkillCaster : MonoBehaviour
     }
 
     /// <summary>
-    /// 为普通技能和时间线技能构建相同的独立施法上下文
+    /// 为本次施法构建独立上下文
     /// </summary>
     private SkillContext CreateContext(SkillCastRequest request, SkillCastSession session)
     {
@@ -438,6 +457,54 @@ public class SkillCaster : MonoBehaviour
             Session = session,
             TableDamage = request.TableDamage
         };
+    }
+
+    /// <summary>
+    /// 启动外部执行器，启动异常按施法失败处理。
+    /// </summary>
+    private bool BeginExecution(ISkillCastExecutor executor, SkillContext context)
+    {
+        try
+        {
+            return executor.Begin(context);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception, this);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// 结束外部执行对应的会话，成功时才开始冷却。
+    /// </summary>
+    private void FinishExecution(SkillCastRequest request, SkillCastSession session, bool succeeded)
+    {
+        session.IsCompleted = true;
+        session.WasInterrupted = !succeeded;
+        activeSession = null;
+        castingRoutine = null;
+        if (succeeded && request.SourceWeapon == null) StartCooldown(request.Skill, request.CooldownOverride);
+        ReleaseExecutor();
+        if (succeeded) OnCastCompleted?.Invoke(request.Skill);
+        OnCastSessionCompleted?.Invoke(session);
+    }
+
+    /// <summary>
+    /// 解除执行器所有权后再清理，允许执行器在停止时回调。
+    /// </summary>
+    private void ReleaseExecutor()
+    {
+        ISkillCastExecutor executor = activeExecutor;
+        activeExecutor = null;
+        try
+        {
+            executor?.Stop();
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception, this);
+        }
     }
 
     /// <summary>
@@ -565,9 +632,19 @@ public class SkillCaster : MonoBehaviour
         activeSession = null;
         pendingAnimationEventRequest = null;
         receivedAnimationEvent = false;
-        if (timelinePlayer != null) timelinePlayer.Stop();
+        SkillTimelinePlayer player = timelinePlayer;
         timelinePlayer = null;
+        ReleaseExecutor();
+        if (player != null) player.Stop();
         OnCastSessionCompleted?.Invoke(session);
+    }
+
+    /// <summary>
+    /// 仅取消调用方持有且仍然活动的会话。
+    /// </summary>
+    public void CancelCast(SkillCastSession session)
+    {
+        if (activeSession == session) CancelCast();
     }
 
 #if UNITY_EDITOR

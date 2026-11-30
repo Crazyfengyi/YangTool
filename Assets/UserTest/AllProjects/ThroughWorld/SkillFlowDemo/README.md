@@ -8,7 +8,8 @@
 | --- | --- |
 | Timeline 技能 | 提交时间线技能，经 AI 调度节点启动 Director |
 | 行为树 A / B | 交替提交两套行为树技能，经同一调度节点启动独立技能树 |
-| 表驱动整合技能 | 行为树提交 Battle 会话，由 Timeline 在两个时间点触发伤害 |
+| 整合 Timeline | 提交表驱动技能 `1002`，由 Timeline 在两个时间点触发伤害 |
+| 整合行为树 | 提交表驱动技能 `1003`，由独立技能树在两个时间点触发同一个伤害效果 |
 | 打断技能 | 停止本次实际执行器与本轮调度，保留已产生的命中结果 |
 | 重置测试 | 停止技能，恢复角色位置、靶子生命和计数 |
 
@@ -44,33 +45,34 @@
 ### Battle 整合流程
 
 ```text
-「表驱动整合技能」按钮 → SkillFlowBattleDemo → 启动 IntegratedScheduler
+整合技能按钮 → SkillFlowBattleDemo → 启动对应的 AI 调度树
   → ThroughWorldBattleSkillAction 提交映射与目标
-  → ThroughWorldBattleAdapter 按映射 ID 读取 Luban 技能表
+  → ThroughWorldBattleAdapter 按映射 ID 读取 Luban 技能表并校验指定执行器
   → SkillCaster.TryCast 校验占用、资源、冷却与目标距离
   → 创建 SkillCastSession 和 SkillContext
-  → SkillTimelinePlayer 播放 IntegratedTimeline
-      → 每个 SkillTimelineClip 在本次会话中触发一次 Battle SkillEffect
-      → Battle 计算伤害 → 目标的 ThroughWorldBattleAdapter.TakeDamage
-      → RoleBase.BeHit 扣除生命 → Battle 效果向会话上报实际命中
-  → Timeline 播放结束 → SkillCaster 记录冷却并通知会话结束
+  ├─ TimelineORbehavior = 0 → SkillTimelinePlayer → SkillTimelineClip
+  └─ TimelineORbehavior = 1 → ThroughWorldBattleTreeExecutor → 执行 Battle 技能效果节点
+  → Battle 计算伤害 → 目标的 ThroughWorldBattleAdapter.TakeDamage
+  → RoleBase.BeHit 扣除生命 → Battle 效果向会话上报实际命中
+  → 执行器完成 → SkillCaster 记录冷却并通知会话结束
   → ThroughWorldBattleSkillAction 读取会话结果
 ```
 
-行为树节点持有本次请求返回的 `SkillCastSession`。会话进行中返回 `Running`，自然结束返回 `Success`，请求被拒绝或会话被打断时返回 `Failure`。如果行为树节点提前退出，会打断尚未结束的会话。打断会停止后续 Timeline 片段，已扣除的生命保留。
+调度节点持有本次请求返回的 `SkillCastSession`。会话进行中返回 `Running`，成功结束返回 `Success`，拒绝、执行失败或打断返回 `Failure`。调度节点提前退出时会打断自己提交的活动会话。打断会阻止后续效果，已扣除的生命保留。
 
 ### 配置职责与排查
 
 | 配置位置 | 决定什么 | 何时查看 |
 | --- | --- | --- |
-| Luban 技能表和 `IntegratedMapping` | 技能 ID、固定伤害、攻击倍率、施法距离、冷却，以及对应的 `SkillDefinition` 和 Timeline | 请求被拒绝，或需要调整技能数值 |
-| Behavior Designer 的 `IntegratedScheduler` | 传给施法节点的映射和目标、等待会话结果的时机 | 点按钮后没有提交施法，或行为树提前结束 |
+| Luban 技能表和整合映射 | 执行方式、固定伤害、倍率、施法距离、冷却以及对应的技能定义和执行资源 | 请求被拒绝或需要调整技能数值 |
+| Behavior Designer 的两棵调度树 | 将映射和目标传给施法节点，并等待会话结果 | 点按钮后没有提交施法，或调度树提前结束 |
 | `IntegratedTimeline` | 何时播放动画、何时触发哪个 Battle 效果 | 有动画但效果触发时机或次数不符 |
+| `IntegratedBehaviorExecution` | 前摇、两次效果触发及收招，每个效果节点在同一会话中触发一次 | 行为树技能提前失败或效果时机不符 |
 | `IntegratedDamage` 等 Battle 效果资产 | 效果类型、命中方式，以及伤害来自技能表还是效果资产 | 有效果触发但靶子未扣血，或伤害不符 |
 
-重置后运行技能 ID `1002`，两个伤害片段应各扣约 `66.67` 点生命，靶子从 `200` 降到约 `66.67`。旧流程在效果触发时做物理范围检测。整合示例在请求时检查施法距离，直接伤害片段触发时使用已选目标，因此靶子在施法开始后移出距离仍可能受击。
+分别重置后运行 `1002` 和 `1003`，每条路径的两次效果均各扣约 `66.67` 点生命，靶子从 `200` 降到约 `66.67`。旧流程在效果触发时做物理范围检测。整合示例在请求时检查施法距离，直接伤害效果使用已选目标，靶子在施法开始后移出距离仍可能受击。
 
-旧流程在执行器启动时开始技能冷却，已启动的技能结束或打断后再进入公共间隔。整合示例在 Timeline 自然结束时由 `SkillCaster` 开始表配置的冷却，拒绝或打断不会启动本次冷却。
+旧流程在执行器启动时开始技能冷却，已启动的技能结束或打断后再进入公共间隔。整合示例在执行成功时由 `SkillCaster` 开始表配置的 5 秒冷却，拒绝、失败或打断不会启动本次冷却。
 
 ## 技能资源关系
 
@@ -94,20 +96,24 @@
 
 ### Battle 整合路径
 
-`IntegratedScheduler` 按 `IntegratedMapping` 提交施法请求。映射把 Luban 技能表行、Battle 技能定义和播放用 Timeline 关联到同一次施法。
+两棵调度树都使用 `ThroughWorldBattleSkillAction` 提交技能映射，并读取同一份演示 JSON。每个映射关联 Luban 表行、Battle 技能定义和对应执行资源。
 
 | 文件 | 谁使用 | 职责与后续资源 |
 | --- | --- | --- |
-| [IntegratedScheduler.asset](Skills/New/IntegratedScheduler.asset) | 「表驱动整合技能」按钮通过 `SkillFlowBattleDemo` 启动 | `ThroughWorldBattleSkillAction` 引用 `IntegratedMapping` 和演示用 JSON 技能表，提交请求并等待会话结束 |
-| [IntegratedMapping.asset](Skills/New/IntegratedMapping.asset) | `ThroughWorldBattleSkillAction` 与角色适配器 | 以 `1002` 查找 Luban 表行，并直接引用 `IntegratedSkill` 和 `IntegratedTimeline` |
-| [IntegratedSkill.asset](Skills/New/IntegratedSkill.asset) | `SkillCaster` | Battle 技能定义，内部 ID 为 `throughworld_demo_1002`，用于提供目标类型等施法配置 |
+| [IntegratedScheduler.asset](Skills/New/IntegratedScheduler.asset) | 「整合 Timeline」按钮 | 提交 `IntegratedMapping` 并等待会话结束 |
+| [IntegratedMapping.asset](Skills/New/IntegratedMapping.asset) | Timeline 调度树与角色适配器 | 关联表行 `1002`、`IntegratedTimelineSkill` 和 `IntegratedTimeline` |
+| [IntegratedTimelineSkill.asset](Skills/New/IntegratedTimelineSkill.asset) | `SkillCaster` | 技能定义，内部 ID 为 `throughworld_demo_1002` |
 | [IntegratedTimeline.playable](Skills/New/IntegratedTimeline.playable) | `SkillTimelinePlayer` 根据映射播放 | 编排动画，Battle 效果轨道在 0.5 秒和 0.9 秒通过两个片段调用同一个 `IntegratedDamage` |
-| [IntegratedDamage.asset](Skills/New/IntegratedDamage.asset) | `IntegratedTimeline` 的两个效果片段 | Battle 直接伤害效果，伤害来源设为技能表，读取本次施法从表行 `1002` 获得的固定伤害和攻击倍率 |
+| [IntegratedBehaviorScheduler.asset](Skills/New/IntegratedBehaviorScheduler.asset) | 「整合行为树」按钮 | 提交 `IntegratedBehaviorMapping` 并等待会话结束 |
+| [IntegratedBehaviorMapping.asset](Skills/New/IntegratedBehaviorMapping.asset) | 行为树调度树与角色适配器 | 关联表行 `1003`、`IntegratedBehaviorSkill` 和 `IntegratedBehaviorExecution` |
+| [IntegratedBehaviorSkill.asset](Skills/New/IntegratedBehaviorSkill.asset) | `SkillCaster` | 技能定义，内部 ID 为 `throughworld_demo_1003` |
+| [IntegratedBehaviorExecution.asset](Skills/New/IntegratedBehaviorExecution.asset) | 专用执行树组件 | 等待 0.5 秒后触发第一击，再等待 0.4 秒触发第二击，最后等待 0.2 秒收招 |
+| [IntegratedDamage.asset](Skills/New/IntegratedDamage.asset) | Timeline 的两个片段与执行树的两个节点 | 直接伤害效果，读取当前会话的固定伤害和攻击倍率 |
 
 ## 资源与 Inspector 配置
 
 - `DemoManager`：`SkillFlowDemoController` 绑定施法者、靶子、三个旧技能配置与面板控件。`SkillFlowBattleDemo` 绑定整合调度树、Battle 施法器和整合技能按钮。
-- `Caster`：复用怪物 Prefab 的模型与 Animator，由 `SkillFlowDemoRole` 提供演示角色逻辑。旧 AI 调度树、旧技能执行树和 Battle 整合调度树分别使用独立的 BehaviorTree。
+- `Caster` 复用怪物 Prefab 的模型与 Animator，由 `SkillFlowDemoRole` 提供演示角色逻辑。两个旧流程组件、两棵整合调度树和整合技能专用执行树各使用独立的 BehaviorTree。
 - `DemoUIFont.asset`：使用项目已有 NotoSans 字体源生成的专用 TMP 字体，预填面板中文字与动态状态，避免影响其他界面的字体设置。
 
 ## 测试边界
@@ -122,13 +128,13 @@
 
 ## Battle 与 ThroughWorld 整合示例
 
-点击“表驱动整合技能”运行第三条路径。`IntegratedScheduler` 的 `ThroughWorldBattleSkillAction` 提交请求并等待对应的 Battle 施法会话；`IntegratedTimeline` 保留动画，并在两个 Battle 效果片段触发 `IntegratedDamage`。示例读取项目 JSON 技能表中 ID 1002，固定伤害为 50，攻击倍率为 1。施法者攻击为 30、靶子防御为 20 时，Battle 比例减防后每次约扣 66.67 生命，两次后靶子剩余约 66.67 生命。点击重置可恢复生命并清除示例施法器冷却。
+两个整合示例都使用表中的固定伤害 50、攻击倍率 1、距离 2 和冷却 5 秒。施法者攻击为 30、靶子防御为 20 时，Battle 比例减防后每击约扣 66.67 生命。点击「重置测试」可恢复生命并清除示例冷却。
 
 接入其他技能时：
 
-1. 创建 `ThroughWorldBattleSkill`，配置技能表 ID、Battle `SkillDefinition` 和 Timeline。角色上显式绑定 `ThroughWorldBattleAdapter`、`SkillCaster`、`SkillTimelinePlayer` 及其 Director 和 Animator。
+1. 创建 `ThroughWorldBattleSkill` 并配置表 ID 和 Battle `SkillDefinition`。表中 `TimelineORbehavior = 0` 时配置 Timeline 及 `SkillTimelinePlayer`。值为 `1` 时配置外部执行树，并将 `ThroughWorldBattleTreeExecutor` 绑定到适配器和同一对象上的专用 BehaviorTree。专用树关闭自动启动、异步加载、结束后重启和禁用时暂停，让 Battle 会话控制启动与停止。
 2. 在行为树中配置 `ThroughWorldBattleSkillAction` 和目标。正式运行使用 `GameTableManager` 的技能表；节点的演示表文件仅用于本场景脱离 Init 独立运行。
-3. 在 Timeline 添加 Battle 效果轨道与片段，指定伤害、投射物或其他 Battle 效果资产。伤害来源设为技能表时使用本次施法读取的固定伤害和攻击倍率；选择效果资产时使用资产中的数值。已有资产保持原有资产数值来源，迁移时需显式选择技能表。
+3. 在 Timeline 添加 Battle 效果片段，或在技能执行树添加「执行 Battle 技能效果」节点，并指定效果资产。每个伤害时点配置独立片段或节点。将伤害来源设为技能表可使用本次施法读取的固定伤害和攻击倍率，也可选择效果资产自身的数值。
 4. ThroughWorld 属性经适配器提供给 Battle 公式，已结算伤害直接进入角色受击入口，避免再次使用旧减防公式。需要 Battle 属性或 Buff 修正时在角色上配置 `CharacterStats`；Buff 效果应明确选择一种目标系统，避免同时重复施加。
 
 需要飞行碰撞或命中时范围检测的技能应配置对应 Battle 效果。投射物携带本次施法的表数据快照。

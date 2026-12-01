@@ -207,8 +207,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u70B9\u51FB\u7A7A\u767D\u5904\u5173\u95ED"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: ccb6a9b201adac2498da7cc059ef438d, type: 2}
-  m_sharedMaterial: {fileID: 3338445820364091503, guid: ccb6a9b201adac2498da7cc059ef438d, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 2ba5e880b73d6054fbd35bda24ae34f1, type: 2}
+  m_sharedMaterial: {fileID: 1311978392236178904, guid: 2ba5e880b73d6054fbd35bda24ae34f1, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

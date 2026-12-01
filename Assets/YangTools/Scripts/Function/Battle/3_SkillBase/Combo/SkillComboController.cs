@@ -43,6 +43,7 @@ public class SkillComboController : MonoBehaviour
 
     [SerializeField] private SkillComboDefinition comboDefinition; //设置技能连招的定义
     [SerializeField] private Animator animator; //设置动画控制器
+    [SerializeField] private MonoBehaviour castExecutor; // 可选的整合施法入口
 
     //连招系统事件
     public event Action<SkillComboDefinition> OnComboStarted; // 连招开始时触发的事件
@@ -187,7 +188,9 @@ public class SkillComboController : MonoBehaviour
     /// </summary>
     public void ResetCombo()
     {
+        SkillCastSession session = activeSession;
         ClearComboState(IsComboActive);
+        if (session != null && !session.IsCompleted && skillCaster != null) skillCaster.CancelCast(session);
     }
 
     /// <summary>
@@ -266,7 +269,19 @@ public class SkillComboController : MonoBehaviour
         // 尝试施放技能
         SkillCastRequest request = CreateCastRequest(step.Skill, input);
         request.SkillTableId = step.SkillTableId;
-        bool castStarted = skillCaster.TryCast(request, out SkillCastSession session);
+        SkillCastSession session;
+        bool castStarted;
+        if (castExecutor != null)
+        {
+            var executor = castExecutor as ISkillComboCastExecutor;
+            if (executor == null) Debug.LogError("连招施法组件未实现 ISkillComboCastExecutor", this);
+            session = null;
+            castStarted = executor != null && executor.TryCastCombo(step, request, out session);
+        }
+        else
+        {
+            castStarted = skillCaster.TryCast(request, out session);
+        }
 
         // 重置提交状态
         submittingStep = false;
@@ -274,6 +289,11 @@ public class SkillComboController : MonoBehaviour
 
         // 如果未成功开始施法，则清除连招状态
         if (!castStarted)
+        {
+            ClearComboState(IsComboActive);
+            return false;
+        }
+        if (session == null || (session.IsCompleted && session.WasInterrupted))
         {
             ClearComboState(IsComboActive);
             return false;
@@ -608,6 +628,12 @@ public class SkillComboController : MonoBehaviour
     {
         if (session != activeSession)
         {
+            return;
+        }
+
+        if (session.WasInterrupted)
+        {
+            ClearComboState(true);
             return;
         }
 

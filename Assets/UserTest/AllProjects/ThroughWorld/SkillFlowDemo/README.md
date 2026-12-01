@@ -4,6 +4,7 @@
 
 - 「时间线技能」使用技能表 ID 1002，经调度树启动 Timeline。
 - 「行为树技能」使用技能表 ID 1003，经调度树启动独立技能执行树。
+- 「普通攻击」按钮或鼠标左键每次输入推进一段，连续输入可完成三段普攻。
 - 「打断技能」结束当前会话并保留已产生的伤害。
 - 「重置测试」还原角色位置、生命、命中次数和技能冷却。
 
@@ -23,6 +24,8 @@
 
 会话被拒绝、失败或打断时不启动本次冷却。技能表 ID 是冷却标识。多条表记录可以用相同的 ResName 指向同一映射，各自使用表中的伤害、距离、消耗和独立冷却。
 
+普通攻击使用表 ID 1010、1011、1012。每段通过 `SkillComboController` 和 `ThroughWorldBattleAdapter` 启动独立 Timeline，会话中各触发一次伤害。前一段结束后有 0.8 秒接招窗口，提前 0.25 秒内的输入会被缓冲。未命中仍可接招，超时或打断后从第一段重新开始。三段固定伤害分别为 10、15、20，攻击倍率为 1，重置后全部命中靶子剩余 87.5 生命。
+
 Battle 独立技能、连招步骤和武器也必须配置技能表 ID，并使用相应表行的 `resourceCost`。正式流程读取已初始化的 `GameTableManager`；独立演示可以在施法器上显式绑定技能表 JSON。未配置表 ID、表行缺失或消耗非法时施法失败。消耗大于零需要绑定资源组件，资源不足时不会启动施法。
 
 ## 资源关系
@@ -38,6 +41,9 @@ Battle 独立技能、连招步骤和武器也必须配置技能表 ID，并使�
 | [BehaviorSkill](Skills/BehaviorSkill.asset) | 行为树技能的 Battle 定义 |
 | [BehaviorSkillExecution](Skills/BehaviorSkillExecution.asset) | 编排前摇、两个效果节点和收招 |
 | [SkillDamage](Skills/SkillDamage.asset) | 两种技能共用的 Battle 伤害效果 |
+| [NormalAttackCombo](Skills/NormalAttackCombo.asset) | 配置三段技能表 ID、接招窗口与输入缓冲 |
+| [NormalAttack1Mapping](Resources/Skills/NormalAttack1Mapping.asset) | 第一段技能映射，关联对应的技能定义与 Timeline；第二、三段使用同名编号资源 |
+| [NormalAttack1 时间线](Skills/NormalAttack1.playable) | 第一段攻击动画与一次伤害触发；第二、三段分别使用各自时间线 |
 
 ## 配置说明
 

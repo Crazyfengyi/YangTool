@@ -6,11 +6,13 @@ using UnityEngine;
 /// <summary>
 /// 将 ThroughWorld 角色属性与受击入口适配到 Battle 技能系统
 /// </summary>
-public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvider, IDamageable
+public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvider, IDamageable, ISkillComboCastExecutor
 {
     [SerializeField, LabelText("角色")] private RoleBase role; // 显式指定的角色对象
     [SerializeField, LabelText("Battle施法器")] private SkillCaster caster; // 统一施法会话入口
     [SerializeField, LabelText("Battle技能执行树")] private ThroughWorldBattleTreeExecutor treeExecutor;
+    [SerializeField, LabelText("连招演示技能表")] private TextAsset comboDemoTable;
+    private cfg.skill.TbSkill comboTable;
 
     /// <summary>
     /// 按角色属性读取 Battle 公式支持的攻击和防御
@@ -56,6 +58,40 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
         if (GameTableManager.Instance == null || GameTableManager.Instance.Tables == null)
             return Reject(skillId, "技能表未初始化");
         return TryCast(skillId, GameTableManager.Instance.Tables.TbSkill.GetOrDefault(skillId), target, out session, scheduler);
+    }
+
+    /// <summary>
+    /// 通过技能表为连招提交整合施法，并确认步骤引用与映射一致。
+    /// </summary>
+    public bool TryCastCombo(SkillComboStep step, SkillCastRequest request, out SkillCastSession session)
+    {
+        session = null;
+        if (step == null || request == null || request.Target == null)
+            return Reject(step != null ? step.SkillTableId : 0, "连招目标或配置缺失");
+        cfg.skill.Skill table;
+        try
+        {
+            if (comboDemoTable != null)
+            {
+                if (comboTable == null) comboTable = new cfg.skill.TbSkill(SimpleJSON.JSON.Parse(comboDemoTable.text));
+                table = comboTable.GetOrDefault(step.SkillTableId);
+            }
+            else
+            {
+                var manager = FindAnyObjectByType<GameTableManager>();
+                table = manager != null && manager.Tables != null ? manager.Tables.TbSkill.GetOrDefault(step.SkillTableId) : null;
+            }
+        }
+        catch (System.Exception exception)
+        {
+            return Reject(step.SkillTableId, $"读取连招技能表失败：{exception.Message}");
+        }
+        if (table == null || string.IsNullOrWhiteSpace(table.ResName))
+            return Reject(step.SkillTableId, "连招技能表行或资源地址缺失");
+        var mapping = Resources.Load<ThroughWorldBattleSkill>(table.ResName);
+        if (mapping == null || mapping.skill != step.Skill)
+            return Reject(step.SkillTableId, "连招技能定义与表中映射不一致");
+        return TryCast(mapping, table, request.Target, out session);
     }
 
     /// <summary>

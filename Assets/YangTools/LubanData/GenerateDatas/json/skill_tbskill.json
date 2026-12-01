@@ -138,5 +138,110 @@
     },
     "iconAddress": "",
     "resourceCost": 0
+  },
+  {
+    "id": 1010,
+    "name": "普通攻击第1段",
+    "desc": "普通攻击连段演示",
+    "atk": {
+      "percent": 1,
+      "num": 10
+    },
+    "atkRang": 2,
+    "cd": 0,
+    "timelineORbehavior": 0,
+    "resName": "Skills/NormalAttack1Mapping",
+    "batch_useable": false,
+    "quality": 1,
+    "exchange_stream": {
+      "id": 10001,
+      "num": 2
+    },
+    "exchange_list": [
+      {
+        "id": 10001,
+        "num": 2
+      },
+      {
+        "id": 10002,
+        "num": 3
+      }
+    ],
+    "exchange_column": {
+      "id": 10001,
+      "num": 0
+    },
+    "iconAddress": "",
+    "resourceCost": 0
+  },
+  {
+    "id": 1011,
+    "name": "普通攻击第2段",
+    "desc": "普通攻击连段演示",
+    "atk": {
+      "percent": 1,
+      "num": 15
+    },
+    "atkRang": 2,
+    "cd": 0,
+    "timelineORbehavior": 0,
+    "resName": "Skills/NormalAttack2Mapping",
+    "batch_useable": false,
+    "quality": 1,
+    "exchange_stream": {
+      "id": 10001,
+      "num": 2
+    },
+    "exchange_list": [
+      {
+        "id": 10001,
+        "num": 2
+      },
+      {
+        "id": 10002,
+        "num": 3
+      }
+    ],
+    "exchange_column": {
+      "id": 10001,
+      "num": 0
+    },
+    "iconAddress": "",
+    "resourceCost": 0
+  },
+  {
+    "id": 1012,
+    "name": "普通攻击第3段",
+    "desc": "普通攻击连段演示",
+    "atk": {
+      "percent": 1,
+      "num": 20
+    },
+    "atkRang": 2,
+    "cd": 0,
+    "timelineORbehavior": 0,
+    "resName": "Skills/NormalAttack3Mapping",
+    "batch_useable": false,
+    "quality": 1,
+    "exchange_stream": {
+      "id": 10001,
+      "num": 2
+    },
+    "exchange_list": [
+      {
+        "id": 10001,
+        "num": 2
+      },
+      {
+        "id": 10002,
+        "num": 3
+      }
+    ],
+    "exchange_column": {
+      "id": 10001,
+      "num": 0
+    },
+    "iconAddress": "",
+    "resourceCost": 0
   }
 ]

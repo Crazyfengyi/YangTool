@@ -17,10 +17,12 @@ public sealed class SkillFlowBattleDemo : MonoBehaviour
     [SerializeField] private TMP_Text label; // 状态文本
     [SerializeField] private Button interruptButton; // 同一面板的打断入口
     [SerializeField] private Button resetButton; // 同一面板的重置入口
+    [SerializeField] private SkillComboController combo;
     private SkillCastSession current; // 最近一次施法会话
     private BehaviorTree activeDispatch;
 
-    public bool IsCasting => activeDispatch != null || (caster != null && caster.IsCasting);
+    public bool IsCasting => activeDispatch != null || (caster != null && caster.IsCasting)
+        || (combo != null && combo.IsComboActive);
 
     /// <summary>
     /// 订阅按钮与会话事件
@@ -58,7 +60,7 @@ public sealed class SkillFlowBattleDemo : MonoBehaviour
     /// </summary>
     private void Dispatch(BehaviorTree tree)
     {
-        if (tree == null || IsCasting) return;
+        if (tree == null || activeDispatch != null || caster.IsCasting) return;
         current = null;
         activeDispatch = tree;
         label.text = "技能 / AI 调度中";
@@ -70,6 +72,7 @@ public sealed class SkillFlowBattleDemo : MonoBehaviour
     /// </summary>
     private void OnStarted(SkillCastSession session)
     {
+        if (activeDispatch == null) return;
         current = session;
         label.text = activeDispatch == behaviorIntegrationTree ? "技能 / 行为树执行中" : "技能 / 时间线执行中";
     }
@@ -99,6 +102,7 @@ public sealed class SkillFlowBattleDemo : MonoBehaviour
     /// </summary>
     private void Interrupt()
     {
+        if (combo != null) combo.ResetCombo();
         caster.CancelCast();
         var tree = activeDispatch;
         activeDispatch = null;

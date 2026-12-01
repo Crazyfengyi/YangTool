@@ -23,19 +23,21 @@
 
 会话被拒绝、失败或打断时不启动本次冷却。技能表 ID 是冷却标识。多条表记录可以用相同的 ResName 指向同一映射，各自使用表中的伤害、距离、消耗和独立冷却。
 
+Battle 独立技能、连招步骤和武器也必须配置技能表 ID，并使用相应表行的 `resourceCost`。正式流程读取已初始化的 `GameTableManager`；独立演示可以在施法器上显式绑定技能表 JSON。未配置表 ID、表行缺失或消耗非法时施法失败。消耗大于零需要绑定资源组件，资源不足时不会启动施法。
+
 ## 资源关系
 
 | 资源 | 用途 |
 | --- | --- |
-| [TimelineSkillScheduler](Skills/New/TimelineSkillScheduler.asset) | 提交技能表 ID 1002 并等待施法会话 |
-| [TimelineSkillMapping](Resources/Skills/IntegratedMappings/TimelineSkillMapping.asset) | 关联时间线技能定义与表现 |
-| [TimelineSkill](Skills/New/TimelineSkill.asset) | 时间线技能的 Battle 定义 |
-| [TimelineSkill 时间线](Skills/New/TimelineSkill.playable) | 编排动画及两个 Battle 效果触发点 |
-| [BehaviorSkillScheduler](Skills/New/BehaviorSkillScheduler.asset) | 提交技能表 ID 1003 并等待施法会话 |
-| [BehaviorSkillMapping](Resources/Skills/IntegratedMappings/BehaviorSkillMapping.asset) | 关联行为树技能定义与执行树 |
-| [BehaviorSkill](Skills/New/BehaviorSkill.asset) | 行为树技能的 Battle 定义 |
-| [BehaviorSkillExecution](Skills/New/BehaviorSkillExecution.asset) | 编排前摇、两个效果节点和收招 |
-| [SkillDamage](Skills/New/SkillDamage.asset) | 两种技能共用的 Battle 伤害效果 |
+| [TimelineSkillScheduler](Skills/TimelineSkillScheduler.asset) | 提交技能表 ID 1002 并等待施法会话 |
+| [TimelineSkillMapping](Resources/Skills/TimelineSkillMapping.asset) | 关联时间线技能定义与表现 |
+| [TimelineSkill](Skills/TimelineSkill.asset) | 时间线技能的 Battle 定义 |
+| [TimelineSkill 时间线](Skills/TimelineSkill.playable) | 编排动画及两个 Battle 效果触发点 |
+| [BehaviorSkillScheduler](Skills/BehaviorSkillScheduler.asset) | 提交技能表 ID 1003 并等待施法会话 |
+| [BehaviorSkillMapping](Resources/Skills/BehaviorSkillMapping.asset) | 关联行为树技能定义与执行树 |
+| [BehaviorSkill](Skills/BehaviorSkill.asset) | 行为树技能的 Battle 定义 |
+| [BehaviorSkillExecution](Skills/BehaviorSkillExecution.asset) | 编排前摇、两个效果节点和收招 |
+| [SkillDamage](Skills/SkillDamage.asset) | 两种技能共用的 Battle 伤害效果 |
 
 ## 配置说明
 

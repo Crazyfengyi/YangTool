@@ -20,6 +20,8 @@ public class SkillCaster : MonoBehaviour
     [SerializeField] private SkillResource resource;
     // 施法世界坐标起点
     [SerializeField] private Transform castOrigin;
+    // 独立演示可显式绑定技能表，正式流程使用已初始化的表管理器
+    [SerializeField] private TextAsset skillTableJson;
 
     // 技能开始施放时通知
     public event Action<SkillDefinition> OnCastStarted;
@@ -49,6 +51,9 @@ public class SkillCaster : MonoBehaviour
     private int castSessionSeed;
     private SkillTimelinePlayer timelinePlayer; // 当前施法使用的时间线执行器
     private ISkillCastExecutor activeExecutor; // 当前会话独占的外部执行器
+    private cfg.skill.TbSkill localSkillTable;
+    private TextAsset loadedSkillTableJson;
+    private bool payingResource;
 
     public bool IsCasting => activeSession != null && !activeSession.IsCompleted;
 
@@ -101,7 +106,7 @@ public class SkillCaster : MonoBehaviour
     /// <param name="skill">本次操作的技能定义</param>
     /// <param name="target">目标对象</param>
     /// <returns>请求被接受时返回 true 不代表已经命中目标</returns>
-    public bool TryCast(SkillDefinition skill, GameObject target = null)
+    public bool TryCast(SkillDefinition skill, GameObject target = null, int skillTableId = 0)
     {
         var origin = GetOriginPosition();
         var direction = target != null
@@ -111,6 +116,7 @@ public class SkillCaster : MonoBehaviour
         return TryCast(new SkillCastRequest
         {
             Skill = skill,
+            SkillTableId = skillTableId,
             Target = target,
             Point = target != null ? target.transform.position : origin,
             Direction = direction,
@@ -124,11 +130,12 @@ public class SkillCaster : MonoBehaviour
     /// <param name="skill">本次操作的技能定义</param>
     /// <param name="point">世界空间目标坐标</param>
     /// <returns>请求被接受时返回 true 不代表已经命中目标</returns>
-    public bool TryCastAtPoint(SkillDefinition skill, Vector3 point)
+    public bool TryCastAtPoint(SkillDefinition skill, Vector3 point, int skillTableId = 0)
     {
         return TryCast(new SkillCastRequest
         {
             Skill = skill,
+            SkillTableId = skillTableId,
             Point = point,
             Direction = SafeDirection(point - GetOriginPosition()),
             SourceInstanceId = 0
@@ -141,12 +148,13 @@ public class SkillCaster : MonoBehaviour
     /// <param name="skill">本次操作的技能定义</param>
     /// <param name="direction">世界空间方向</param>
     /// <returns>请求被接受时返回 true 不代表已经命中目标</returns>
-    public bool TryCastInDirection(SkillDefinition skill, Vector3 direction)
+    public bool TryCastInDirection(SkillDefinition skill, Vector3 direction, int skillTableId = 0)
     {
         Vector3 castDirection = SafeDirection(direction);
         return TryCast(new SkillCastRequest
         {
             Skill = skill,
+            SkillTableId = skillTableId,
             Direction = castDirection,
             Point = GetOriginPosition() + castDirection * (skill != null ? skill.Range : 0f),
             SourceInstanceId = 0
@@ -171,6 +179,7 @@ public class SkillCaster : MonoBehaviour
             Point = target != null ? target.transform.position : origin,
             Direction = target != null ? SafeDirection(target.transform.position - origin) : transform.forward,
             SourceWeapon = weapon,
+            SkillTableId = weapon != null ? weapon.SkillTableId : 0,
             SourceInstanceId = sourceInstanceId
         });
     }
@@ -191,6 +200,7 @@ public class SkillCaster : MonoBehaviour
             Point = point,
             Direction = SafeDirection(point - GetOriginPosition()),
             SourceWeapon = weapon,
+            SkillTableId = weapon != null ? weapon.SkillTableId : 0,
             SourceInstanceId = sourceInstanceId
         });
     }
@@ -212,6 +222,7 @@ public class SkillCaster : MonoBehaviour
             Direction = castDirection,
             Point = GetOriginPosition() + castDirection * (skill != null ? skill.Range : 0f),
             SourceWeapon = weapon,
+            SkillTableId = weapon != null ? weapon.SkillTableId : 0,
             SourceInstanceId = sourceInstanceId
         });
     }
@@ -232,7 +243,28 @@ public class SkillCaster : MonoBehaviour
     public bool TryCast(SkillCastRequest request, out SkillCastSession session)
     {
         session = null;
-        SkillCastFailReason failReason = CanCast(request);
+        if (request == null || request.Skill == null)
+        {
+            OnCastFailed?.Invoke(request != null ? request.Skill : null, SkillCastFailReason.UnknownSkill);
+            return false;
+        }
+
+        cfg.skill.Skill table = ResolveSkillTable(request);
+        if (table == null || table.Id != request.SkillTableId ||
+            (request.TableSkillId.HasValue && request.TableSkillId.Value != table.Id))
+        {
+            Debug.LogWarning($"技能表配置无效，技能 {request.Skill.name}，表编号 {request.SkillTableId}", this);
+            OnCastFailed?.Invoke(request.Skill, SkillCastFailReason.InvalidSkillTable);
+            return false;
+        }
+        float cost = table.ResourceCost ?? 0f;
+        if (cost < 0f || float.IsNaN(cost) || float.IsInfinity(cost))
+        {
+            Debug.LogWarning($"技能表 {table.Id} 的资源消耗无效：{cost}", this);
+            OnCastFailed?.Invoke(request.Skill, SkillCastFailReason.InvalidSkillTable);
+            return false;
+        }
+        SkillCastFailReason failReason = CanCast(request, cost);
         if (failReason != SkillCastFailReason.None)
         {
             OnCastFailed?.Invoke(request != null ? request.Skill : null, failReason);
@@ -255,14 +287,20 @@ public class SkillCaster : MonoBehaviour
             }
         }
 
-        float cost = request.ResourceCostOverride ?? (request.Skill.Cost != null ? request.Skill.Cost.Resource : 0f);
-        if (resource != null && !resource.TryCost(cost))
+        bool paid = true;
+        if (resource != null)
+        {
+            payingResource = true;
+            try { paid = resource.TryCost(cost); }
+            finally { payingResource = false; }
+        }
+        if (!paid)
         {
             OnCastFailed?.Invoke(request.Skill, SkillCastFailReason.NotEnoughResource);
             return false;
         }
 
-        session = new SkillCastSession(++castSessionSeed, request.Skill, request.TableSkillId);
+        session = new SkillCastSession(++castSessionSeed, request.Skill, table.Id);
         activeSession = session;
         OnCastSessionStarted?.Invoke(session);
 
@@ -270,6 +308,35 @@ public class SkillCaster : MonoBehaviour
         Coroutine startedRoutine = StartCoroutine(CastRoutine(request, session));
         if (activeSession == session && !session.IsCompleted) castingRoutine = startedRoutine;
         return true;
+    }
+
+    /// <summary>
+    /// 获取本次技能表行，演示使用显式绑定的数据文件。
+    /// </summary>
+    private cfg.skill.Skill ResolveSkillTable(SkillCastRequest request)
+    {
+        if (request.SkillTableId <= 0) return null;
+        if (request.SkillTable != null) return request.SkillTable;
+        try
+        {
+            if (skillTableJson != null)
+            {
+                if (loadedSkillTableJson != skillTableJson)
+                {
+                    localSkillTable = new cfg.skill.TbSkill(SimpleJSON.JSON.Parse(skillTableJson.text));
+                    loadedSkillTableJson = skillTableJson;
+                }
+                return localSkillTable.GetOrDefault(request.SkillTableId);
+            }
+            GameTableManager manager = FindAnyObjectByType<GameTableManager>();
+            return manager != null && manager.Tables != null
+                ? manager.Tables.TbSkill.GetOrDefault(request.SkillTableId) : null;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"读取技能表 {request.SkillTableId} 失败：{exception.Message}", this);
+            return null;
+        }
     }
 
     /// <summary>
@@ -537,7 +604,7 @@ public class SkillCaster : MonoBehaviour
     /// 依次校验技能学习状态 施法占用 冷却 资源与目标
     /// </summary>
     /// <param name="request">包含技能来源与瞄准信息的请求</param>
-    private SkillCastFailReason CanCast(SkillCastRequest request)
+    private SkillCastFailReason CanCast(SkillCastRequest request, float cost)
     {
         if (request == null || request.Skill == null)
         {
@@ -549,7 +616,7 @@ public class SkillCaster : MonoBehaviour
             return SkillCastFailReason.UnknownSkill;
         }
 
-        if (IsCasting)
+        if (IsCasting || payingResource)
         {
             return SkillCastFailReason.AlreadyCasting;
         }
@@ -561,8 +628,7 @@ public class SkillCaster : MonoBehaviour
             return SkillCastFailReason.OnCooldown;
         }
 
-        float cost = request.ResourceCostOverride ?? (request.Skill.Cost != null ? request.Skill.Cost.Resource : 0f);
-        if ((request.ResourceCostOverride.HasValue && cost > 0f && resource == null)
+        if ((cost > 0f && resource == null)
             || (resource != null && !resource.HasEnough(cost)))
         {
             return SkillCastFailReason.NotEnoughResource;
@@ -665,6 +731,7 @@ public class SkillCaster : MonoBehaviour
     }
 
 #if UNITY_EDITOR
+    [SerializeField] private int debugSkillTableId;
     /// <summary>
     /// 在编辑器中使用列表首个技能向首个生命组件目标测试施放
     /// </summary>
@@ -677,7 +744,7 @@ public class SkillCaster : MonoBehaviour
             return;
         }
 
-        bool result = TryCast(skills[0], targets[0].gameObject);
+        bool result = TryCast(skills[0], targets[0].gameObject, debugSkillTableId);
         Debug.Log($"技能释放:{result}");
     }
 #endif

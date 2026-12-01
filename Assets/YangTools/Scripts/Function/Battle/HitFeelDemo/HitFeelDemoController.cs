@@ -25,6 +25,7 @@ public class HitFeelDemoController : MonoBehaviour
     [SerializeField] private SkillCaster playerCaster;
     // 测试攻击技能
     [SerializeField] private SkillDefinition attackSkill;
+    [SerializeField, Min(0)] private int attackSkillTableId;
     // 测试敌人对象
     [SerializeField] private GameObject targetEnemy;
     // 敌人生命组件
@@ -294,7 +295,7 @@ public class HitFeelDemoController : MonoBehaviour
 
         ApplyProjectileTrailSettings();
 
-        if (!playerCaster.TryCast(attackSkill, targetEnemy))
+        if (!playerCaster.TryCast(attackSkill, targetEnemy, attackSkillTableId))
         {
             SetStatus("攻击未发出");
             return;

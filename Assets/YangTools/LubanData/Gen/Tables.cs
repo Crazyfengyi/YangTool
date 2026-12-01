@@ -14,6 +14,7 @@ namespace cfg
    
 public sealed partial class Tables
 {
+    public GlobalConfigCategory GlobalConfigCategory {get; }
     public item.TbItem TbItem {get; }
     public player.TbPlayer TbPlayer {get; }
     public monster.TbMonster TbMonster {get; }
@@ -26,6 +27,8 @@ public sealed partial class Tables
     public Tables(System.Func<string, JSONNode> loader)
     {
         var tables = new System.Collections.Generic.Dictionary<string, object>();
+        GlobalConfigCategory = new GlobalConfigCategory(loader("globalconfigcategory")); 
+        tables.Add("GlobalConfigCategory", GlobalConfigCategory);
         TbItem = new item.TbItem(loader("item_tbitem")); 
         tables.Add("item.TbItem", TbItem);
         TbPlayer = new player.TbPlayer(loader("player_tbplayer")); 
@@ -44,6 +47,7 @@ public sealed partial class Tables
         tables.Add("language.TBLanguage", TBLanguage);
         PostInit();
 
+        GlobalConfigCategory.Resolve(tables); 
         TbItem.Resolve(tables); 
         TbPlayer.Resolve(tables); 
         TbMonster.Resolve(tables); 
@@ -57,6 +61,7 @@ public sealed partial class Tables
 
     public void TranslateText(System.Func<string, string, string> translator)
     {
+        GlobalConfigCategory.TranslateText(translator); 
         TbItem.TranslateText(translator); 
         TbPlayer.TranslateText(translator); 
         TbMonster.TranslateText(translator); 

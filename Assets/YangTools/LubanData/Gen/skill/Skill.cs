@@ -37,7 +37,7 @@ public sealed partial class Skill :  Bright.Config.BeanBase
         PostInit();
     }
 
-    public Skill(int id, string name, string desc, skill.AtkData atk, int atkRang, int cd, int timelineORbehavior, string resName, long? expire_time, bool batch_useable, item.EQuality quality, item.ItemExchange exchange_stream, System.Collections.Generic.List<item.ItemExchange> exchange_list, item.ItemExchange exchange_column, string iconAddress, float? resourceCost )
+    public Skill(int id, string name, string desc, skill.AtkData atk, int atkRang, int cd, int timelineORbehavior, string resName, long? expire_time, bool batch_useable, item.EQuality quality, item.ItemExchange exchange_stream, System.Collections.Generic.List<item.ItemExchange> exchange_list, item.ItemExchange exchange_column, string iconAddress, float? resourceCost ) 
     {
         this.Id = id;
         this.Name = name;

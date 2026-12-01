@@ -44,6 +44,8 @@ public class WeaponDefinition : ScriptableObject
     [Title("技能配置")]
     [LabelText("使用技能")]
     public SkillDefinition UseSkill; // 使用武器时的技能定义
+    [LabelText("技能表编号")]
+    [MinValue(0)] public int SkillTableId;
 
     [Title("外观配置")]
     [LabelText("外观预制体")]

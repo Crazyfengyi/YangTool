@@ -80,7 +80,7 @@
     "atkRang": 2,
     "cd": 5,
     "timelineORbehavior": 0,
-    "resName": "Skills/IntegratedMappings/TimelineSkillMapping",
+    "resName": "Skills/TimelineSkillMapping",
     "batch_useable": false,
     "quality": 1,
     "exchange_stream": {
@@ -115,7 +115,7 @@
     "atkRang": 2,
     "cd": 5,
     "timelineORbehavior": 1,
-    "resName": "Skills/IntegratedMappings/BehaviorSkillMapping",
+    "resName": "Skills/BehaviorSkillMapping",
     "batch_useable": false,
     "quality": 1,
     "exchange_stream": {

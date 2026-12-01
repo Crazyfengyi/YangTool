@@ -27,4 +27,5 @@ MonoBehaviour:
   AmmoPerShot: 1
   Range: 10
   UseSkill: {fileID: 11400000, guid: fa333f63d09a5b94596ea81f945ae86f, type: 2}
+  SkillTableId: 1002
   ViewPrefab: {fileID: 0}

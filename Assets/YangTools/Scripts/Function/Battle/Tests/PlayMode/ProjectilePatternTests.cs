@@ -213,7 +213,7 @@ public class ProjectilePatternTests
         var effect=Effect();Set(effect,"targetMask",(LayerMask)(~0));
         Get<ProjectileLifecycleSettings>(effect,"lifecycle").onHit.Add(effect);
         var skill=ScriptableObject.CreateInstance<SkillDefinition>();created.Add(skill);
-        var session=(SkillCastSession)Activator.CreateInstance(typeof(SkillCastSession),Flags,null,new object[]{7,skill},null);
+        var session=(SkillCastSession)Activator.CreateInstance(typeof(SkillCastSession),Flags,null,new object[]{7,skill,null},null);
         var a=new GameObject("TargetA");created.Add(a);a.transform.position=Vector3.forward*2;
         var healthA=a.AddComponent<SimpleHealth>();var colliderA=a.AddComponent<BoxCollider>();
         var b=new GameObject("TargetB");created.Add(b);b.transform.position=Vector3.forward*5;

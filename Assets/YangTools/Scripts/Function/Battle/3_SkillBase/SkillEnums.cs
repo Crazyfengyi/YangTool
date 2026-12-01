@@ -36,19 +36,9 @@ public enum SkillCastFailReason
     AlreadyCasting,
     [LabelText("时间线配置无效")]
     InvalidTimeline,
-    InvalidExecutor
-}
-
-/// <summary>
-/// 技能消耗类.所需的资源消耗
-/// </summary>
-[Serializable]
-public class SkillCost
-{
-    // 技能消耗的资源值
-    [MinValue(0f)]
-    [LabelText("资源消耗")]
-    public float Resource = 0f;
+    InvalidExecutor,
+    [LabelText("技能表配置无效")]
+    InvalidSkillTable
 }
 
 /// <summary>
@@ -58,13 +48,16 @@ public class SkillCastRequest
 {
     // 本次施法的技能表编号，空值表示使用 Battle 独立技能冷却
     public int? TableSkillId;
+    // 独立施法所使用的表行编号，不影响其冷却标识
+    public int SkillTableId;
+    // 调用方已读取的表行，用于独立演示与整合施法
+    public cfg.skill.Skill SkillTable;
     // 可选的整合技能时间线及表数值快照
     public UnityEngine.Timeline.TimelineAsset Timeline;
     public ISkillCastExecutor Executor;
     public SkillTableDamage? TableDamage;
     public float? RangeOverride;
     public float? CooldownOverride;
-    public float? ResourceCostOverride;
     // 要施放的技能定义
     public SkillDefinition Skill;
     // 技能施法的目标对象（如果有）

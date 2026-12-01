@@ -52,6 +52,8 @@ public class SkillComboStep
     //该步骤使用的技能定义
     [LabelText("技能")]
     [SerializeField] private SkillDefinition skill;
+    [LabelText("技能表编号")]
+    [SerializeField, MinValue(0)] private int skillTableId;
     //触发该步骤动画的触发器名称
     [LabelText("动画触发器")]
     [Tooltip("该步骤开始时触发的 Animator Trigger 参数名称 留空时不触发动画参数")]
@@ -66,6 +68,7 @@ public class SkillComboStep
     [SerializeField] private bool requireHit;
     //获取该步骤使用的技能
     public SkillDefinition Skill => skill;
+    public int SkillTableId => skillTableId;
     //获取动画触发器名称
     public string AnimatorTrigger => animatorTrigger;
     //获取下一个步骤的时间窗口（确保不小于0）

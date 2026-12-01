@@ -130,7 +130,8 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
             TableDamage = new SkillTableDamage(table.Atk.Num, table.Atk.Percent),
             RangeOverride = table.AtkRang,
             CooldownOverride = table.Cd,
-            ResourceCostOverride = table.ResourceCost ?? 0f,
+            SkillTableId = table.Id,
+            SkillTable = table,
             Target = target,
             Point = point,
             Direction = direction.sqrMagnitude > 0 ? direction.normalized : transform.forward

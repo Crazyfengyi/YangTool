@@ -12,14 +12,12 @@ public class SkillDefinition : ScriptableObject
     [Title("基础信息")]
     [LabelText("技能标识")]
     public string Id; //技能的唯一标识符
-    [LabelText("显示名称")]
+    [LabelText("名称")]
     public string DisplayName; //技能的显示名称
     [MultiLineProperty]
     [LabelText("技能描述")]
     public string Description; //技能的描述信息
-    [LabelText("技能图标")]
-    public Sprite Icon; //技能的图标
-
+   
     [Title("施放设置")]
     [LabelText("目标类型")]
     public SkillTargetType TargetType = SkillTargetType.Unit; //技能的目标类型
@@ -36,8 +34,6 @@ public class SkillDefinition : ScriptableObject
     [LabelText("动画事件等待上限（秒）")]
     [PropertyTooltip("大于零时等待动画事件直到此时间上限 零表示持续等待动画事件")]
     public float AnimationEventTimeout = 0f;//动画事件退出时间
-    [LabelText("技能消耗")]
-    public SkillCost Cost = new SkillCost(); //技能的使用消耗，包含资源、魔法值等消耗类型
 
     [Title("技能效果")]
     [LabelText("技能效果")]

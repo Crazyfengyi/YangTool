@@ -264,7 +264,9 @@ public class SkillComboController : MonoBehaviour
         submittingStepIndex = stepIndex;
 
         // 尝试施放技能
-        bool castStarted = skillCaster.TryCast(CreateCastRequest(step.Skill, input), out SkillCastSession session);
+        SkillCastRequest request = CreateCastRequest(step.Skill, input);
+        request.SkillTableId = step.SkillTableId;
+        bool castStarted = skillCaster.TryCast(request, out SkillCastSession session);
 
         // 重置提交状态
         submittingStep = false;

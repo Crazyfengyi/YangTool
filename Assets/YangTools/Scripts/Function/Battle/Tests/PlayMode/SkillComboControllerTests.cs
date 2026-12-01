@@ -48,6 +48,116 @@ public class SkillComboControllerTests
     }
 
     /// <summary>
+    /// 共享技能定义的不同表行分别决定消耗，失败请求不扣资源。
+    /// </summary>
+    [Test]
+    public void SharedSkillUsesEachTableRowCost()
+    {
+        SkillCaster caster = CreateCaster(out GameObject owner);
+        SkillResource resource = owner.AddComponent<SkillResource>();
+        SetPrivateField(caster, "resource", resource);
+        SkillDefinition skill = CreateSkill("Shared", 0f);
+        caster.AddSkill(skill);
+        var first = CreateSelfRequest(skill);
+        first.SkillTableId = 101;
+        first.SkillTable = CreateTableRow(101, 30f);
+        var second = CreateSelfRequest(skill);
+        second.SkillTableId = 102;
+        second.SkillTable = CreateTableRow(102, 80f);
+
+        Assert.IsTrue(caster.TryCast(first, out SkillCastSession session));
+        Assert.AreEqual(101, session.TableSkillId);
+        Assert.AreEqual(70f, resource.Current);
+        Assert.IsFalse(caster.TryCast(second, out _));
+        Assert.AreEqual(70f, resource.Current);
+    }
+
+    /// <summary>
+    /// 表行缺失、编号不符或消耗无效时不创建会话。
+    /// </summary>
+    [Test]
+    public void InvalidTableDoesNotStartCast()
+    {
+        SkillCaster caster = CreateCaster(out GameObject owner);
+        SkillResource resource = owner.AddComponent<SkillResource>();
+        SetPrivateField(caster, "resource", resource);
+        SkillDefinition skill = CreateSkill("Invalid", 0f);
+        caster.AddSkill(skill);
+        var request = CreateSelfRequest(skill);
+        request.SkillTableId = 0;
+        Assert.IsFalse(caster.TryCast(request, out _));
+        request.SkillTableId = 101;
+        request.SkillTable = CreateTableRow(102, 1f);
+        Assert.IsFalse(caster.TryCast(request, out _));
+        request.SkillTable = CreateTableRow(101, -1f);
+        Assert.IsFalse(caster.TryCast(request, out _));
+        request.SkillTable = CreateTableRow(101, 1f);
+        SetPrivateField(caster, "resource", null);
+        Assert.IsFalse(caster.TryCast(request, out _));
+        Assert.AreEqual(100f, resource.Current);
+    }
+
+    /// <summary>
+    /// 连招步骤从其表编号读取并扣除资源消耗。
+    /// </summary>
+    [Test]
+    public void ComboStepConsumesTableCost()
+    {
+        SkillCaster caster = CreateComboController(
+            CreateCombo(0.25f, CreateStep(CreateSkill("Step", 0f), 0.2f)),
+            out SkillComboController controller);
+        SkillResource resource = caster.gameObject.AddComponent<SkillResource>();
+        SetPrivateField(caster, "resource", resource);
+        var field = typeof(SkillCaster).GetField("skillTableJson", BindingFlags.Instance | BindingFlags.NonPublic);
+        var originalTable = (TextAsset)field.GetValue(caster);
+        var costlyTable = Track(new TextAsset(originalTable.text.Replace("\"resourceCost\":0", "\"resourceCost\":30")));
+        SetPrivateField(caster, "skillTableJson", costlyTable);
+
+        Assert.IsTrue(controller.TryTrigger());
+        Assert.AreEqual(70f, resource.Current);
+    }
+
+    /// <summary>
+    /// 连发武器首发资源不足时返回失败且不消耗弹药。
+    /// </summary>
+    [Test]
+    public void BurstWeaponRejectsInsufficientResource()
+    {
+        SkillCaster caster = CreateCaster(out GameObject owner);
+        SkillResource resource = owner.AddComponent<SkillResource>();
+        SetPrivateField(caster, "resource", resource);
+        var field = typeof(SkillCaster).GetField("skillTableJson", BindingFlags.Instance | BindingFlags.NonPublic);
+        var originalTable = (TextAsset)field.GetValue(caster);
+        var costlyTable = Track(new TextAsset(originalTable.text.Replace("\"resourceCost\":0", "\"resourceCost\":200")));
+        SetPrivateField(caster, "skillTableJson", costlyTable);
+        SkillDefinition skill = CreateSkill("Weapon", 0f, SkillTargetType.Direction);
+        var weapon = Track(ScriptableObject.CreateInstance<WeaponDefinition>());
+        weapon.UseSkill = skill;
+        weapon.SkillTableId = 1000;
+        weapon.FireMode = WeaponFireMode.Burst;
+        weapon.ClipSize = 12;
+        weapon.AmmoPerShot = 1;
+        var controller = owner.AddComponent<WeaponController>();
+        Assert.IsTrue(controller.Inventory.AddWeapon(weapon));
+        Assert.IsTrue(controller.Equip(weapon));
+        int ammo = controller.CurrentAmmoInClip;
+
+        Assert.IsFalse(controller.TryFireInDirection(Vector3.forward));
+        Assert.AreEqual(ammo, controller.CurrentAmmoInClip);
+        Assert.AreEqual(100f, resource.Current);
+        Assert.IsFalse(caster.IsCasting);
+    }
+
+    /// <summary>
+    /// 创建用于验证施法消耗的表行。
+    /// </summary>
+    private static cfg.skill.Skill CreateTableRow(int id, float cost)
+    {
+        return new cfg.skill.Skill(id, "test", "test", new cfg.skill.AtkData(1, 0),
+            1, 0, 0, "test", null, false, default, null, null, null, null, cost);
+    }
+
+    /// <summary>
     /// 验证连击按顺序执行 并在末段恢复窗口结束后允许重新起手
     /// </summary>
     [UnityTest]
@@ -210,7 +320,10 @@ public class SkillComboControllerTests
     private SkillCaster CreateCaster(out GameObject owner)
     {
         owner = Track(new GameObject("SkillCasterTest"));
-        return owner.AddComponent<SkillCaster>();
+        var caster = owner.AddComponent<SkillCaster>();
+        var table = Track(new TextAsset("[{\"id\":1000,\"name\":\"test\",\"desc\":\"test\",\"atk\":{\"percent\":1,\"num\":0},\"atkRang\":1,\"cd\":0,\"timelineORbehavior\":0,\"resName\":\"test\",\"batch_useable\":false,\"quality\":1,\"exchange_stream\":{\"id\":1,\"num\":0},\"exchange_list\":[],\"exchange_column\":{\"id\":1,\"num\":0},\"resourceCost\":0}]"));
+        SetPrivateField(caster, "skillTableJson", table);
+        return caster;
     }
 
     /// <summary>
@@ -252,6 +365,7 @@ public class SkillComboControllerTests
     {
         var step = new SkillComboStep();
         SetPrivateField(step, "skill", skill);
+        SetPrivateField(step, "skillTableId", 1000);
         SetPrivateField(step, "nextStepWindow", window);
         SetPrivateField(step, "requireHit", requireHit);
         return step;
@@ -266,6 +380,7 @@ public class SkillComboControllerTests
         return new SkillCastRequest
         {
             Skill = skill,
+            SkillTableId = 1000,
             Direction = Vector3.forward
         };
     }

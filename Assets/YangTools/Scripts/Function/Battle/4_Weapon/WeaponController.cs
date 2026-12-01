@@ -255,7 +255,13 @@ public class WeaponController : MonoBehaviour
                 return FailFire(weapon, WeaponFireFailReason.OnCooldown);
             }
             state.PendingBurstShots = Mathf.Max(1, weapon.BurstCount);
-            StartCoroutine(BurstRoutine(weapon, state, request));
+            if (!ExecuteShot(weapon, state, request, true))
+            {
+                state.PendingBurstShots = 0;
+                return false;
+            }
+            state.PendingBurstShots--;
+            if (state.PendingBurstShots > 0) StartCoroutine(BurstRoutine(weapon, state, request));
             return true;
         }
 
@@ -269,17 +275,18 @@ public class WeaponController : MonoBehaviour
     {
         while (state.PendingBurstShots > 0 && CurrentWeapon == weapon)
         {
-            if (!ExecuteShot(weapon, state, request, state.PendingBurstShots == weapon.BurstCount))
+            float wait = weapon.BurstInterval > 0f ? weapon.BurstInterval : weapon.FireInterval;
+            if (wait > 0f) yield return new WaitForSeconds(wait);
+            if (CurrentWeapon != weapon || state.PendingBurstShots <= 0)
+            {
+                break;
+            }
+            if (!ExecuteShot(weapon, state, request, false))
             {
                 break;
             }
 
             state.PendingBurstShots--;
-            if (state.PendingBurstShots > 0)
-            {
-                float wait = weapon.BurstInterval > 0f ? weapon.BurstInterval : weapon.FireInterval;
-                yield return new WaitForSeconds(wait);
-            }
         }
 
         state.PendingBurstShots = 0;

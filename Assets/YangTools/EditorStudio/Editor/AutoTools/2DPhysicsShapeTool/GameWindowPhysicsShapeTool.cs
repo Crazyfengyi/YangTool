@@ -270,14 +270,14 @@ public sealed class GameWindowPhysicsShapeTool : EditorWindow
         for (int i = 0; i < assets.Length; i++)
         {
             Sprite sprite = assets[i] as Sprite;
-            if (sprite != null && sprite.GetPhysicsShapeCount() == 0)
+            if (sprite != null && sprite.GetPhysicsOutlineCount() == 0)
             {
                 return true;
             }
         }
 
         Sprite mainSprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-        return mainSprite != null && mainSprite.GetPhysicsShapeCount() == 0;
+        return mainSprite != null && mainSprite.GetPhysicsOutlineCount() == 0;
     }
 
     /// <summary>获取当前 Project 窗口选中的项目文件夹。</summary>

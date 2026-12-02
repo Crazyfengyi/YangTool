@@ -28,7 +28,11 @@ public class UISettingDragObject : MonoBehaviour,IPointerDownHandler,IPointerCli
     
     private Vector2 m_StartPoint;
     private Vector2 m_MouseOffset;
-    private RectTransform m_CanvasTrans;
+    private RectTransform m_ParentTrans;
+    private readonly Vector3[] m_Corners = new Vector3[4];
+    private readonly Vector3[] m_LimitCorners = new Vector3[4];
+    private readonly Vector2[] m_Polygon = new Vector2[4];
+    private readonly Vector2[] m_LimitPolygon = new Vector2[4];
     private List<RectTransform> m_LimitRectTransList;
     private Action<UISettingDragObject> m_UpdateBtnCallback;
 
@@ -38,7 +42,7 @@ public class UISettingDragObject : MonoBehaviour,IPointerDownHandler,IPointerCli
     private void Awake()
     {
         RectfTrans = transform.GetComponent<RectTransform>();
-        m_CanvasTrans = transform.GetComponentInParent<Canvas>().GetComponent<RectTransform>();
+        m_ParentTrans = transform.parent as RectTransform;
     }
 
     public void SetConfigData(DragObjectConfigNode configNode)
@@ -107,10 +111,11 @@ public class UISettingDragObject : MonoBehaviour,IPointerDownHandler,IPointerCli
     {
         Vector2 mousePos = eventData.position;
         Vector2 mouseUIPos = new Vector2();
-        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(m_CanvasTrans,mousePos,m_UICamera,out mouseUIPos))
+        if (m_ParentTrans != null && RectTransformUtility.ScreenPointToLocalPointInRectangle(m_ParentTrans, mousePos, eventData.pressEventCamera, out mouseUIPos))
         {
-            m_MouseOffset = RectfTrans.anchoredPosition - mouseUIPos;
+            m_MouseOffset = (Vector2)RectfTrans.localPosition - mouseUIPos;
         }
+        onClick.Invoke(this);
     }
 
     /// <summary>
@@ -119,18 +124,15 @@ public class UISettingDragObject : MonoBehaviour,IPointerDownHandler,IPointerCli
     /// <param name="eventData"></param>
     public void OnDrag(PointerEventData eventData)
     {
-        //检测是否在禁止区域内
-        // if (IsInLimitAreaList())
-        // {
-        //     m_UpdateBtnCallback?.Invoke(this);
-        //     return;
-        // }
-        
         Vector2 uiPoint = new Vector2();
-        if(RectTransformUtility.ScreenPointToLocalPointInRectangle(m_CanvasTrans, eventData.position, m_UICamera, out uiPoint))
+        if (m_ParentTrans != null && RectTransformUtility.ScreenPointToLocalPointInRectangle(m_ParentTrans, eventData.position, eventData.pressEventCamera, out uiPoint))
         {
-            RectfTrans.anchoredPosition = uiPoint + m_MouseOffset;
+            Vector3 localPosition = RectfTrans.localPosition;
+            Vector2 position = uiPoint + m_MouseOffset;
+            RectfTrans.localPosition = new Vector3(position.x, position.y, localPosition.z);
+            ClampToParent();
             m_ConfigNode.anchorPosition = RectfTrans.anchoredPosition;
+            if (IsPlacementValid()) m_StartPoint = RectfTrans.anchoredPosition;
             
             m_UpdateBtnCallback?.Invoke(this);
         }
@@ -151,7 +153,7 @@ public class UISettingDragObject : MonoBehaviour,IPointerDownHandler,IPointerCli
     /// <param name="eventData"></param>
     public void OnEndDrag(PointerEventData eventData)
     {
-        if (IsInLimitAreaList())
+        if (!IsPlacementValid())
         {
             RectfTrans.anchoredPosition = m_StartPoint;
             m_ConfigNode.anchorPosition = RectfTrans.anchoredPosition;
@@ -162,48 +164,70 @@ public class UISettingDragObject : MonoBehaviour,IPointerDownHandler,IPointerCli
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        onClick.Invoke(this);
+        // 选择已在按下时完成 拖动也可以立即显示选中框
     }
 
-    //屏幕点是否在限制区域内
-    private bool IsInLimitAreaList()
+    /// <summary>检查按钮是否位于编辑区域内并避开所有限制区域</summary>
+    public bool IsPlacementValid()
     {
-        if (m_LimitRectTransList == null || m_LimitRectTransList.Count == 0)
+        if (m_ParentTrans == null) return false;
+        RectfTrans.GetWorldCorners(m_Corners);
+        Rect bounds = m_ParentTrans.rect;
+        for (int i = 0; i < 4; i++)
         {
-            return false;
+            m_Polygon[i] = m_ParentTrans.InverseTransformPoint(m_Corners[i]);
+            Vector2 point = m_Polygon[i];
+            const float tolerance = 0.01f;
+            if (point.x < bounds.xMin - tolerance || point.x > bounds.xMax + tolerance ||
+                point.y < bounds.yMin - tolerance || point.y > bounds.yMax + tolerance) return false;
         }
-        
-        Vector3[] corners = new Vector3[4];
-        RectfTrans.GetWorldCorners(corners);
-
-        var point1 = RectTransformUtility.WorldToScreenPoint(m_UICamera, corners[0]);
-        var point2 = RectTransformUtility.WorldToScreenPoint(m_UICamera, corners[1]);
-        var point3 = RectTransformUtility.WorldToScreenPoint(m_UICamera, corners[2]);
-        var point4 = RectTransformUtility.WorldToScreenPoint(m_UICamera, corners[3]);
-
+        if (m_LimitRectTransList == null) return true;
         foreach (RectTransform rect in m_LimitRectTransList)
         {
-            if (RectTransformUtility.RectangleContainsScreenPoint(rect,point1,m_UICamera))
-            {
-                return true;
-            }
-            
-            if (RectTransformUtility.RectangleContainsScreenPoint(rect,point2,m_UICamera))
-            {
-                return true;
-            }
-            
-            if (RectTransformUtility.RectangleContainsScreenPoint(rect,point3,m_UICamera))
-            {
-                return true;
-            }
-            
-            if (RectTransformUtility.RectangleContainsScreenPoint(rect,point4,m_UICamera))
-            {
-                return true;
-            }
+            if (rect == null) continue;
+            rect.GetWorldCorners(m_LimitCorners);
+            for (int i = 0; i < 4; i++) m_LimitPolygon[i] = m_ParentTrans.InverseTransformPoint(m_LimitCorners[i]);
+            if (Overlaps(m_Polygon, m_LimitPolygon) && Overlaps(m_LimitPolygon, m_Polygon)) return false;
         }
+        return true;
+    }
 
-        return false;
+    /// <summary>沿矩形边的法线检查是否存在分离轴</summary>
+    private static bool Overlaps(Vector2[] first, Vector2[] second)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            Vector2 edge = first[(i + 1) % 4] - first[i];
+            Vector2 axis = new Vector2(-edge.y, edge.x).normalized;
+            if (axis.sqrMagnitude < 0.0001f) return false;
+            float minA = float.PositiveInfinity, maxA = float.NegativeInfinity;
+            float minB = float.PositiveInfinity, maxB = float.NegativeInfinity;
+            for (int j = 0; j < 4; j++)
+            {
+                float a = Vector2.Dot(first[j], axis), b = Vector2.Dot(second[j], axis);
+                minA = Mathf.Min(minA, a); maxA = Mathf.Max(maxA, a);
+                minB = Mathf.Min(minB, b); maxB = Mathf.Max(maxB, b);
+            }
+            if (maxA <= minB || maxB <= minA) return false;
+        }
+        return true;
+    }
+
+    /// <summary>将按钮限制在编辑区域内</summary>
+    private void ClampToParent()
+    {
+        RectfTrans.GetWorldCorners(m_Corners);
+        Rect bounds = m_ParentTrans.rect;
+        float minX = float.PositiveInfinity, maxX = float.NegativeInfinity;
+        float minY = float.PositiveInfinity, maxY = float.NegativeInfinity;
+        foreach (Vector3 corner in m_Corners)
+        {
+            Vector3 point = m_ParentTrans.InverseTransformPoint(corner);
+            minX = Mathf.Min(minX, point.x); maxX = Mathf.Max(maxX, point.x);
+            minY = Mathf.Min(minY, point.y); maxY = Mathf.Max(maxY, point.y);
+        }
+        float dx = minX < bounds.xMin ? bounds.xMin - minX : maxX > bounds.xMax ? bounds.xMax - maxX : 0;
+        float dy = minY < bounds.yMin ? bounds.yMin - minY : maxY > bounds.yMax ? bounds.yMax - maxY : 0;
+        RectfTrans.localPosition += new Vector3(dx, dy, 0);
     }
 }

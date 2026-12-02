@@ -12,6 +12,7 @@ namespace Demo
     {
         [SerializeField] private UISettingWindow m_SettingWindow;
         [SerializeField] private Sprite m_BtnSprite;
+        private ResizeConfigData m_ConfigData;
 
         private void Start()
         {
@@ -78,20 +79,33 @@ namespace Demo
             };
 
             //组装配置数据
-            ResizeConfigData resizeConfigData = new ResizeConfigData();
-            resizeConfigData.buttonConfigNodes = dragObjectConfigNodes;
-            resizeConfigData.limitAreaConfigNodes = limitAreaConfigNodes;
+            m_ConfigData = new ResizeConfigData();
+            m_ConfigData.buttonConfigNodes = dragObjectConfigNodes;
+            m_ConfigData.limitAreaConfigNodes = limitAreaConfigNodes;
 
             //界面绑定回调
             m_SettingWindow.BindCallback(OnSaveResize);
             //打开界面并给初始配置数据
-            m_SettingWindow.Open(resizeConfigData);
+            OpenSettings();
         }
 
+        /// <summary>使用最近保存的数据重新打开布局设置</summary>
+        public void OpenSettings()
+        {
+            if (m_SettingWindow != null && m_ConfigData != null) m_SettingWindow.Open(m_ConfigData);
+        }
+
+        /// <summary>按下 R 键重新打开示例设置</summary>
+        private void Update()
+        {
+            if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.rKey.wasPressedThisFrame &&
+                m_SettingWindow != null && !m_SettingWindow.gameObject.activeSelf) OpenSettings();
+        }
+
+        /// <summary>保存示例数据供下次打开使用</summary>
         private void OnSaveResize(ResizeConfigData configData)
         {
-            //TODO：configData是调整后的配置数据！
-            //TODO：这里后续执行自己自己的逻辑！
+            m_ConfigData = configData.CopySelf();
         }
     }
 }

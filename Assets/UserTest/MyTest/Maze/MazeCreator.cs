@@ -9,9 +9,6 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using YangTools;
-using YangTools.Log;
-using YangToolsManager = YangTools.Scripts.Core.YangToolsManager;
 
 /// <summary>
 /// 块的信息
@@ -81,8 +78,8 @@ public class ChunkInfo
     {
         get
         {
-            int hPos = Mathf.CeilToInt(hStartTitleIndex + hTitleCount / 2f);
-            int vPos = Mathf.CeilToInt(vStartTitleIndex + vTitleCount / 2f);
+            int hPos = hStartTitleIndex + (hTitleCount - 1) / 2;
+            int vPos = vStartTitleIndex + (vTitleCount - 1) / 2;
             return new Vector2(hPos, vPos);
         }
     }
@@ -142,6 +139,10 @@ public class ChunkInfo
         tempCenter.obj.GetComponentInChildren<MeshRenderer>().material.color = Color.red;
         tempCenter.obj.GetComponentInChildren<TextMeshPro>(true).gameObject.SetActive(true);
         tempCenter.obj.GetComponentInChildren<TextMeshPro>(true).text = roomID.ToString();
+        foreach (Collider markerCollider in tempCenter.obj.GetComponentsInChildren<Collider>(true))
+        {
+            markerCollider.enabled = false;
+        }
     }
 
     public void Show()
@@ -187,7 +188,7 @@ public class ChunkInfo
             for (int j = y - 1; j <= y + 1; j++)
             {
                 //去除中间块
-                if (!(i == x && y == j))
+                if (Mathf.Abs(i - x) + Mathf.Abs(j - y) == 1)
                 {
                     TitleInfo temp = MazeCreator.instance.GetTitle(i, j);
                     if (temp != null)//存在
@@ -249,6 +250,11 @@ public class TitleInfo
 public class MazeCreator : MonoBehaviour
 {
     #region 变量
+    private const int CorridorSpacing = 3;
+    private static readonly Vector2Int[] Directions =
+    {
+        Vector2Int.right, Vector2Int.up, Vector2Int.left, Vector2Int.down
+    };
     public static MazeCreator instance;
     public int roomCount = 6;//房间数
     //房间大小限制
@@ -267,13 +273,30 @@ public class MazeCreator : MonoBehaviour
     public void Awake()
     {
         instance = this;
-        Debuger.IsForceLog = true;
+        if (roomCount < 1 || maxRoomSize.x < 3 || maxRoomSize.y < 3 ||
+            float.IsNaN(maxRoomSize.x) || float.IsNaN(maxRoomSize.y) ||
+            float.IsInfinity(maxRoomSize.x) || float.IsInfinity(maxRoomSize.y) ||
+            maxRoomSize.x > 10000 || maxRoomSize.y > 10000 || connectMaxTileCount < 0 || titlePrefab == null)
+        {
+            Debug.LogError("迷宫生成失败 请检查房间数量 尺寸 通道预留和单元格预制体", this);
+            return;
+        }
         //所谓的“块”即每个随机房间出现的范围。为了确保地图尽可能接近正方形范围
 
         //行向的块数= “房间的个数”的平方根向上取整，
         int horizontalChunk = Mathf.CeilToInt(Mathf.Sqrt(roomCount));
         //列向的块数=（总房间数/行向块数）向上取整
         int verticalChunk = Mathf.CeilToInt((float)roomCount / (float)horizontalChunk);
+
+        if ((long)horizontalChunk * verticalChunk > int.MaxValue ||
+            (double)maxRoomSize.x + connectMaxTileCount > int.MaxValue ||
+            (double)maxRoomSize.y + connectMaxTileCount > int.MaxValue ||
+            ((long)maxRoomSize.x + connectMaxTileCount + CorridorSpacing) * verticalChunk + 2 > int.MaxValue ||
+            ((long)maxRoomSize.y + connectMaxTileCount + CorridorSpacing) * horizontalChunk + 2 > int.MaxValue)
+        {
+            Debug.LogError("迷宫生成失败 房间数量或单元格尺寸超过支持范围", this);
+            return;
+        }
 
         //一个“块”的单元格数
         //单个块行向单元格数=房间最大行向格数+行向连线最大tile数；
@@ -300,7 +323,6 @@ public class MazeCreator : MonoBehaviour
         //如果是等于,就没有什么问题,但是如果是大于,我们就首先要随机取出(总块数-房间数)行(或者列),
         //然后在这些行（或者列）中取出1个“块”删除掉
         int takeOutCount = chunkCount - roomCount;
-        Debuger.ToError($"总块数:{chunkCount}房间数:{roomCount},takeOutCount:{takeOutCount}/n行:{horizontalChunk},列{verticalChunk}");
         //行数必定>=列数(horizontalChunk = Mathf.CeilToInt(Mathf.Sqrt(roomCount));)
         HashSet<int> hasRandom = new HashSet<int>();
         System.Random rand = new System.Random(DateTime.Now.Millisecond);
@@ -326,7 +348,12 @@ public class MazeCreator : MonoBehaviour
             int[] arrayH;
             if (invalidHChunkCount > 0)
             {
-                arrayH = YangToolsManager.SplitTheNumber(invalidHChunkCount * oneChunkDefaultHTitle, validHChunkCount, oneChunkDefaultHTitle / 2);
+                arrayH = new int[validHChunkCount];
+                int extra = invalidHChunkCount * oneChunkDefaultHTitle;
+                for (int part = 0; part < validHChunkCount; part++)
+                {
+                    arrayH[part] = extra / validHChunkCount + (part < extra % validHChunkCount ? 1 : 0);
+                }
             }
             else
             {
@@ -356,84 +383,17 @@ public class MazeCreator : MonoBehaviour
             {
                 if (chunkArray[i, j].isValid)
                 {
-                    chunkArray[i, j].vStartTitleIndex = vStartTitle * oneChunkDefaultVTitle;
-                    chunkArray[i, j].hStartTitleIndex = hStartTitle;
-                    hStartTitle += chunkArray[i, j].hTitleCount;
+                    chunkArray[i, j].vStartTitleIndex = 1 + vStartTitle * (oneChunkDefaultVTitle + CorridorSpacing);
+                    chunkArray[i, j].hStartTitleIndex = 1 + hStartTitle;
+                    hStartTitle += chunkArray[i, j].hTitleCount + CorridorSpacing;
                 }
             }
             vStartTitle++;
         }
-        //“块”与“块”之间的连接图
-        //只处理右边和上边的连接
-        for (int i = 0; i < chunkArray.GetLength(0); i++)
-        {
-            for (int j = 0; j < chunkArray.GetLength(1); j++)
-            {
-                //有效的
-                if (chunkArray[i, j].isValid)
-                {
-                    //当前块
-                    ChunkInfo thisChunk = chunkArray[i, j];
-                    //左右边
-                    int leftNum = thisChunk.hStartTitleIndex;
-                    int rightNum = thisChunk.hStartTitleIndex + thisChunk.hTitleCount;
-
-                    //右边第一个有效的块
-                    for (int k = j; k < chunkArray.GetLength(1); k++)
-                    {
-                        if (chunkArray[i, k].isValid)
-                        {
-                            thisChunk.connectRooms.Add(chunkArray[i, k].roomID);
-                            break;
-                        }
-                    }
-                    //上边一排
-                    if (i + 1 < chunkArray.GetLength(0))
-                    {
-                        for (int t = 0; t < chunkArray.GetLength(1); t++)
-                        {
-                            //有效块
-                            if (chunkArray[i, t].isValid)
-                            {
-                                ChunkInfo item = chunkArray[i, t];
-                                //左右边
-                                int tempLeftNum = item.hStartTitleIndex;
-                                int tempRightNum = item.hStartTitleIndex + item.hTitleCount;
-                                //有交集
-                                if ((leftNum < tempLeftNum && tempLeftNum < rightNum) || (leftNum < tempRightNum && tempRightNum < rightNum))
-                                {
-                                    thisChunk.connectRooms.Add(item.roomID);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        //遍历互相告知连接关系
-        for (int i = 0; i < chunkArray.GetLength(0); i++)
-        {
-            for (int j = 0; j < chunkArray.GetLength(1); j++)
-            {
-                ChunkInfo item = chunkArray[i, j];
-                if (item.isValid)
-                {
-                    foreach (int roomId in item.connectRooms)
-                    {
-                        ChunkInfo room = GetRoomForID(roomId);
-                        if (room != null)
-                        {
-                            room.connectRooms.Add(item.roomID);
-                        }
-                    }
-                }
-            }
-        }
-
         //生成单元网格
         //总的行列单元格数量
-        int allHTitleCount = oneChunkDefaultHTitle * verticalChunk;
-        int allVTitleCount = oneChunkDefaultVTitle * horizontalChunk;
+        int allHTitleCount = (oneChunkDefaultHTitle + CorridorSpacing) * verticalChunk + 2;
+        int allVTitleCount = (oneChunkDefaultVTitle + CorridorSpacing) * horizontalChunk + 2;
         for (int i = 0; i < allHTitleCount; i++)
         {
             allTitle.Add(new List<TitleInfo>());
@@ -455,14 +415,166 @@ public class MazeCreator : MonoBehaviour
             }
         }
 
-        for (int i = 0; i < 20; i++)
+        BuildCorridors();
+
+        foreach (ChunkInfo room in chunkArray)
         {
-            GetRoomForID(i)?.Show();
+            if (room.isValid) room.Show();
+        }
+        foreach (List<TitleInfo> column in allTitle)
+        {
+            foreach (TitleInfo tile in column)
+            {
+                if (tile.cost == 0) tile.Show();
+            }
         }
     }
     #endregion
 
     #region 方法
+    /// <summary>
+    /// 记录房间的双向连接
+    /// </summary>
+    private static void ConnectRooms(ChunkInfo first, ChunkInfo second)
+    {
+        if (first == second) return;
+        first.connectRooms.Add(second.roomID);
+        second.connectRooms.Add(first.roomID);
+    }
+
+    /// <summary>
+    /// 按最短可行路径依次连接不同的房间集合
+    /// </summary>
+    private void BuildCorridors()
+    {
+        var rooms = new List<ChunkInfo>();
+        foreach (ChunkInfo room in chunkArray)
+        {
+            if (room.isValid) rooms.Add(room);
+        }
+        rooms.Sort((first, second) => first.roomID.CompareTo(second.roomID));
+
+        int width = allTitle.Count;
+        int height = allTitle[0].Count;
+        int[,] owners = new int[width, height];
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++) owners[x, y] = -1;
+        }
+        foreach (ChunkInfo room in rooms)
+            foreach (TitleInfo tile in room.roomAllTitle)
+                owners[tile.x, tile.y] = room.roomID;
+
+        int[] groups = new int[rooms.Count];
+        for (int i = 0; i < groups.Length; i++) groups[i] = i;
+        var corridorTiles = new HashSet<Vector2Int>();
+        int remaining = rooms.Count - 1;
+        while (remaining > 0)
+        {
+            List<Vector2Int> best = null;
+            int bestFirst = -1, bestSecond = -1;
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                for (int j = i + 1; j < rooms.Count; j++)
+                {
+                    if (groups[i] == groups[j]) continue;
+                    List<Vector2Int> path = FindCorridor(rooms[i], rooms[j], owners);
+                    if (path == null || (best != null && path.Count >= best.Count)) continue;
+                    best = path;
+                    bestFirst = i;
+                    bestSecond = j;
+                }
+            }
+
+            if (best == null)
+            {
+                var unconnected = new List<int>();
+                for (int i = 0; i < rooms.Count; i++)
+                    if (groups[i] != groups[0]) unconnected.Add(rooms[i].roomID);
+                Debug.LogError($"迷宫无法连接房间 {rooms[0].roomID} 和 {string.Join(", ", unconnected)}", this);
+                break;
+            }
+
+            foreach (Vector2Int position in best)
+            {
+                TitleInfo tile = allTitle[position.x][position.y];
+                if (tile.cost <= 0) corridorTiles.Add(position);
+                tile.cost = Mathf.Max(1, tile.cost);
+            }
+            ConnectRooms(rooms[bestFirst], rooms[bestSecond]);
+            int previousGroup = groups[bestSecond];
+            int newGroup = groups[bestFirst];
+            for (int i = 0; i < groups.Length; i++)
+                if (groups[i] == previousGroup) groups[i] = newGroup;
+            remaining--;
+        }
+
+        // 墙体在所有通道生成后统一铺设 避免堵住交叉口和入口
+        foreach (Vector2Int position in corridorTiles)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    if (dx == 0 && dy == 0) continue;
+                    TitleInfo neighbor = GetTitle(position.x + dx, position.y + dy);
+                    if (neighbor != null && neighbor.cost < 0) neighbor.cost = 0;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 在两个房间之间查找最短四方向路径
+    /// </summary>
+    private List<Vector2Int> FindCorridor(ChunkInfo first, ChunkInfo second, int[,] owners)
+    {
+        int width = owners.GetLength(0);
+        int height = owners.GetLength(1);
+        var visited = new bool[width, height];
+        var previous = new Vector2Int[width, height];
+        var queue = new Queue<Vector2Int>();
+        foreach (TitleInfo tile in first.roomAllTitle)
+        {
+            if (tile.cost <= 0) continue;
+            var start = new Vector2Int(tile.x, tile.y);
+            visited[start.x, start.y] = true;
+            previous[start.x, start.y] = start;
+            queue.Enqueue(start);
+        }
+
+        while (queue.Count > 0)
+        {
+            Vector2Int current = queue.Dequeue();
+            if (owners[current.x, current.y] == second.roomID && allTitle[current.x][current.y].cost > 0)
+            {
+                var result = new List<Vector2Int>();
+                while (true)
+                {
+                    result.Add(current);
+                    Vector2Int parent = previous[current.x, current.y];
+                    if (parent == current) break;
+                    current = parent;
+                }
+                result.Reverse();
+                return result;
+            }
+
+            foreach (Vector2Int direction in Directions)
+            {
+                Vector2Int next = current + direction;
+                // 预留外圈用于通道墙体
+                if (next.x <= 0 || next.y <= 0 || next.x >= width - 1 || next.y >= height - 1 ||
+                    visited[next.x, next.y]) continue;
+                int owner = owners[next.x, next.y];
+                if (owner != -1 && owner != first.roomID && owner != second.roomID) continue;
+                visited[next.x, next.y] = true;
+                previous[next.x, next.y] = current;
+                queue.Enqueue(next);
+            }
+        }
+        return null;
+    }
     /// <summary>
     /// 有效行块数
     /// </summary>
@@ -508,7 +620,7 @@ public class MazeCreator : MonoBehaviour
         {
             return null;
         }
-        if (y < 0 || y > allTitle[1].Count - 1)
+        if (y < 0 || y >= allTitle[x].Count)
         {
             return null;
         }

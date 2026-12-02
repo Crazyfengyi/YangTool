@@ -72,13 +72,39 @@ public class UISettingWindow:MonoBehaviour
     /// <param name="resizeConfigData">配置数据</param>
     public void Open(ResizeConfigData resizeConfigData)
     {
-        m_CurResizeConfigData = resizeConfigData;
-        //复制一份数据出来存储，用于还原
-        m_SrcResizeConfigData = m_CurResizeConfigData.CopySelf();
+        if (resizeConfigData == null || m_DragObjectPrefab == null || m_DragObjectContainer == null ||
+            m_LimitAreaObjectPrefab == null || m_LimitAreaContainer == null || m_SelectCover == null ||
+            m_BtnMinus == null || m_BtnPlus == null || m_BtnRevert == null || m_BtnCancel == null || m_BtnSave == null)
+        {
+            Debug.LogError("布局设置打开失败 配置或界面引用为空", this);
+            return;
+        }
+        if (resizeConfigData.buttonConfigNodes == null || resizeConfigData.limitAreaConfigNodes == null)
+            Debug.LogWarning("布局设置包含空集合 将按空列表处理", this);
+        m_SrcResizeConfigData = resizeConfigData.CopySelf();
+        m_CurResizeConfigData = m_SrcResizeConfigData.CopySelf();
 
+        RemoveEventListeners();
         gameObject.SetActive(true);
         AddEventListeners();
         RefreshUI();
+    }
+
+    /// <summary>移除本窗口注册的按钮监听</summary>
+    private void RemoveEventListeners()
+    {
+        if (m_BtnMinus != null) m_BtnMinus.onClick.RemoveListener(OnBtnMinusClick);
+        if (m_BtnPlus != null) m_BtnPlus.onClick.RemoveListener(OnBtnPlusClick);
+        if (m_BtnRevert != null) m_BtnRevert.onClick.RemoveListener(OnBtnRevertClick);
+        if (m_BtnCancel != null) m_BtnCancel.onClick.RemoveListener(OnBtnCancelClick);
+        if (m_BtnSave != null) m_BtnSave.onClick.RemoveListener(OnBtnSaveClick);
+    }
+
+    /// <summary>关闭时释放窗口监听与选择状态</summary>
+    private void OnDisable()
+    {
+        RemoveEventListeners();
+        if (m_SelectCover != null) ClearSelectItems();
     }
 
     private void AddEventListeners()
@@ -135,7 +161,7 @@ public class UISettingWindow:MonoBehaviour
             List<RectTransform> limitAreas = new List<RectTransform>();
             foreach (UISettingLimitAreaObject limitAreaObject in m_LimitAreaList)
             {
-                if (limitAreaObject.ConfigNode.limitIds.Contains(id))
+                if (limitAreaObject.ConfigNode.limitIds != null && limitAreaObject.ConfigNode.limitIds.Contains(id))
                 {
                     limitAreas.Add(limitAreaObject.transform as RectTransform);
                 }
@@ -156,11 +182,17 @@ public class UISettingWindow:MonoBehaviour
     //生成限制区域
     private void SpawnLimitAreaObjects()
     {
+        foreach (UISettingLimitAreaObject item in m_LimitAreaList)
+            if (item != null) RemoveGeneratedItem(item.gameObject);
         m_LimitAreaList.Clear();
-        ClearChildren(m_LimitAreaContainer);
 
         foreach (LimitAreaConfigNode configNode in m_CurResizeConfigData.limitAreaConfigNodes)
         {
+            if (configNode == null) { Debug.LogWarning("跳过空的限制区域配置", this); continue; }
+            if (!IsUnitRange(configNode.limitX.xMin, configNode.limitX.xMax) ||
+                !IsUnitRange(configNode.limitY.yMin, configNode.limitY.yMax))
+            { Debug.LogWarning($"跳过无效的限制区域 ID {configNode.id}", this); continue; }
+            if (configNode.limitIds == null) Debug.LogWarning($"限制区域 ID {configNode.id} 没有配置限制对象", this);
             UISettingLimitAreaObject limitAreaObject = Instantiate(m_LimitAreaObjectPrefab,m_LimitAreaContainer);
             limitAreaObject.gameObject.SetActive(true);
             m_LimitAreaList.Add(limitAreaObject);
@@ -169,14 +201,32 @@ public class UISettingWindow:MonoBehaviour
         }
     }
 
+    /// <summary>检查区域的归一化边界</summary>
+    private static bool IsUnitRange(float min, float max)
+    {
+        return !float.IsNaN(min) && !float.IsNaN(max) && min >= 0 && max <= 1 && min < max;
+    }
+
     //生成拖动对象
     private void SpawnButtonDragObjects()
     {
+        foreach (UISettingDragObject item in m_DragObjectList)
+            if (item != null) RemoveGeneratedItem(item.gameObject);
         m_DragObjectList.Clear();
-        ClearChildren(m_DragObjectContainer);
 
-        foreach (DragObjectConfigNode configNode in m_CurResizeConfigData.buttonConfigNodes.Values)
+        foreach (KeyValuePair<int, DragObjectConfigNode> entry in m_CurResizeConfigData.buttonConfigNodes)
         {
+            DragObjectConfigNode configNode = entry.Value;
+            if (configNode == null || configNode.id != entry.Key || !Enum.IsDefined(typeof(AnchorTypeEnum), configNode.anchorType) ||
+                float.IsNaN(configNode.sizeMin) || float.IsInfinity(configNode.sizeMin) ||
+                float.IsNaN(configNode.sizeMax) || float.IsInfinity(configNode.sizeMax) ||
+                float.IsNaN(configNode.size) || float.IsInfinity(configNode.size) ||
+                float.IsNaN(configNode.sizeStep) || float.IsInfinity(configNode.sizeStep) ||
+                float.IsNaN(configNode.anchorPosition.x) || float.IsInfinity(configNode.anchorPosition.x) ||
+                float.IsNaN(configNode.anchorPosition.y) || float.IsInfinity(configNode.anchorPosition.y) ||
+                configNode.sizeMin <= 0 || configNode.sizeMax < configNode.sizeMin || configNode.sizeStep <= 0 ||
+                configNode.size < configNode.sizeMin || configNode.size > configNode.sizeMax)
+            { Debug.LogWarning($"跳过无效的按钮配置 ID {entry.Key}", this); continue; }
             UISettingDragObject dragObject = Instantiate(m_DragObjectPrefab,m_DragObjectContainer);
             dragObject.gameObject.SetActive(true);
             m_DragObjectList.Add(dragObject);
@@ -186,17 +236,14 @@ public class UISettingWindow:MonoBehaviour
     }
 
     /// <summary>
-    /// 清理子元素
+    /// 清理本窗口生成的元素
     /// </summary>
-    /// <param name="trans"></param>
-    private void ClearChildren(Transform trans)
+    private void RemoveGeneratedItem(GameObject item)
     {
-        int childNum = trans.childCount;
-        for (int i = childNum -1;i>=0;i--)
-        {
-            GameObject.DestroyImmediate(trans.GetChild(i).gameObject);
-        }
-        trans.DetachChildren();
+        item.SetActive(false);
+        item.transform.SetParent(null, false);
+        if (Application.isPlaying) Destroy(item);
+        else DestroyImmediate(item);
     }
 
     //更新选中覆盖UI
@@ -209,7 +256,12 @@ public class UISettingWindow:MonoBehaviour
         var sizeDelta = m_SelectTransform.sizeDelta;
         m_SelectCover.sizeDelta = new Vector2(sizeDelta.x, sizeDelta.y);
         m_SelectCover.pivot = m_SelectTransform.pivot;
-        m_SelectCover.localPosition = m_SelectTransform.localPosition;
+        m_SelectCover.position = m_SelectTransform.position;
+        m_SelectCover.rotation = m_SelectTransform.rotation;
+        Vector3 scale = m_SelectTransform.lossyScale;
+        Vector3 parentScale = m_SelectCover.parent.lossyScale;
+        m_SelectCover.localScale = new Vector3(parentScale.x != 0 ? scale.x / parentScale.x : 1,
+            parentScale.y != 0 ? scale.y / parentScale.y : 1, 1);
         
         //显示加减号
         m_BtnMinus.gameObject.SetActive(m_SelectCover.sizeDelta.x > dragObject.ConfigNode.sizeMin);
@@ -242,21 +294,24 @@ public class UISettingWindow:MonoBehaviour
         }
         
         newSize = Mathf.Clamp(newSize, m_SelectDragObject.ConfigNode.sizeMin, m_SelectDragObject.ConfigNode.sizeMax);
+        float oldSize = m_SelectDragObject.ConfigNode.size;
         m_SelectDragObject.ConfigNode.size = newSize;
         //刷新UI
         m_SelectDragObject.RefreshUI();
+        if (!m_SelectDragObject.IsPlacementValid())
+        {
+            m_SelectDragObject.ConfigNode.size = oldSize;
+            m_SelectDragObject.RefreshUI();
+        }
         UpdateSelectCoverUI(m_SelectDragObject);
     }
     
     private void OnBtnSaveClick()
     {
         Debug.Log("保存新数据！");
-        m_SrcResizeConfigData = m_CurResizeConfigData.CopySelf();
-        
-        //执行回调
-        m_OnSaveAction?.Invoke(m_CurResizeConfigData);
-        
+        ResizeConfigData result = m_CurResizeConfigData.CopySelf();
         Close();
+        m_OnSaveAction?.Invoke(result);
     }
     
     private void OnBtnCancelClick()

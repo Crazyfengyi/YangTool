@@ -26,8 +26,9 @@ namespace ResizeSettingLib.Core.Config
         {
             LimitAreaConfigNode node = new LimitAreaConfigNode();
             node.id = this.id;
+            node.name = this.name;
             node.limitIds = new List<int>();
-            node.limitIds.AddRange(this.limitIds);
+            if (this.limitIds != null) node.limitIds.AddRange(this.limitIds);
             node.limitX = (this.limitX.xMin,this.limitX.xMax);
             node.limitY = (this.limitY.yMin,this.limitY.yMax);
             return node;

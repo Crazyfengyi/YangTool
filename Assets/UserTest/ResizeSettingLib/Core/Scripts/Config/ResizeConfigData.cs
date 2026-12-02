@@ -26,16 +26,16 @@ namespace ResizeSettingLib.Core.Config
         {
             ResizeConfigData resizeConfigData = new ResizeConfigData();
             resizeConfigData.buttonConfigNodes = new Dictionary<int, DragObjectConfigNode>();
-            foreach (KeyValuePair<int,DragObjectConfigNode> kv in this.buttonConfigNodes)
+            foreach (KeyValuePair<int,DragObjectConfigNode> kv in this.buttonConfigNodes ?? new Dictionary<int, DragObjectConfigNode>())
             {
-                DragObjectConfigNode node = kv.Value.CopySelf();
+                DragObjectConfigNode node = kv.Value?.CopySelf();
                 resizeConfigData.buttonConfigNodes.Add(kv.Key,node);
             }
 
             resizeConfigData.limitAreaConfigNodes = new List<LimitAreaConfigNode>();
-            foreach (LimitAreaConfigNode node in this.limitAreaConfigNodes)
+            foreach (LimitAreaConfigNode node in this.limitAreaConfigNodes ?? new List<LimitAreaConfigNode>())
             {
-                LimitAreaConfigNode newNode = node.CopySelf();
+                LimitAreaConfigNode newNode = node?.CopySelf();
                 resizeConfigData.limitAreaConfigNodes.Add(newNode);
             }
 

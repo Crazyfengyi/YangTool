@@ -1,0 +1,2638 @@
+{
+    "Summary": {
+        "YooVersion": "3.0.7",
+        "UnityVersion": "7000.0.0a22",
+        "BuildDate": "2026/12/3 10:44:37",
+        "BuildSeconds": 5,
+        "BuildTarget": 19,
+        "BuildPipeline": "ScriptableBuildPipeline",
+        "BuildBundleType": 2,
+        "BuildPackageName": "DefaultPackage",
+        "BuildPackageVersion": "1.0.0",
+        "BuildPackageNote": "2026/12/3 10:44:32",
+        "UniqueBundleName": true,
+        "EnableAddressable": true,
+        "SupportExtensionless": true,
+        "LocationToLower": false,
+        "IncludeAssetGuid": true,
+        "AutoCollectShaders": true,
+        "IgnoreRuleName": "YooAsset.Editor.NormalIgnoreRule",
+        "ClearBuildCacheFiles": true,
+        "UseAssetDependencyDB": true,
+        "EnableSharePackRule": true,
+        "SingleReferencedPackAlone": true,
+        "EncryptionServicesClassName": "YooAsset.Editor.EncryptionNone",
+        "ManifestProcessServicesClassName": "YooAsset.Editor.ManifestEncryptorNone",
+        "ManifestRestoreServicesClassName": "YooAsset.Editor.ManifestDecryptorNone",
+        "FileNameStyle": 2,
+        "CompressOption": 2,
+        "DisableWriteTypeTree": false,
+        "IgnoreTypeTreeChanges": false,
+        "ReplaceAssetPathWithAddress": false,
+        "WriteLinkXML": true,
+        "CacheServerHost": "",
+        "CacheServerPort": 0,
+        "BuiltinShadersBundleName": "defaultpackage_unityshaders.bundle",
+        "MonoScriptsBundleName": "",
+        "AssetFileTotalCount": 110,
+        "MainAssetTotalCount": 75,
+        "AllBundleTotalCount": 50,
+        "AllBundleTotalSize": 47722752,
+        "EncryptedBundleTotalCount": 0,
+        "EncryptedBundleTotalSize": 0
+    },
+    "AssetInfos": [
+        {
+            "Address": "Voodoo Lounge",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/AudioBG/Voodoo Lounge.mp3",
+            "AssetGuid": "70eb6c60d7f290047a09eb6dbab7fd92",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_audiobg_voodoo_lounge.bundle",
+            "MainBundleSize": 5316272,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "Audio_BulletAtk",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/AudioSound/Audio_BulletAtk.wav",
+            "AssetGuid": "4a8b2ae36ef951244b1b6a4b6bd98cfe",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_audiosound_audio_bulletatk.bundle",
+            "MainBundleSize": 2592,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "Audio_Click",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/AudioSound/Audio_Click.wav",
+            "AssetGuid": "b69a831d255fda545a3e19589f33c8ee",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_audiosound_audio_click.bundle",
+            "MainBundleSize": 4208,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "CommonConfirmPanel",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/CommonConfirmPanel/CommonConfirmPanel.prefab",
+            "AssetGuid": "960f31c749e828147895d95300ea70f1",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_commonconfirmpanel_commonconfirmpanel.bundle",
+            "MainBundleSize": 9328,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Art/UI/mao_anniu_lan.png",
+                    "AssetGUID": "c6b320d86f2ca9540bbc1f96ac38e004"
+                },
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Art/UI/mao_anniu.png",
+                    "AssetGUID": "28be4364ce3993c41ae64801efa9b996"
+                },
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Art/UI/mao_tcdi_xiao.png",
+                    "AssetGUID": "a69a7dacf5c24bf4c8343e5c49749f63"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_share_assets_usertest_allprojects_throughworld_art_ui.bundle"
+            ]
+        },
+        {
+            "Address": "GameOverPanel",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/GameOverPanel/GameOverPanel.prefab",
+            "AssetGuid": "d76348123c59f394eaf43dd9d3dc15f5",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_gameoverpanel_gameoverpanel.bundle",
+            "MainBundleSize": 8512,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Art/UI/mao_anniu_lan.png",
+                    "AssetGUID": "c6b320d86f2ca9540bbc1f96ac38e004"
+                },
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Art/UI/mao_tcdi_xiao.png",
+                    "AssetGUID": "a69a7dacf5c24bf4c8343e5c49749f63"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_share_assets_usertest_allprojects_throughworld_art_ui.bundle"
+            ]
+        },
+        {
+            "Address": "Loading",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/LoadingPanel/Loading.anim",
+            "AssetGuid": "d51509d3b745b374093879fff7f8073a",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loading.bundle",
+            "MainBundleSize": 4624,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "LoadingAni",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/LoadingPanel/LoadingAni.controller",
+            "AssetGuid": "923e47f22364d9444a7b72ec6404a24f",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingani.bundle",
+            "MainBundleSize": 6032,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/LoadingPanel/Loading.anim",
+                    "AssetGUID": "d51509d3b745b374093879fff7f8073a"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loading.bundle"
+            ]
+        },
+        {
+            "Address": "LoadingPanel",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/LoadingPanel/LoadingPanel.prefab",
+            "AssetGuid": "2cd586fee4044aa44936fa1d1b4a7ab9",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingpanel.bundle",
+            "MainBundleSize": 7600,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/Art/UI/货币.png",
+                    "AssetGUID": "3508e376822c1634c94aa0c18a30580b"
+                },
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/LoadingPanel/Loading.anim",
+                    "AssetGUID": "d51509d3b745b374093879fff7f8073a"
+                },
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/LoadingPanel/LoadingAni.controller",
+                    "AssetGUID": "923e47f22364d9444a7b72ec6404a24f"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loading.bundle",
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingani.bundle",
+                "defaultpackage_share_assets_art_ui.bundle"
+            ]
+        },
+        {
+            "Address": "SeceneLoading",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/SceneLoading/SeceneLoading.prefab",
+            "AssetGuid": "8ece96e781c0d1d4ba5dbeaa2628e29c",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_sceneloading_seceneloading.bundle",
+            "MainBundleSize": 6432,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "TipsPanel",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/TipsPanel/TipsPanel.prefab",
+            "AssetGuid": "b27a2fa16a1756c4a85fbe7e954bb142",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_tipspanel_tipspanel.bundle",
+            "MainBundleSize": 6816,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Art/UI/弹窗底.png",
+                    "AssetGUID": "1fe6aa1982cd3f64b9c6ea7492d7fe7f"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_share_assets_usertest_allprojects_throughworld_art_ui.bundle"
+            ]
+        },
+        {
+            "Address": "HPBarUI",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/UICommon/HPBarUI.prefab",
+            "AssetGuid": "065459738c17cb24bb13228169f8cd0b",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_hpbarui.bundle",
+            "MainBundleSize": 8640,
+            "DependAssets": [],
+            "DependBundles": [
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "TipsNode",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/UICommon/TipsNode.prefab",
+            "AssetGuid": "3fad1ddc86ff4e8428259218ce89f888",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_tipsnode.bundle",
+            "MainBundleSize": 6976,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "UIRoot",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/UICommon/UIRoot.prefab",
+            "AssetGuid": "8a8f053af1c816e49a6172802b65b8e0",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_uiroot.bundle",
+            "MainBundleSize": 16592,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/Art/UI/Icon/Skill_Icon.jpg",
+                    "AssetGUID": "db3a85f559d7e9e419b55d3019ce0167"
+                },
+                {
+                    "AssetPath": "Assets/Plugins/AZURE Nature/Textures/Nature/AN_Mushroom_Albedo.png",
+                    "AssetGUID": "4ff322f4f5ae2984d9c5dc6614401bc1"
+                },
+                {
+                    "AssetPath": "Assets/Plugins/AZURE Nature/Textures/Nature/AN_Reedmace_Albedo.png",
+                    "AssetGUID": "edc7348b0ceebc349a7bfb266d9f2681"
+                },
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/SceneLoading/SeceneLoading.prefab",
+                    "AssetGUID": "8ece96e781c0d1d4ba5dbeaa2628e29c"
+                },
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/UICommon/TipsNode.prefab",
+                    "AssetGUID": "3fad1ddc86ff4e8428259218ce89f888"
+                },
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/UICommon/WordUI.prefab",
+                    "AssetGUID": "eb67fefc264847e4999463dc544fd0e7"
+                },
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Scripts/UI/PlayerInfoPanel/BuffShowItem.prefab",
+                    "AssetGUID": "72313aa16a0617340bb96b69d4fa65b4"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/CommonArt/Material/WindowBlindEffectShader.mat",
+                    "AssetGUID": "c0a006c625b2ed94288b88c96c5a1758"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/CommonArt/Shader/WindowBlindEffectShader.shader",
+                    "AssetGUID": "32418e6857a5e1c44a0f458394786d1d"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/MiniMap/UI/Icons/Icon_Atlas.png",
+                    "AssetGUID": "b2ff3b281537fbc4d91af3e848afde5c"
+                },
+                {
+                    "AssetPath": "Packages/com.unity.inputsystem/InputSystem/Runtime/Plugins/PlayerInput/DefaultInputActions.inputactions",
+                    "AssetGUID": "ca9f5fa95ffab41fb9a615ab714db018"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_sceneloading_seceneloading.bundle",
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_tipsnode.bundle",
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_wordui.bundle",
+                "defaultpackage_share_assets_art_ui_icon.bundle",
+                "defaultpackage_share_assets_plugins_azure_nature_textures_nature.bundle",
+                "defaultpackage_share_assets_usertest_allprojects_throughworld_scripts_ui_playerinfopanel.bundle",
+                "defaultpackage_share_assets_yangtools_artres_commonart_material.bundle",
+                "defaultpackage_share_assets_yangtools_artres_minimap_ui_icons.bundle",
+                "defaultpackage_share_packages_com_unity_inputsystem_inputsystem_runtime_plugins_playerinput.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "WordUI",
+            "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/UICommon/WordUI.prefab",
+            "AssetGuid": "eb67fefc264847e4999463dc544fd0e7",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_wordui.bundle",
+            "MainBundleSize": 6096,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "IrregularPuzzleLevel",
+            "AssetPath": "Assets/YangTools/AssetBunds/Level/IrregularPuzzleLevel.prefab",
+            "AssetGuid": "a5ef93b0b0a4d6746b05b880baed3dbc",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_level.bundle",
+            "MainBundleSize": 8416,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_0.png",
+                    "AssetGUID": "30f6b11de4c21244892d67b023611d08"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_1.png",
+                    "AssetGUID": "96c61ddb6dc5c054b9d66ca625b74aff"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_10.png",
+                    "AssetGUID": "a21116999446ba8479e86b2e4ebe19a3"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_11.png",
+                    "AssetGUID": "749471d8d3d144d43bd37b93160cbf02"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_12.png",
+                    "AssetGUID": "ca4ec5a02874fb64eb0bc3eeeebae420"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_13.png",
+                    "AssetGUID": "4cc21f8002a7f7c439107dec9dd8a9f5"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_14.png",
+                    "AssetGUID": "3362223de9df23545ac68da5bd0355ba"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_15.png",
+                    "AssetGUID": "c896328ddeead654bb42111c10954bdf"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_2.png",
+                    "AssetGUID": "07fb72a937c4a764d9a765eedb3e1707"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_3.png",
+                    "AssetGUID": "18cebb70bf0a5b24d95a3bc28fceca3d"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_4.png",
+                    "AssetGUID": "f2541c41f5d29fb48ad7cb2853a85d32"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_5.png",
+                    "AssetGUID": "f493149f2fb6ae54bb0eeb14cbf62109"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_6.png",
+                    "AssetGUID": "6a7e17061080eb246abd81d620c02eae"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_7.png",
+                    "AssetGUID": "af50bf9ef4efbae489263a2ed66da038"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_8.png",
+                    "AssetGUID": "454b3a8269381454eb5f596d7a28d70b"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_9.png",
+                    "AssetGUID": "64c21f7d49a22f84f8a5a6754ddc2d61"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle"
+            ]
+        },
+        {
+            "Address": "UICircleMask",
+            "AssetPath": "Assets/YangTools/AssetBunds/Materials/UICircleMask.mat",
+            "AssetGuid": "64db51965ffcad24e97c69391b7537e9",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_materials.bundle",
+            "MainBundleSize": 2816,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/CommonArt/Shader/UICircleMask.shader",
+                    "AssetGUID": "12b63a0d4cb3f96499228a10cc62fb23"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "UIGray_Static",
+            "AssetPath": "Assets/YangTools/AssetBunds/Materials/UIGray_Static.mat",
+            "AssetGuid": "9b93fbd4f87b001448c4f2b1d9f33015",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_materials.bundle",
+            "MainBundleSize": 2816,
+            "DependAssets": [],
+            "DependBundles": [
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "bgMask",
+            "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/Common/bgMask.prefab",
+            "AssetGuid": "831017eb10b7bae43a2cc12afce3546d",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+            "MainBundleSize": 13216,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/1Common/NotoSans-Regular SDF.asset",
+                    "AssetGUID": "2ba5e880b73d6054fbd35bda24ae34f1"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/1Common/NotoSans-Regular.ttf",
+                    "AssetGUID": "042f96940e55a604c8bce40ca4377b0f"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Chinese/NotoSansCJKsc-Regular SDF.asset",
+                    "AssetGUID": "b349f64f11e929c4aaedd267cf3a7186"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Chinese/NotoSansCJKsc-Regular.otf",
+                    "AssetGUID": "f5caf76b0add64145b412a2a3a717a03"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/JP/NotoSansCJKjp-Regular SDF.asset",
+                    "AssetGUID": "d21a843d2cd58a6488b412d1daa5fc10"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/JP/NotoSansCJKjp-Regular.otf",
+                    "AssetGUID": "573bec888435a154c9fc4b7c18b7ebee"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Korean/NotoSansKR-VF SDF.asset",
+                    "AssetGUID": "e6246163fec74f3cb7af9d4ecc5f9ee7"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Korean/NotoSansKR-VF.ttf",
+                    "AssetGUID": "9a2c18f88b4b97c4aa75c4278e8236b1"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader",
+                    "AssetGUID": "fe393ace9b354375a9cb14cdbbc28be4"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader",
+                    "AssetGUID": "68e6db2ebdc24f95958faec2be5558d6"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_share_assets_art_fonts_noto_1common.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_chinese.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_jp.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_korean.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "Btn",
+            "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/Common/Btn.prefab",
+            "AssetGuid": "09a929abf2703d342b86fb6b33b87e6b",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+            "MainBundleSize": 13216,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/btn2.png",
+                    "AssetGUID": "556efed28e20a2b4fac6c5e93d1b2aa4"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_ui_common.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "CommonGuideWindow",
+            "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/Common/CommonGuideWindow.prefab",
+            "AssetGuid": "2e8a35c4e6b21044ea7fb5e1c40d65f8",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+            "MainBundleSize": 13216,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/YangTools/Scripts/Core/YangGuideSystem/Res/CircleGuidance.shader",
+                    "AssetGUID": "e8bf65f33279c5d448ef878b8fb80a37"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/Scripts/Core/YangGuideSystem/Res/RectGuidance.shader",
+                    "AssetGUID": "3e3275d7be4291e42ace34622a5e5f10"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/Scripts/Core/YangGuideSystem/Res/UI_Guidance_CircleGuidance.mat",
+                    "AssetGUID": "efb89e19f68a86d47a12c2234e246519"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/Scripts/Core/YangGuideSystem/Res/UI_Guidance_RectGuidance.mat",
+                    "AssetGUID": "09f3a892f17b2954193d034a9b35d31c"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_share_assets_yangtools_scripts_core_yangguidesystem_res.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "CommonMaskWindow",
+            "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/Common/CommonMaskWindow.prefab",
+            "AssetGuid": "1c3bfc6d6f9cb1744878582e60bf69ed",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+            "MainBundleSize": 13216,
+            "DependAssets": [],
+            "DependBundles": [
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "LiquidProgressBar",
+            "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/Common/LiquidProgressBar.prefab",
+            "AssetGuid": "02a5b6378d54e674283a473652299934",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+            "MainBundleSize": 13216,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/CommonArt/LiquidProgressFill.png",
+                    "AssetGUID": "ca87dae032a86994684916edf7fa2237"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/CommonArt/Material/LiquidProgress.mat",
+                    "AssetGUID": "75f0a4346ca03ae4c8ff67dd69195e4c"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/CommonArt/Shader/LiquidProgress.shader",
+                    "AssetGUID": "e57472db05061d84ba1d832965dcc0cf"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_share_assets_yangtools_artres_commonart_material.bundle",
+                "defaultpackage_share_assets_yangtools_artres_commonart.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "FloatTipItem",
+            "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/FloatTipWindow/FloatTipItem.prefab",
+            "AssetGuid": "213c1e383b68d484b989cde189ff38fd",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow.bundle",
+            "MainBundleSize": 8176,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Fonts/LiberationSans.ttf",
+                    "AssetGUID": "e3265ab4bf004d28a9537516768c1c75"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset",
+                    "AssetGUID": "2e498d1c8094910479dc3e1b768306a4"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset",
+                    "AssetGUID": "8f586378b4e144a9851e7b34d9b748ee"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader",
+                    "AssetGUID": "fe393ace9b354375a9cb14cdbbc28be4"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_share_assets_textmesh_pro_fonts.bundle",
+                "defaultpackage_share_assets_textmesh_pro_resources_fonts_&_materials.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "FloatTipItem2",
+            "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/FloatTipWindow/FloatTipItem2.prefab",
+            "AssetGuid": "64ca4f1d0af6e894794ddf0a1b52a240",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow.bundle",
+            "MainBundleSize": 8176,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/1Common/NotoSans-Regular SDF.asset",
+                    "AssetGUID": "2ba5e880b73d6054fbd35bda24ae34f1"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/1Common/NotoSans-Regular.ttf",
+                    "AssetGUID": "042f96940e55a604c8bce40ca4377b0f"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Chinese/NotoSansCJKsc-Regular SDF.asset",
+                    "AssetGUID": "b349f64f11e929c4aaedd267cf3a7186"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Chinese/NotoSansCJKsc-Regular.otf",
+                    "AssetGUID": "f5caf76b0add64145b412a2a3a717a03"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/JP/NotoSansCJKjp-Regular SDF.asset",
+                    "AssetGUID": "d21a843d2cd58a6488b412d1daa5fc10"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/JP/NotoSansCJKjp-Regular.otf",
+                    "AssetGUID": "573bec888435a154c9fc4b7c18b7ebee"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Korean/NotoSansKR-VF SDF.asset",
+                    "AssetGUID": "e6246163fec74f3cb7af9d4ecc5f9ee7"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Korean/NotoSansKR-VF.ttf",
+                    "AssetGUID": "9a2c18f88b4b97c4aa75c4278e8236b1"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader",
+                    "AssetGUID": "fe393ace9b354375a9cb14cdbbc28be4"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader",
+                    "AssetGUID": "68e6db2ebdc24f95958faec2be5558d6"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/MiniMap/UI/Buttons/FlatBox.psd",
+                    "AssetGUID": "3f4fe9148e47a454591010723b866aea"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_share_assets_art_fonts_noto_1common.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_chinese.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_jp.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_korean.bundle",
+                "defaultpackage_share_assets_yangtools_artres_minimap_ui_buttons.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "FloatTipWindow",
+            "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/FloatTipWindow/FloatTipWindow.prefab",
+            "AssetGuid": "6324b0cf48f14dca9ef2a7fcb2a2fb85",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow.bundle",
+            "MainBundleSize": 8176,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/1Common/NotoSans-Regular SDF.asset",
+                    "AssetGUID": "2ba5e880b73d6054fbd35bda24ae34f1"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/1Common/NotoSans-Regular.ttf",
+                    "AssetGUID": "042f96940e55a604c8bce40ca4377b0f"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Chinese/NotoSansCJKsc-Regular SDF.asset",
+                    "AssetGUID": "b349f64f11e929c4aaedd267cf3a7186"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Chinese/NotoSansCJKsc-Regular.otf",
+                    "AssetGUID": "f5caf76b0add64145b412a2a3a717a03"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/JP/NotoSansCJKjp-Regular SDF.asset",
+                    "AssetGUID": "d21a843d2cd58a6488b412d1daa5fc10"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/JP/NotoSansCJKjp-Regular.otf",
+                    "AssetGUID": "573bec888435a154c9fc4b7c18b7ebee"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Korean/NotoSansKR-VF SDF.asset",
+                    "AssetGUID": "e6246163fec74f3cb7af9d4ecc5f9ee7"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Korean/NotoSansKR-VF.ttf",
+                    "AssetGUID": "9a2c18f88b4b97c4aa75c4278e8236b1"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Fonts/LiberationSans.ttf",
+                    "AssetGUID": "e3265ab4bf004d28a9537516768c1c75"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset",
+                    "AssetGUID": "2e498d1c8094910479dc3e1b768306a4"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset",
+                    "AssetGUID": "8f586378b4e144a9851e7b34d9b748ee"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader",
+                    "AssetGUID": "fe393ace9b354375a9cb14cdbbc28be4"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader",
+                    "AssetGUID": "68e6db2ebdc24f95958faec2be5558d6"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/MiniMap/UI/Buttons/FlatBox.psd",
+                    "AssetGUID": "3f4fe9148e47a454591010723b866aea"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/FloatTipWindow/FloatTipItem.prefab",
+                    "AssetGUID": "213c1e383b68d484b989cde189ff38fd"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/FloatTipWindow/FloatTipItem2.prefab",
+                    "AssetGUID": "64ca4f1d0af6e894794ddf0a1b52a240"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_share_assets_art_fonts_noto_1common.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_chinese.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_jp.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_korean.bundle",
+                "defaultpackage_share_assets_textmesh_pro_fonts.bundle",
+                "defaultpackage_share_assets_textmesh_pro_resources_fonts_&_materials.bundle",
+                "defaultpackage_share_assets_yangtools_artres_minimap_ui_buttons.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "ItemSelectionWindow",
+            "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/ItemSelectionWindow/ItemSelectionWindow.prefab",
+            "AssetGuid": "52669834af5d17a41854657235af4c19",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_prefabs_itemselectionwindow.bundle",
+            "MainBundleSize": 12352,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/1Common/NotoSans-Regular SDF.asset",
+                    "AssetGUID": "2ba5e880b73d6054fbd35bda24ae34f1"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/1Common/NotoSans-Regular.ttf",
+                    "AssetGUID": "042f96940e55a604c8bce40ca4377b0f"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Chinese/NotoSansCJKsc-Regular SDF.asset",
+                    "AssetGUID": "b349f64f11e929c4aaedd267cf3a7186"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Chinese/NotoSansCJKsc-Regular.otf",
+                    "AssetGUID": "f5caf76b0add64145b412a2a3a717a03"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/JP/NotoSansCJKjp-Regular SDF.asset",
+                    "AssetGUID": "d21a843d2cd58a6488b412d1daa5fc10"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/JP/NotoSansCJKjp-Regular.otf",
+                    "AssetGUID": "573bec888435a154c9fc4b7c18b7ebee"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Korean/NotoSansKR-VF SDF.asset",
+                    "AssetGUID": "e6246163fec74f3cb7af9d4ecc5f9ee7"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Korean/NotoSansKR-VF.ttf",
+                    "AssetGUID": "9a2c18f88b4b97c4aa75c4278e8236b1"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Fonts/LiberationSans.ttf",
+                    "AssetGUID": "e3265ab4bf004d28a9537516768c1c75"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset",
+                    "AssetGUID": "2e498d1c8094910479dc3e1b768306a4"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset",
+                    "AssetGUID": "8f586378b4e144a9851e7b34d9b748ee"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader",
+                    "AssetGUID": "fe393ace9b354375a9cb14cdbbc28be4"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader",
+                    "AssetGUID": "68e6db2ebdc24f95958faec2be5558d6"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/Common/bgMask.prefab",
+                    "AssetGUID": "831017eb10b7bae43a2cc12afce3546d"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/Common/Btn.prefab",
+                    "AssetGUID": "09a929abf2703d342b86fb6b33b87e6b"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/ItemSelectionWindow/SelectItemUI.prefab",
+                    "AssetGUID": "74577ca1cfed4d441b85897486690ccb"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/btn2.png",
+                    "AssetGUID": "556efed28e20a2b4fac6c5e93d1b2aa4"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/geren_x17_di.png",
+                    "AssetGUID": "d6345960cba42c7459296c3045e3403c"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_ui_common.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_1common.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_chinese.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_jp.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_korean.bundle",
+                "defaultpackage_share_assets_textmesh_pro_fonts.bundle",
+                "defaultpackage_share_assets_textmesh_pro_resources_fonts_&_materials.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "SelectItemUI",
+            "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/ItemSelectionWindow/SelectItemUI.prefab",
+            "AssetGuid": "74577ca1cfed4d441b85897486690ccb",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_prefabs_itemselectionwindow.bundle",
+            "MainBundleSize": 12352,
+            "DependAssets": [
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/1Common/NotoSans-Regular SDF.asset",
+                    "AssetGUID": "2ba5e880b73d6054fbd35bda24ae34f1"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/1Common/NotoSans-Regular.ttf",
+                    "AssetGUID": "042f96940e55a604c8bce40ca4377b0f"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Chinese/NotoSansCJKsc-Regular SDF.asset",
+                    "AssetGUID": "b349f64f11e929c4aaedd267cf3a7186"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Chinese/NotoSansCJKsc-Regular.otf",
+                    "AssetGUID": "f5caf76b0add64145b412a2a3a717a03"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/JP/NotoSansCJKjp-Regular SDF.asset",
+                    "AssetGUID": "d21a843d2cd58a6488b412d1daa5fc10"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/JP/NotoSansCJKjp-Regular.otf",
+                    "AssetGUID": "573bec888435a154c9fc4b7c18b7ebee"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Korean/NotoSansKR-VF SDF.asset",
+                    "AssetGUID": "e6246163fec74f3cb7af9d4ecc5f9ee7"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Korean/NotoSansKR-VF.ttf",
+                    "AssetGUID": "9a2c18f88b4b97c4aa75c4278e8236b1"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader",
+                    "AssetGUID": "fe393ace9b354375a9cb14cdbbc28be4"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader",
+                    "AssetGUID": "68e6db2ebdc24f95958faec2be5558d6"
+                }
+            ],
+            "DependBundles": [
+                "defaultpackage_share_assets_art_fonts_noto_1common.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_chinese.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_jp.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_korean.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ]
+        },
+        {
+            "Address": "按钮_2",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/按钮_2.png",
+            "AssetGuid": "bae2f98442458734db5c832433c1923b",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "谷歌",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/谷歌.png",
+            "AssetGuid": "cfcca5eb9c92b484681224b7bf9c48bf",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "关闭",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/关闭.png",
+            "AssetGuid": "59255851c1058624f92b77afaaa46be8",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "金币",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/金币.png",
+            "AssetGuid": "c3127d829c6c3bf488cdda93f330a219",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "设置",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/设置.png",
+            "AssetGuid": "359851e649262ea42ba00b2b6e68f0ca",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "声音_关",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/声音_关.png",
+            "AssetGuid": "75ccdf6c44da65b4395ed261c762aaab",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "声音_开",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/声音_开.png",
+            "AssetGuid": "b0b91c3a1a1ea0b4e8b486e56dd03132",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "新纪录",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/新纪录.png",
+            "AssetGuid": "ac4fa2a60c07a334d89bf34a6d636313",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "音乐_关",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/音乐_关.png",
+            "AssetGuid": "87865177b5267ae4c8e1c9e0375676fa",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "音乐_开",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/音乐_开.png",
+            "AssetGuid": "f26f8811846bbaf4994d35fb294b7880",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "主页",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/主页.png",
+            "AssetGuid": "7ea91fa024fd9a146bd7b88742d828fc",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "最高纪录",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/最高纪录.png",
+            "AssetGuid": "e1abf2abbb8352540830357bda1d7e80",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "左滑按钮",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/左滑按钮.png",
+            "AssetGuid": "cc61aa6c6231b17439195c8d64071bee",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "btn1",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/btn1.png",
+            "AssetGuid": "a206815451de71042b991aa62536cef8",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_common.bundle",
+            "MainBundleSize": 27088,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "btn2",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/btn2.png",
+            "AssetGuid": "556efed28e20a2b4fac6c5e93d1b2aa4",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_common.bundle",
+            "MainBundleSize": 27088,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "geren_x17_cha",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/geren_x17_cha.png",
+            "AssetGuid": "a80765a1291f0ef4c826fad46f74e614",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_common.bundle",
+            "MainBundleSize": 27088,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "geren_x17_di",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/geren_x17_di.png",
+            "AssetGuid": "d6345960cba42c7459296c3045e3403c",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_common.bundle",
+            "MainBundleSize": 27088,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "linghaoli_x17_jdt01",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/linghaoli_x17_jdt01.png",
+            "AssetGuid": "92c65afb867b38c448c97099ee7086f1",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_common.bundle",
+            "MainBundleSize": 27088,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "linghaoli_x17_jdt02",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/linghaoli_x17_jdt02.png",
+            "AssetGuid": "ff9f0cd00bf306a4fa9c04a466de02d3",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_common.bundle",
+            "MainBundleSize": 27088,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "zhujiemian_x17_tishi",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/zhujiemian_x17_tishi.png",
+            "AssetGuid": "b835a6d990d4be04b9e209b453db3fca",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_common.bundle",
+            "MainBundleSize": 27088,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_0",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_0.png",
+            "AssetGuid": "30f6b11de4c21244892d67b023611d08",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_1",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_1.png",
+            "AssetGuid": "96c61ddb6dc5c054b9d66ca625b74aff",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_10",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_10.png",
+            "AssetGuid": "a21116999446ba8479e86b2e4ebe19a3",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_11",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_11.png",
+            "AssetGuid": "749471d8d3d144d43bd37b93160cbf02",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_12",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_12.png",
+            "AssetGuid": "ca4ec5a02874fb64eb0bc3eeeebae420",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_13",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_13.png",
+            "AssetGuid": "4cc21f8002a7f7c439107dec9dd8a9f5",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_14",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_14.png",
+            "AssetGuid": "3362223de9df23545ac68da5bd0355ba",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_15",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_15.png",
+            "AssetGuid": "c896328ddeead654bb42111c10954bdf",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_2",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_2.png",
+            "AssetGuid": "07fb72a937c4a764d9a765eedb3e1707",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_3",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_3.png",
+            "AssetGuid": "18cebb70bf0a5b24d95a3bc28fceca3d",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_4",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_4.png",
+            "AssetGuid": "f2541c41f5d29fb48ad7cb2853a85d32",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_5",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_5.png",
+            "AssetGuid": "f493149f2fb6ae54bb0eeb14cbf62109",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_6",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_6.png",
+            "AssetGuid": "6a7e17061080eb246abd81d620c02eae",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_7",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_7.png",
+            "AssetGuid": "af50bf9ef4efbae489263a2ed66da038",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_8",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_8.png",
+            "AssetGuid": "454b3a8269381454eb5f596d7a28d70b",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形_9",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_9.png",
+            "AssetGuid": "64c21f7d49a22f84f8a5a6754ddc2d61",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形.fragments",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形.fragments.json",
+            "AssetGuid": "7736e8267823d4a479539c9790345579",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "MainBundleSize": 2825808,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "阳光照射下形",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形.png",
+            "AssetGuid": "df484691ed98501489e9d6910c5cc383",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image.bundle",
+            "MainBundleSize": 1062240,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "jiesuan_fk_libao",
+            "AssetPath": "Assets/YangTools/AssetBunds/UI/jiesuan_fk_libao.png",
+            "AssetGuid": "45ca8cde6a2415248938fbc32b9d7ee8",
+            "AssetTags": [],
+            "MainBundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "MainBundleSize": 32448,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "area_tbarea",
+            "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/area_tbarea.json",
+            "AssetGuid": "b92f1de8bdd9a4040a224461b6805be8",
+            "AssetTags": [
+                "LubanData"
+            ],
+            "MainBundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_area_tbarea.bundle",
+            "MainBundleSize": 1536,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "globalconfigcategory",
+            "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/globalconfigcategory.json",
+            "AssetGuid": "042f10612d4eba849a3f18c9a1cda8d2",
+            "AssetTags": [
+                "LubanData"
+            ],
+            "MainBundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_globalconfigcategory.bundle",
+            "MainBundleSize": 1488,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "guide_tbguideset",
+            "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/guide_tbguideset.json",
+            "AssetGuid": "0714bd83335e85c4cae2b85a3188f071",
+            "AssetTags": [
+                "LubanData"
+            ],
+            "MainBundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_guide_tbguideset.bundle",
+            "MainBundleSize": 1728,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "item_tbitem",
+            "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/item_tbitem.json",
+            "AssetGuid": "dcb81e156c697c742b5a00929a503cfc",
+            "AssetTags": [
+                "LubanData"
+            ],
+            "MainBundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_item_tbitem.bundle",
+            "MainBundleSize": 2496,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "language_tblanguage",
+            "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/language_tblanguage.json",
+            "AssetGuid": "877b2cdd5efcab3488c65436fc232053",
+            "AssetTags": [
+                "LubanData"
+            ],
+            "MainBundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_language_tblanguage.bundle",
+            "MainBundleSize": 1536,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "monster_tbmonster",
+            "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/monster_tbmonster.json",
+            "AssetGuid": "30d1f148c8f6ecb49a092ab033571066",
+            "AssetTags": [
+                "LubanData"
+            ],
+            "MainBundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_monster_tbmonster.bundle",
+            "MainBundleSize": 1760,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "player_tbplayer",
+            "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/player_tbplayer.json",
+            "AssetGuid": "118af39dd5bbd7341b3c62d3b33c34a4",
+            "AssetTags": [
+                "LubanData"
+            ],
+            "MainBundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_player_tbplayer.bundle",
+            "MainBundleSize": 1664,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "skill_tbskill",
+            "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/skill_tbskill.json",
+            "AssetGuid": "1f1ffd16698ca104d81bef5b87d6bb1f",
+            "AssetTags": [
+                "LubanData"
+            ],
+            "MainBundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_skill_tbskill.bundle",
+            "MainBundleSize": 1968,
+            "DependAssets": [],
+            "DependBundles": []
+        },
+        {
+            "Address": "tips_tbtips",
+            "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/tips_tbtips.json",
+            "AssetGuid": "4260b26770d928545a631dd9156379dc",
+            "AssetTags": [
+                "LubanData"
+            ],
+            "MainBundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_tips_tbtips.bundle",
+            "MainBundleSize": 1552,
+            "DependAssets": [],
+            "DependBundles": []
+        }
+    ],
+    "BundleInfos": [
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_audiobg_voodoo_lounge.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_audiobg_voodoo_lounge_25868c3434de1abc502607a704391234.bundle",
+            "FileHash": "25868c3434de1abc502607a704391234",
+            "FileCrc": 991145357,
+            "FileSize": 5316272,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/AudioBG/Voodoo Lounge.mp3",
+                    "AssetGUID": "70eb6c60d7f290047a09eb6dbab7fd92"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_audiosound_audio_bulletatk.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_audiosound_audio_bulletatk_ed2c988085eaebd3ace8315bd503fdbe.bundle",
+            "FileHash": "ed2c988085eaebd3ace8315bd503fdbe",
+            "FileCrc": 1125358851,
+            "FileSize": 2592,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/AudioSound/Audio_BulletAtk.wav",
+                    "AssetGUID": "4a8b2ae36ef951244b1b6a4b6bd98cfe"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_audiosound_audio_click.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_audiosound_audio_click_acafdf18f1981bdc0da66f20edd510fb.bundle",
+            "FileHash": "acafdf18f1981bdc0da66f20edd510fb",
+            "FileCrc": 2684897240,
+            "FileSize": 4208,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/AudioSound/Audio_Click.wav",
+                    "AssetGUID": "b69a831d255fda545a3e19589f33c8ee"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_commonconfirmpanel_commonconfirmpanel.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_commonconfirmpanel_commonconfirmpanel_73bd455f8a393a85b294d5783fb1216f.bundle",
+            "FileHash": "73bd455f8a393a85b294d5783fb1216f",
+            "FileCrc": 931669330,
+            "FileSize": 9328,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_share_assets_usertest_allprojects_throughworld_art_ui.bundle"
+            ],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/CommonConfirmPanel/CommonConfirmPanel.prefab",
+                    "AssetGUID": "960f31c749e828147895d95300ea70f1"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_gameoverpanel_gameoverpanel.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_gameoverpanel_gameoverpanel_4d28d6cc8c91f31d979a8fa349da828f.bundle",
+            "FileHash": "4d28d6cc8c91f31d979a8fa349da828f",
+            "FileCrc": 1364164271,
+            "FileSize": 8512,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_share_assets_usertest_allprojects_throughworld_art_ui.bundle"
+            ],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/GameOverPanel/GameOverPanel.prefab",
+                    "AssetGUID": "d76348123c59f394eaf43dd9d3dc15f5"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loading.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loading_b3b985797f7e448d31186e7a797540a2.bundle",
+            "FileHash": "b3b985797f7e448d31186e7a797540a2",
+            "FileCrc": 4161740779,
+            "FileSize": 4624,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingani.bundle",
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingpanel.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/LoadingPanel/Loading.anim",
+                    "AssetGUID": "d51509d3b745b374093879fff7f8073a"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingani.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingani_8b0e0d7644842742a6e380293e45d6a8.bundle",
+            "FileHash": "8b0e0d7644842742a6e380293e45d6a8",
+            "FileCrc": 2979589399,
+            "FileSize": 6032,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loading.bundle"
+            ],
+            "ReferenceBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingpanel.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/LoadingPanel/LoadingAni.controller",
+                    "AssetGUID": "923e47f22364d9444a7b72ec6404a24f"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingpanel.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingpanel_62dca98cef47d0713f869d6ca0e926e8.bundle",
+            "FileHash": "62dca98cef47d0713f869d6ca0e926e8",
+            "FileCrc": 2102789761,
+            "FileSize": 7600,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loading.bundle",
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingani.bundle",
+                "defaultpackage_share_assets_art_ui.bundle"
+            ],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/LoadingPanel/LoadingPanel.prefab",
+                    "AssetGUID": "2cd586fee4044aa44936fa1d1b4a7ab9"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_sceneloading_seceneloading.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_sceneloading_seceneloading_4f88cb2d9d33ebcd92c83083efc70b6a.bundle",
+            "FileHash": "4f88cb2d9d33ebcd92c83083efc70b6a",
+            "FileCrc": 1833404266,
+            "FileSize": 6432,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/SceneLoading/SeceneLoading.prefab",
+                    "AssetGUID": "8ece96e781c0d1d4ba5dbeaa2628e29c"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_tipspanel_tipspanel.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_tipspanel_tipspanel_0183997c2985076ebbe33a0f081e83fb.bundle",
+            "FileHash": "0183997c2985076ebbe33a0f081e83fb",
+            "FileCrc": 736163383,
+            "FileSize": 6816,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_share_assets_usertest_allprojects_throughworld_art_ui.bundle"
+            ],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/TipsPanel/TipsPanel.prefab",
+                    "AssetGUID": "b27a2fa16a1756c4a85fbe7e954bb142"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_hpbarui.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_hpbarui_9425312dd30302edf90df4aaa385821f.bundle",
+            "FileHash": "9425312dd30302edf90df4aaa385821f",
+            "FileCrc": 1740369375,
+            "FileSize": 8640,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_unityshaders.bundle"
+            ],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/UICommon/HPBarUI.prefab",
+                    "AssetGUID": "065459738c17cb24bb13228169f8cd0b"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_tipsnode.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_tipsnode_f1b98888bb60e48f25710bfc937ae9c6.bundle",
+            "FileHash": "f1b98888bb60e48f25710bfc937ae9c6",
+            "FileCrc": 539729416,
+            "FileSize": 6976,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_uiroot.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/UICommon/TipsNode.prefab",
+                    "AssetGUID": "3fad1ddc86ff4e8428259218ce89f888"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_uiroot.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_uiroot_af3555e8468eb29ff5d3e159f35fc2d1.bundle",
+            "FileHash": "af3555e8468eb29ff5d3e159f35fc2d1",
+            "FileCrc": 4229060428,
+            "FileSize": 16592,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_tipsnode.bundle",
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_wordui.bundle",
+                "defaultpackage_share_assets_plugins_azure_nature_textures_nature.bundle",
+                "defaultpackage_share_assets_usertest_allprojects_throughworld_scripts_ui_playerinfopanel.bundle",
+                "defaultpackage_share_assets_yangtools_artres_commonart_material.bundle",
+                "defaultpackage_share_packages_com_unity_inputsystem_inputsystem_runtime_plugins_playerinput.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/UICommon/UIRoot.prefab",
+                    "AssetGUID": "8a8f053af1c816e49a6172802b65b8e0"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_wordui.bundle",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_wordui_d1b79b841ffa7cd7be0fa36f80efdc5b.bundle",
+            "FileHash": "d1b79b841ffa7cd7be0fa36f80efdc5b",
+            "FileCrc": 3421022452,
+            "FileSize": 6096,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_uiroot.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Resources/UI/UICommon/WordUI.prefab",
+                    "AssetGUID": "eb67fefc264847e4999463dc544fd0e7"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_assetbunds_level.bundle",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_level_a6ea7ce4e84fae703bb0dd433ca655ac.bundle",
+            "FileHash": "a6ea7ce4e84fae703bb0dd433ca655ac",
+            "FileCrc": 2357184690,
+            "FileSize": 8416,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle"
+            ],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Level/IrregularPuzzleLevel.prefab",
+                    "AssetGUID": "a5ef93b0b0a4d6746b05b880baed3dbc"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_assetbunds_materials.bundle",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_materials_7650b16f4f7d049f3a23bed46000afee.bundle",
+            "FileHash": "7650b16f4f7d049f3a23bed46000afee",
+            "FileCrc": 695875222,
+            "FileSize": 2816,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_unityshaders.bundle"
+            ],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Materials/UICircleMask.mat",
+                    "AssetGUID": "64db51965ffcad24e97c69391b7537e9"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Materials/UIGray_Static.mat",
+                    "AssetGUID": "9b93fbd4f87b001448c4f2b1d9f33015"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_prefabs_common_7c37acbd4be1bbc15c0ec6c5929dc97b.bundle",
+            "FileHash": "7c37acbd4be1bbc15c0ec6c5929dc97b",
+            "FileCrc": 1118713534,
+            "FileSize": 13216,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_ui_common.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_1common.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_chinese.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_jp.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_korean.bundle",
+                "defaultpackage_share_assets_plugins_azure_nature_textures_nature.bundle",
+                "defaultpackage_share_assets_yangtools_artres_commonart_material.bundle",
+                "defaultpackage_share_assets_yangtools_artres_commonart.bundle",
+                "defaultpackage_share_assets_yangtools_scripts_core_yangguidesystem_res.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/Common/bgMask.prefab",
+                    "AssetGUID": "831017eb10b7bae43a2cc12afce3546d"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/Common/Btn.prefab",
+                    "AssetGUID": "09a929abf2703d342b86fb6b33b87e6b"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/Common/CommonGuideWindow.prefab",
+                    "AssetGUID": "2e8a35c4e6b21044ea7fb5e1c40d65f8"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/Common/CommonMaskWindow.prefab",
+                    "AssetGUID": "1c3bfc6d6f9cb1744878582e60bf69ed"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/Common/LiquidProgressBar.prefab",
+                    "AssetGUID": "02a5b6378d54e674283a473652299934"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow.bundle",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow_03cf2b345b11af7993c47e0d1919095f.bundle",
+            "FileHash": "03cf2b345b11af7993c47e0d1919095f",
+            "FileCrc": 1534164830,
+            "FileSize": 8176,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_share_assets_art_fonts_noto_1common.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_chinese.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_jp.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_korean.bundle",
+                "defaultpackage_share_assets_textmesh_pro_fonts.bundle",
+                "defaultpackage_share_assets_textmesh_pro_resources_fonts_&_materials.bundle",
+                "defaultpackage_share_assets_yangtools_artres_minimap_ui_buttons.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/FloatTipWindow/FloatTipItem.prefab",
+                    "AssetGUID": "213c1e383b68d484b989cde189ff38fd"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/FloatTipWindow/FloatTipItem2.prefab",
+                    "AssetGUID": "64ca4f1d0af6e894794ddf0a1b52a240"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/FloatTipWindow/FloatTipWindow.prefab",
+                    "AssetGUID": "6324b0cf48f14dca9ef2a7fcb2a2fb85"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_assetbunds_prefabs_itemselectionwindow.bundle",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_prefabs_itemselectionwindow_7285b1e5a0f1fc9a219682b589154dc4.bundle",
+            "FileHash": "7285b1e5a0f1fc9a219682b589154dc4",
+            "FileCrc": 181443441,
+            "FileSize": 12352,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_ui_common.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_1common.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_chinese.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_jp.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_korean.bundle",
+                "defaultpackage_share_assets_textmesh_pro_fonts.bundle",
+                "defaultpackage_share_assets_textmesh_pro_resources_fonts_&_materials.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/ItemSelectionWindow/ItemSelectionWindow.prefab",
+                    "AssetGUID": "52669834af5d17a41854657235af4c19"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/Prefabs/ItemSelectionWindow/SelectItemUI.prefab",
+                    "AssetGUID": "74577ca1cfed4d441b85897486690ccb"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_assetbunds_ui_common.bundle",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_ui_common_448640af9e4fae7932c4a8cfe1582c57.bundle",
+            "FileHash": "448640af9e4fae7932c4a8cfe1582c57",
+            "FileCrc": 649709272,
+            "FileSize": 27088,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_itemselectionwindow.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/btn1.png",
+                    "AssetGUID": "a206815451de71042b991aa62536cef8"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/btn2.png",
+                    "AssetGUID": "556efed28e20a2b4fac6c5e93d1b2aa4"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/geren_x17_cha.png",
+                    "AssetGUID": "a80765a1291f0ef4c826fad46f74e614"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/geren_x17_di.png",
+                    "AssetGUID": "d6345960cba42c7459296c3045e3403c"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/linghaoli_x17_jdt01.png",
+                    "AssetGUID": "92c65afb867b38c448c97099ee7086f1"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/linghaoli_x17_jdt02.png",
+                    "AssetGUID": "ff9f0cd00bf306a4fa9c04a466de02d3"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Common/zhujiemian_x17_tishi.png",
+                    "AssetGUID": "b835a6d990d4be04b9e209b453db3fca"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments.bundle",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments_a10e4a8ff37cf373d6c668c89a83f328.bundle",
+            "FileHash": "a10e4a8ff37cf373d6c668c89a83f328",
+            "FileCrc": 474629961,
+            "FileSize": 2825808,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_level.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_0.png",
+                    "AssetGUID": "30f6b11de4c21244892d67b023611d08"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_1.png",
+                    "AssetGUID": "96c61ddb6dc5c054b9d66ca625b74aff"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_10.png",
+                    "AssetGUID": "a21116999446ba8479e86b2e4ebe19a3"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_11.png",
+                    "AssetGUID": "749471d8d3d144d43bd37b93160cbf02"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_12.png",
+                    "AssetGUID": "ca4ec5a02874fb64eb0bc3eeeebae420"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_13.png",
+                    "AssetGUID": "4cc21f8002a7f7c439107dec9dd8a9f5"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_14.png",
+                    "AssetGUID": "3362223de9df23545ac68da5bd0355ba"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_15.png",
+                    "AssetGUID": "c896328ddeead654bb42111c10954bdf"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_2.png",
+                    "AssetGUID": "07fb72a937c4a764d9a765eedb3e1707"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_3.png",
+                    "AssetGUID": "18cebb70bf0a5b24d95a3bc28fceca3d"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_4.png",
+                    "AssetGUID": "f2541c41f5d29fb48ad7cb2853a85d32"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_5.png",
+                    "AssetGUID": "f493149f2fb6ae54bb0eeb14cbf62109"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_6.png",
+                    "AssetGUID": "6a7e17061080eb246abd81d620c02eae"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_7.png",
+                    "AssetGUID": "af50bf9ef4efbae489263a2ed66da038"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_8.png",
+                    "AssetGUID": "454b3a8269381454eb5f596d7a28d70b"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形_9.png",
+                    "AssetGUID": "64c21f7d49a22f84f8a5a6754ddc2d61"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形_Fragments/阳光照射下形.fragments.json",
+                    "AssetGUID": "7736e8267823d4a479539c9790345579"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_assetbunds_ui_image.bundle",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_ui_image_c3905449f17267de99998f0f569e3a00.bundle",
+            "FileHash": "c3905449f17267de99998f0f569e3a00",
+            "FileCrc": 2085163419,
+            "FileSize": 1062240,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/Image/阳光照射下形.png",
+                    "AssetGUID": "df484691ed98501489e9d6910c5cc383"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_assetbunds_ui.bundle",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_ui_c4b8be36e4df3e1735cc5e78bfdf580d.bundle",
+            "FileHash": "c4b8be36e4df3e1735cc5e78bfdf580d",
+            "FileCrc": 2585844374,
+            "FileSize": 32448,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/按钮_2.png",
+                    "AssetGUID": "bae2f98442458734db5c832433c1923b"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/谷歌.png",
+                    "AssetGUID": "cfcca5eb9c92b484681224b7bf9c48bf"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/关闭.png",
+                    "AssetGUID": "59255851c1058624f92b77afaaa46be8"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/金币.png",
+                    "AssetGUID": "c3127d829c6c3bf488cdda93f330a219"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/设置.png",
+                    "AssetGUID": "359851e649262ea42ba00b2b6e68f0ca"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/声音_关.png",
+                    "AssetGUID": "75ccdf6c44da65b4395ed261c762aaab"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/声音_开.png",
+                    "AssetGUID": "b0b91c3a1a1ea0b4e8b486e56dd03132"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/新纪录.png",
+                    "AssetGUID": "ac4fa2a60c07a334d89bf34a6d636313"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/音乐_关.png",
+                    "AssetGUID": "87865177b5267ae4c8e1c9e0375676fa"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/音乐_开.png",
+                    "AssetGUID": "f26f8811846bbaf4994d35fb294b7880"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/主页.png",
+                    "AssetGUID": "7ea91fa024fd9a146bd7b88742d828fc"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/最高纪录.png",
+                    "AssetGUID": "e1abf2abbb8352540830357bda1d7e80"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/左滑按钮.png",
+                    "AssetGUID": "cc61aa6c6231b17439195c8d64071bee"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/AssetBunds/UI/jiesuan_fk_libao.png",
+                    "AssetGUID": "45ca8cde6a2415248938fbc32b9d7ee8"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_area_tbarea.bundle",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_area_tbarea_dbdc8b4a301b40a974d4fa6d6e0573dc.bundle",
+            "FileHash": "dbdc8b4a301b40a974d4fa6d6e0573dc",
+            "FileCrc": 3142438654,
+            "FileSize": 1536,
+            "Encrypted": false,
+            "Tags": [
+                "LubanData"
+            ],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/area_tbarea.json",
+                    "AssetGUID": "b92f1de8bdd9a4040a224461b6805be8"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_globalconfigcategory.bundle",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_globalconfigcategory_79c1745278bb33e82d98d8644c728001.bundle",
+            "FileHash": "79c1745278bb33e82d98d8644c728001",
+            "FileCrc": 3976005416,
+            "FileSize": 1488,
+            "Encrypted": false,
+            "Tags": [
+                "LubanData"
+            ],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/globalconfigcategory.json",
+                    "AssetGUID": "042f10612d4eba849a3f18c9a1cda8d2"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_guide_tbguideset.bundle",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_guide_tbguideset_3f25aeb35a199ce80e9ff7b1adecd74a.bundle",
+            "FileHash": "3f25aeb35a199ce80e9ff7b1adecd74a",
+            "FileCrc": 2252594463,
+            "FileSize": 1728,
+            "Encrypted": false,
+            "Tags": [
+                "LubanData"
+            ],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/guide_tbguideset.json",
+                    "AssetGUID": "0714bd83335e85c4cae2b85a3188f071"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_item_tbitem.bundle",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_item_tbitem_cdfe438d078d870274251b0a1f2d308e.bundle",
+            "FileHash": "cdfe438d078d870274251b0a1f2d308e",
+            "FileCrc": 273492327,
+            "FileSize": 2496,
+            "Encrypted": false,
+            "Tags": [
+                "LubanData"
+            ],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/item_tbitem.json",
+                    "AssetGUID": "dcb81e156c697c742b5a00929a503cfc"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_language_tblanguage.bundle",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_language_tblanguage_07fbd21d0d3a3013e0f01b247b461cec.bundle",
+            "FileHash": "07fbd21d0d3a3013e0f01b247b461cec",
+            "FileCrc": 4182561564,
+            "FileSize": 1536,
+            "Encrypted": false,
+            "Tags": [
+                "LubanData"
+            ],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/language_tblanguage.json",
+                    "AssetGUID": "877b2cdd5efcab3488c65436fc232053"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_monster_tbmonster.bundle",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_monster_tbmonster_9ed2f811e9a40caaedc8e79b6cab781a.bundle",
+            "FileHash": "9ed2f811e9a40caaedc8e79b6cab781a",
+            "FileCrc": 514982990,
+            "FileSize": 1760,
+            "Encrypted": false,
+            "Tags": [
+                "LubanData"
+            ],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/monster_tbmonster.json",
+                    "AssetGUID": "30d1f148c8f6ecb49a092ab033571066"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_player_tbplayer.bundle",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_player_tbplayer_2b26bcf8c268176173a499300a2a3c53.bundle",
+            "FileHash": "2b26bcf8c268176173a499300a2a3c53",
+            "FileCrc": 3363167855,
+            "FileSize": 1664,
+            "Encrypted": false,
+            "Tags": [
+                "LubanData"
+            ],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/player_tbplayer.json",
+                    "AssetGUID": "118af39dd5bbd7341b3c62d3b33c34a4"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_skill_tbskill.bundle",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_skill_tbskill_e52318fc1f302e37accd406268943989.bundle",
+            "FileHash": "e52318fc1f302e37accd406268943989",
+            "FileCrc": 2539985071,
+            "FileSize": 1968,
+            "Encrypted": false,
+            "Tags": [
+                "LubanData"
+            ],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/skill_tbskill.json",
+                    "AssetGUID": "1f1ffd16698ca104d81bef5b87d6bb1f"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_tips_tbtips.bundle",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_tips_tbtips_8df8e7d6184c963c4891b4ecdac654e8.bundle",
+            "FileHash": "8df8e7d6184c963c4891b4ecdac654e8",
+            "FileCrc": 2994600354,
+            "FileSize": 1552,
+            "Encrypted": false,
+            "Tags": [
+                "LubanData"
+            ],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/LubanData/GenerateDatas/json/tips_tbtips.json",
+                    "AssetGUID": "4260b26770d928545a631dd9156379dc"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_art_fonts_noto_1common.bundle",
+            "FileName": "defaultpackage_share_assets_art_fonts_noto_1common_a93d1b2ccecfae612519830f0b27afe5.bundle",
+            "FileHash": "a93d1b2ccecfae612519830f0b27afe5",
+            "FileCrc": 2736507063,
+            "FileSize": 469776,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_share_assets_art_fonts_noto_chinese.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_jp.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_korean.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ],
+            "ReferenceBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_itemselectionwindow.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/1Common/NotoSans-Regular SDF.asset",
+                    "AssetGUID": "2ba5e880b73d6054fbd35bda24ae34f1"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/1Common/NotoSans-Regular.ttf",
+                    "AssetGUID": "042f96940e55a604c8bce40ca4377b0f"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_art_fonts_noto_chinese.bundle",
+            "FileName": "defaultpackage_share_assets_art_fonts_noto_chinese_7f1635b7cdbf8b01f40265301613886f.bundle",
+            "FileHash": "7f1635b7cdbf8b01f40265301613886f",
+            "FileCrc": 1854686655,
+            "FileSize": 14789888,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_unityshaders.bundle"
+            ],
+            "ReferenceBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_itemselectionwindow.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_1common.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Chinese/NotoSansCJKsc-Regular SDF.asset",
+                    "AssetGUID": "b349f64f11e929c4aaedd267cf3a7186"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Chinese/NotoSansCJKsc-Regular.otf",
+                    "AssetGUID": "f5caf76b0add64145b412a2a3a717a03"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_art_fonts_noto_jp.bundle",
+            "FileName": "defaultpackage_share_assets_art_fonts_noto_jp_72f2b549c36addb8e182e53577842b47.bundle",
+            "FileHash": "72f2b549c36addb8e182e53577842b47",
+            "FileCrc": 3357415391,
+            "FileSize": 14787136,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_unityshaders.bundle"
+            ],
+            "ReferenceBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_itemselectionwindow.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_1common.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/JP/NotoSansCJKjp-Regular SDF.asset",
+                    "AssetGUID": "d21a843d2cd58a6488b412d1daa5fc10"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/JP/NotoSansCJKjp-Regular.otf",
+                    "AssetGUID": "573bec888435a154c9fc4b7c18b7ebee"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_art_fonts_noto_korean.bundle",
+            "FileName": "defaultpackage_share_assets_art_fonts_noto_korean_3b5f4466f6d547231204f55410615d06.bundle",
+            "FileHash": "3b5f4466f6d547231204f55410615d06",
+            "FileCrc": 3619804350,
+            "FileSize": 5977920,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_unityshaders.bundle"
+            ],
+            "ReferenceBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_itemselectionwindow.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_1common.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Korean/NotoSansKR-VF SDF.asset",
+                    "AssetGUID": "e6246163fec74f3cb7af9d4ecc5f9ee7"
+                },
+                {
+                    "AssetPath": "Assets/Art/Fonts/Noto/Korean/NotoSansKR-VF.ttf",
+                    "AssetGUID": "9a2c18f88b4b97c4aa75c4278e8236b1"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_art_ui_icon.bundle",
+            "FileName": "defaultpackage_share_assets_art_ui_icon_b784b623d9bcd5097b9b88edb755add4.bundle",
+            "FileHash": "b784b623d9bcd5097b9b88edb755add4",
+            "FileCrc": 4078808864,
+            "FileSize": 1031632,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/Art/UI/Icon/Skill_Icon.jpg",
+                    "AssetGUID": "db3a85f559d7e9e419b55d3019ce0167"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_art_ui.bundle",
+            "FileName": "defaultpackage_share_assets_art_ui_3e706b38974ba8bed4edc418d23ef5f4.bundle",
+            "FileHash": "3e706b38974ba8bed4edc418d23ef5f4",
+            "FileCrc": 2237586422,
+            "FileSize": 6736,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingpanel.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/Art/UI/货币.png",
+                    "AssetGUID": "3508e376822c1634c94aa0c18a30580b"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_plugins_azure_nature_textures_nature.bundle",
+            "FileName": "defaultpackage_share_assets_plugins_azure_nature_textures_nature_0ce1d439d0a12a74ad41238abc496a20.bundle",
+            "FileHash": "0ce1d439d0a12a74ad41238abc496a20",
+            "FileCrc": 1135064703,
+            "FileSize": 2480,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_uiroot.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+                "defaultpackage_share_assets_yangtools_artres_commonart_material.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/Plugins/AZURE Nature/Textures/Nature/AN_Mushroom_Albedo.png",
+                    "AssetGUID": "4ff322f4f5ae2984d9c5dc6614401bc1"
+                },
+                {
+                    "AssetPath": "Assets/Plugins/AZURE Nature/Textures/Nature/AN_Reedmace_Albedo.png",
+                    "AssetGUID": "edc7348b0ceebc349a7bfb266d9f2681"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_textmesh_pro_fonts.bundle",
+            "FileName": "defaultpackage_share_assets_textmesh_pro_fonts_996f916c39eca2d299e3abe5bb49c7b7.bundle",
+            "FileHash": "996f916c39eca2d299e3abe5bb49c7b7",
+            "FileCrc": 3229986733,
+            "FileSize": 227808,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_itemselectionwindow.bundle",
+                "defaultpackage_share_assets_textmesh_pro_resources_fonts_&_materials.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Fonts/LiberationSans.ttf",
+                    "AssetGUID": "e3265ab4bf004d28a9537516768c1c75"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_textmesh_pro_resources_fonts_&_materials.bundle",
+            "FileName": "defaultpackage_share_assets_textmesh_pro_resources_fonts_&_materials_00264fabd6f25387cdd2c7e5196abf5b.bundle",
+            "FileHash": "00264fabd6f25387cdd2c7e5196abf5b",
+            "FileCrc": 2930436276,
+            "FileSize": 373632,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_share_assets_textmesh_pro_fonts.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ],
+            "ReferenceBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_itemselectionwindow.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset",
+                    "AssetGUID": "2e498d1c8094910479dc3e1b768306a4"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset",
+                    "AssetGUID": "8f586378b4e144a9851e7b34d9b748ee"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_usertest_allprojects_throughworld_art_ui.bundle",
+            "FileName": "defaultpackage_share_assets_usertest_allprojects_throughworld_art_ui_b189f8bc4e65ed3c737e4ed6a176bcd9.bundle",
+            "FileHash": "b189f8bc4e65ed3c737e4ed6a176bcd9",
+            "FileCrc": 4020233262,
+            "FileSize": 379920,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_commonconfirmpanel_commonconfirmpanel.bundle",
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_gameoverpanel_gameoverpanel.bundle",
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_tipspanel_tipspanel.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Art/UI/弹窗底.png",
+                    "AssetGUID": "1fe6aa1982cd3f64b9c6ea7492d7fe7f"
+                },
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Art/UI/mao_anniu_lan.png",
+                    "AssetGUID": "c6b320d86f2ca9540bbc1f96ac38e004"
+                },
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Art/UI/mao_anniu.png",
+                    "AssetGUID": "28be4364ce3993c41ae64801efa9b996"
+                },
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Art/UI/mao_tcdi_xiao.png",
+                    "AssetGUID": "a69a7dacf5c24bf4c8343e5c49749f63"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_usertest_allprojects_throughworld_scripts_ui_playerinfopanel.bundle",
+            "FileName": "defaultpackage_share_assets_usertest_allprojects_throughworld_scripts_ui_playerinfopanel_a5a8d07a4bfd107b366363f9bdad098d.bundle",
+            "FileHash": "a5a8d07a4bfd107b366363f9bdad098d",
+            "FileCrc": 1324286984,
+            "FileSize": 4416,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_uiroot.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/UserTest/AllProjects/ThroughWorld/Scripts/UI/PlayerInfoPanel/BuffShowItem.prefab",
+                    "AssetGUID": "72313aa16a0617340bb96b69d4fa65b4"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_yangtools_artres_commonart_material.bundle",
+            "FileName": "defaultpackage_share_assets_yangtools_artres_commonart_material_f55dae62f0fb6b45ed8c01d4f0e02e08.bundle",
+            "FileHash": "f55dae62f0fb6b45ed8c01d4f0e02e08",
+            "FileCrc": 571925556,
+            "FileSize": 3040,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_share_assets_plugins_azure_nature_textures_nature.bundle",
+                "defaultpackage_unityshaders.bundle"
+            ],
+            "ReferenceBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_uiroot.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/CommonArt/Material/LiquidProgress.mat",
+                    "AssetGUID": "75f0a4346ca03ae4c8ff67dd69195e4c"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/CommonArt/Material/WindowBlindEffectShader.mat",
+                    "AssetGUID": "c0a006c625b2ed94288b88c96c5a1758"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_yangtools_artres_commonart.bundle",
+            "FileName": "defaultpackage_share_assets_yangtools_artres_commonart_1adf04775e4cac3c7757880ed47a09bb.bundle",
+            "FileHash": "1adf04775e4cac3c7757880ed47a09bb",
+            "FileCrc": 3104238071,
+            "FileSize": 5376,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/CommonArt/LiquidProgressFill.png",
+                    "AssetGUID": "ca87dae032a86994684916edf7fa2237"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_yangtools_artres_minimap_ui_buttons.bundle",
+            "FileName": "defaultpackage_share_assets_yangtools_artres_minimap_ui_buttons_cc69496a0f4988afc9527327509ac462.bundle",
+            "FileHash": "cc69496a0f4988afc9527327509ac462",
+            "FileCrc": 3673756634,
+            "FileSize": 5408,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/MiniMap/UI/Buttons/FlatBox.psd",
+                    "AssetGUID": "3f4fe9148e47a454591010723b866aea"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_yangtools_artres_minimap_ui_icons.bundle",
+            "FileName": "defaultpackage_share_assets_yangtools_artres_minimap_ui_icons_26a5baa2fa799ddf27912b9bb60fbcda.bundle",
+            "FileHash": "26a5baa2fa799ddf27912b9bb60fbcda",
+            "FileCrc": 1376024238,
+            "FileSize": 100752,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/MiniMap/UI/Icons/Icon_Atlas.png",
+                    "AssetGUID": "b2ff3b281537fbc4d91af3e848afde5c"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_assets_yangtools_scripts_core_yangguidesystem_res.bundle",
+            "FileName": "defaultpackage_share_assets_yangtools_scripts_core_yangguidesystem_res_d60316fd82c6ae44f8f5af23eb2d8cfd.bundle",
+            "FileHash": "d60316fd82c6ae44f8f5af23eb2d8cfd",
+            "FileCrc": 646412507,
+            "FileSize": 2896,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [
+                "defaultpackage_unityshaders.bundle"
+            ],
+            "ReferenceBundles": [
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/YangTools/Scripts/Core/YangGuideSystem/Res/UI_Guidance_CircleGuidance.mat",
+                    "AssetGUID": "efb89e19f68a86d47a12c2234e246519"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/Scripts/Core/YangGuideSystem/Res/UI_Guidance_RectGuidance.mat",
+                    "AssetGUID": "09f3a892f17b2954193d034a9b35d31c"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_share_packages_com_unity_inputsystem_inputsystem_runtime_plugins_playerinput.bundle",
+            "FileName": "defaultpackage_share_packages_com_unity_inputsystem_inputsystem_runtime_plugins_playerinput_5aa692a907d2dad27bd7aceec5b5bbbc.bundle",
+            "FileHash": "5aa692a907d2dad27bd7aceec5b5bbbc",
+            "FileCrc": 2376890648,
+            "FileSize": 7824,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_uiroot.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Packages/com.unity.inputsystem/InputSystem/Runtime/Plugins/PlayerInput/DefaultInputActions.inputactions",
+                    "AssetGUID": "ca9f5fa95ffab41fb9a615ab714db018"
+                }
+            ]
+        },
+        {
+            "BundleName": "defaultpackage_unityshaders.bundle",
+            "FileName": "defaultpackage_unityshaders_ddc6bba7a4f7577ddd98d0f566161beb.bundle",
+            "FileHash": "ddc6bba7a4f7577ddd98d0f566161beb",
+            "FileCrc": 3263891168,
+            "FileSize": 127104,
+            "Encrypted": false,
+            "Tags": [],
+            "DependBundles": [],
+            "ReferenceBundles": [
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_hpbarui.bundle",
+                "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_uiroot.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_materials.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_common.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow.bundle",
+                "defaultpackage_assets_yangtools_assetbunds_prefabs_itemselectionwindow.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_1common.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_chinese.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_jp.bundle",
+                "defaultpackage_share_assets_art_fonts_noto_korean.bundle",
+                "defaultpackage_share_assets_textmesh_pro_resources_fonts_&_materials.bundle",
+                "defaultpackage_share_assets_yangtools_artres_commonart_material.bundle",
+                "defaultpackage_share_assets_yangtools_scripts_core_yangguidesystem_res.bundle"
+            ],
+            "BundleContents": [
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader",
+                    "AssetGUID": "fe393ace9b354375a9cb14cdbbc28be4"
+                },
+                {
+                    "AssetPath": "Assets/TextMesh Pro/Shaders/TMP_SDF.shader",
+                    "AssetGUID": "68e6db2ebdc24f95958faec2be5558d6"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/CommonArt/Shader/LiquidProgress.shader",
+                    "AssetGUID": "e57472db05061d84ba1d832965dcc0cf"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/CommonArt/Shader/UICircleMask.shader",
+                    "AssetGUID": "12b63a0d4cb3f96499228a10cc62fb23"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/ArtRes/CommonArt/Shader/WindowBlindEffectShader.shader",
+                    "AssetGUID": "32418e6857a5e1c44a0f458394786d1d"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/Scripts/Core/YangGuideSystem/Res/CircleGuidance.shader",
+                    "AssetGUID": "e8bf65f33279c5d448ef878b8fb80a37"
+                },
+                {
+                    "AssetPath": "Assets/YangTools/Scripts/Core/YangGuideSystem/Res/RectGuidance.shader",
+                    "AssetGUID": "3e3275d7be4291e42ace34622a5e5f10"
+                }
+            ]
+        }
+    ],
+    "IndependentAssets": []
+}

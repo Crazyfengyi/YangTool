@@ -27,6 +27,14 @@ public class GameInit : MonoBehaviour
     public void Awake()
     {
         Instance = this;
+        // 每次启动明确指定模式 避免热重载保留 None
+#if UNITY_EDITOR
+        playMode = EPlayMode.EditorSimulateMode;
+#elif UNITY_WEBGL
+        playMode = EPlayMode.WebPlayMode;
+#else
+        playMode = EPlayMode.OfflinePlayMode;
+#endif
         Application.targetFrameRate = 60;
         Application.runInBackground = true;
     }

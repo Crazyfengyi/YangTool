@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -333,3 +334,4 @@ public sealed class GameWindowPhysicsShapeTool : EditorWindow
         return "Assets/" + normalizedSelectedPath.Substring(assetsPrefix.Length);
     }
 }
+#endif

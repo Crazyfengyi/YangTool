@@ -1,0 +1,9 @@
+{
+    "name": "Es3.Editor",
+    "references": [
+        "Es3"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}

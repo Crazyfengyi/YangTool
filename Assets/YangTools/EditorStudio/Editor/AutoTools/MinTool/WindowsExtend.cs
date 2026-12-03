@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 /*
  *Copyright(C) 2020 by Test
  *All rights reserved.
@@ -78,3 +79,5 @@ namespace YangTools
         }
     }
 }
+
+#endif

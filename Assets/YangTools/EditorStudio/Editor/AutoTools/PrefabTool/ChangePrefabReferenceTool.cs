@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using UnityEditor;
@@ -253,3 +254,5 @@ public class ChangePrefabReferenceTool : EditorWindow
         return prefabStage == null ? null : prefabStage.assetPath;
     }
 }
+
+#endif

@@ -54,13 +54,13 @@ namespace YangTools.Scripts.Core
     {
         private static T instance = null;
         private static readonly object locker = new object();
-        private static bool isInstanceDestory;
-        public static bool IsInit => instance = null;
+
+        public static bool IsInit => instance != null;
         public static T Instance
         {
             get
             {
-                if (isInstanceDestory)
+                if (MonoSingletonLifecycle.IsQuitting)
                 {
                     instance = null;
                     return instance;
@@ -103,15 +103,41 @@ namespace YangTools.Scripts.Core
 
         protected virtual void Awake()
         {
-            isInstanceDestory = false;
+            // 实例由 Instance 入口登记并设置跨场景保留
         }
 
         protected virtual void OnDestroy()
         {
-            isInstanceDestory = true;
+            if (instance == this) instance = null;
         }
     }
 
+    /// <summary>
+    /// 管理单例的退出状态 每次进入运行模式时重置
+    /// </summary>
+    internal static class MonoSingletonLifecycle
+    {
+        internal static bool IsQuitting { get; private set; }
+
+        /// <summary>
+        /// 禁用域重载时也重新注册退出回调
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Reset()
+        {
+            IsQuitting = false;
+            Application.quitting -= OnQuitting;
+            Application.quitting += OnQuitting;
+        }
+
+        /// <summary>
+        /// 退出期间阻止重新创建单例
+        /// </summary>
+        private static void OnQuitting()
+        {
+            IsQuitting = true;
+        }
+    }
     /// <summary>
     /// Mono注册性单例
     /// </summary>

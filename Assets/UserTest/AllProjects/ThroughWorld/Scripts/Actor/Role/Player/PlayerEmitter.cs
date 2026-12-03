@@ -29,7 +29,7 @@ public class PlayerEmitter : EmitterBase
         data.StartPostion = ((PlayerController)handle).shootPoint.transform.position;
         data.direction = ((PlayerController)handle).model.transform.forward;
         data.name = "TestBullet";
-        data.target = handle.Target.gameObject;
+        data.target = handle.Target ? handle.Target.gameObject : null;
         data.damageInfo = handle.GetDamageInfo();
         data.damageInfo.beHitEffectInfo = new EffectInfo();
         data.targetCampType = handle.canAtkCamp;

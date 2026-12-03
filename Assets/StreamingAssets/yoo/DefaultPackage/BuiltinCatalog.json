@@ -1,0 +1,207 @@
+{
+    "FileVersion": 1,
+    "PackageName": "DefaultPackage",
+    "PackageVersion": "1.0.0",
+    "Entries": [
+        {
+            "BundleGuid": "25868c3434de1abc502607a704391234",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_audiobg_voodoo_lounge_25868c3434de1abc502607a704391234.bundle"
+        },
+        {
+            "BundleGuid": "ed2c988085eaebd3ace8315bd503fdbe",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_audiosound_audio_bulletatk_ed2c988085eaebd3ace8315bd503fdbe.bundle"
+        },
+        {
+            "BundleGuid": "acafdf18f1981bdc0da66f20edd510fb",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_audiosound_audio_click_acafdf18f1981bdc0da66f20edd510fb.bundle"
+        },
+        {
+            "BundleGuid": "73bd455f8a393a85b294d5783fb1216f",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_commonconfirmpanel_commonconfirmpanel_73bd455f8a393a85b294d5783fb1216f.bundle"
+        },
+        {
+            "BundleGuid": "4d28d6cc8c91f31d979a8fa349da828f",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_gameoverpanel_gameoverpanel_4d28d6cc8c91f31d979a8fa349da828f.bundle"
+        },
+        {
+            "BundleGuid": "8b0e0d7644842742a6e380293e45d6a8",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingani_8b0e0d7644842742a6e380293e45d6a8.bundle"
+        },
+        {
+            "BundleGuid": "62dca98cef47d0713f869d6ca0e926e8",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loadingpanel_62dca98cef47d0713f869d6ca0e926e8.bundle"
+        },
+        {
+            "BundleGuid": "b3b985797f7e448d31186e7a797540a2",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_loadingpanel_loading_b3b985797f7e448d31186e7a797540a2.bundle"
+        },
+        {
+            "BundleGuid": "4f88cb2d9d33ebcd92c83083efc70b6a",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_sceneloading_seceneloading_4f88cb2d9d33ebcd92c83083efc70b6a.bundle"
+        },
+        {
+            "BundleGuid": "0183997c2985076ebbe33a0f081e83fb",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_tipspanel_tipspanel_0183997c2985076ebbe33a0f081e83fb.bundle"
+        },
+        {
+            "BundleGuid": "9425312dd30302edf90df4aaa385821f",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_hpbarui_9425312dd30302edf90df4aaa385821f.bundle"
+        },
+        {
+            "BundleGuid": "f1b98888bb60e48f25710bfc937ae9c6",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_tipsnode_f1b98888bb60e48f25710bfc937ae9c6.bundle"
+        },
+        {
+            "BundleGuid": "af3555e8468eb29ff5d3e159f35fc2d1",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_uiroot_af3555e8468eb29ff5d3e159f35fc2d1.bundle"
+        },
+        {
+            "BundleGuid": "d1b79b841ffa7cd7be0fa36f80efdc5b",
+            "FileName": "defaultpackage_assets_usertest_allprojects_throughworld_resources_ui_uicommon_wordui_d1b79b841ffa7cd7be0fa36f80efdc5b.bundle"
+        },
+        {
+            "BundleGuid": "a6ea7ce4e84fae703bb0dd433ca655ac",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_level_a6ea7ce4e84fae703bb0dd433ca655ac.bundle"
+        },
+        {
+            "BundleGuid": "7650b16f4f7d049f3a23bed46000afee",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_materials_7650b16f4f7d049f3a23bed46000afee.bundle"
+        },
+        {
+            "BundleGuid": "7c37acbd4be1bbc15c0ec6c5929dc97b",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_prefabs_common_7c37acbd4be1bbc15c0ec6c5929dc97b.bundle"
+        },
+        {
+            "BundleGuid": "03cf2b345b11af7993c47e0d1919095f",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_prefabs_floattipwindow_03cf2b345b11af7993c47e0d1919095f.bundle"
+        },
+        {
+            "BundleGuid": "7285b1e5a0f1fc9a219682b589154dc4",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_prefabs_itemselectionwindow_7285b1e5a0f1fc9a219682b589154dc4.bundle"
+        },
+        {
+            "BundleGuid": "c4b8be36e4df3e1735cc5e78bfdf580d",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_ui_c4b8be36e4df3e1735cc5e78bfdf580d.bundle"
+        },
+        {
+            "BundleGuid": "448640af9e4fae7932c4a8cfe1582c57",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_ui_common_448640af9e4fae7932c4a8cfe1582c57.bundle"
+        },
+        {
+            "BundleGuid": "c3905449f17267de99998f0f569e3a00",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_ui_image_c3905449f17267de99998f0f569e3a00.bundle"
+        },
+        {
+            "BundleGuid": "a10e4a8ff37cf373d6c668c89a83f328",
+            "FileName": "defaultpackage_assets_yangtools_assetbunds_ui_image_阳光照射下形_fragments_a10e4a8ff37cf373d6c668c89a83f328.bundle"
+        },
+        {
+            "BundleGuid": "dbdc8b4a301b40a974d4fa6d6e0573dc",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_area_tbarea_dbdc8b4a301b40a974d4fa6d6e0573dc.bundle"
+        },
+        {
+            "BundleGuid": "79c1745278bb33e82d98d8644c728001",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_globalconfigcategory_79c1745278bb33e82d98d8644c728001.bundle"
+        },
+        {
+            "BundleGuid": "3f25aeb35a199ce80e9ff7b1adecd74a",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_guide_tbguideset_3f25aeb35a199ce80e9ff7b1adecd74a.bundle"
+        },
+        {
+            "BundleGuid": "cdfe438d078d870274251b0a1f2d308e",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_item_tbitem_cdfe438d078d870274251b0a1f2d308e.bundle"
+        },
+        {
+            "BundleGuid": "07fbd21d0d3a3013e0f01b247b461cec",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_language_tblanguage_07fbd21d0d3a3013e0f01b247b461cec.bundle"
+        },
+        {
+            "BundleGuid": "9ed2f811e9a40caaedc8e79b6cab781a",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_monster_tbmonster_9ed2f811e9a40caaedc8e79b6cab781a.bundle"
+        },
+        {
+            "BundleGuid": "2b26bcf8c268176173a499300a2a3c53",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_player_tbplayer_2b26bcf8c268176173a499300a2a3c53.bundle"
+        },
+        {
+            "BundleGuid": "e52318fc1f302e37accd406268943989",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_skill_tbskill_e52318fc1f302e37accd406268943989.bundle"
+        },
+        {
+            "BundleGuid": "8df8e7d6184c963c4891b4ecdac654e8",
+            "FileName": "defaultpackage_assets_yangtools_lubandata_generatedatas_json_tips_tbtips_8df8e7d6184c963c4891b4ecdac654e8.bundle"
+        },
+        {
+            "BundleGuid": "a93d1b2ccecfae612519830f0b27afe5",
+            "FileName": "defaultpackage_share_assets_art_fonts_noto_1common_a93d1b2ccecfae612519830f0b27afe5.bundle"
+        },
+        {
+            "BundleGuid": "7f1635b7cdbf8b01f40265301613886f",
+            "FileName": "defaultpackage_share_assets_art_fonts_noto_chinese_7f1635b7cdbf8b01f40265301613886f.bundle"
+        },
+        {
+            "BundleGuid": "72f2b549c36addb8e182e53577842b47",
+            "FileName": "defaultpackage_share_assets_art_fonts_noto_jp_72f2b549c36addb8e182e53577842b47.bundle"
+        },
+        {
+            "BundleGuid": "3b5f4466f6d547231204f55410615d06",
+            "FileName": "defaultpackage_share_assets_art_fonts_noto_korean_3b5f4466f6d547231204f55410615d06.bundle"
+        },
+        {
+            "BundleGuid": "3e706b38974ba8bed4edc418d23ef5f4",
+            "FileName": "defaultpackage_share_assets_art_ui_3e706b38974ba8bed4edc418d23ef5f4.bundle"
+        },
+        {
+            "BundleGuid": "b784b623d9bcd5097b9b88edb755add4",
+            "FileName": "defaultpackage_share_assets_art_ui_icon_b784b623d9bcd5097b9b88edb755add4.bundle"
+        },
+        {
+            "BundleGuid": "0ce1d439d0a12a74ad41238abc496a20",
+            "FileName": "defaultpackage_share_assets_plugins_azure_nature_textures_nature_0ce1d439d0a12a74ad41238abc496a20.bundle"
+        },
+        {
+            "BundleGuid": "996f916c39eca2d299e3abe5bb49c7b7",
+            "FileName": "defaultpackage_share_assets_textmesh_pro_fonts_996f916c39eca2d299e3abe5bb49c7b7.bundle"
+        },
+        {
+            "BundleGuid": "00264fabd6f25387cdd2c7e5196abf5b",
+            "FileName": "defaultpackage_share_assets_textmesh_pro_resources_fonts_&_materials_00264fabd6f25387cdd2c7e5196abf5b.bundle"
+        },
+        {
+            "BundleGuid": "b189f8bc4e65ed3c737e4ed6a176bcd9",
+            "FileName": "defaultpackage_share_assets_usertest_allprojects_throughworld_art_ui_b189f8bc4e65ed3c737e4ed6a176bcd9.bundle"
+        },
+        {
+            "BundleGuid": "a5a8d07a4bfd107b366363f9bdad098d",
+            "FileName": "defaultpackage_share_assets_usertest_allprojects_throughworld_scripts_ui_playerinfopanel_a5a8d07a4bfd107b366363f9bdad098d.bundle"
+        },
+        {
+            "BundleGuid": "1adf04775e4cac3c7757880ed47a09bb",
+            "FileName": "defaultpackage_share_assets_yangtools_artres_commonart_1adf04775e4cac3c7757880ed47a09bb.bundle"
+        },
+        {
+            "BundleGuid": "f55dae62f0fb6b45ed8c01d4f0e02e08",
+            "FileName": "defaultpackage_share_assets_yangtools_artres_commonart_material_f55dae62f0fb6b45ed8c01d4f0e02e08.bundle"
+        },
+        {
+            "BundleGuid": "cc69496a0f4988afc9527327509ac462",
+            "FileName": "defaultpackage_share_assets_yangtools_artres_minimap_ui_buttons_cc69496a0f4988afc9527327509ac462.bundle"
+        },
+        {
+            "BundleGuid": "26a5baa2fa799ddf27912b9bb60fbcda",
+            "FileName": "defaultpackage_share_assets_yangtools_artres_minimap_ui_icons_26a5baa2fa799ddf27912b9bb60fbcda.bundle"
+        },
+        {
+            "BundleGuid": "d60316fd82c6ae44f8f5af23eb2d8cfd",
+            "FileName": "defaultpackage_share_assets_yangtools_scripts_core_yangguidesystem_res_d60316fd82c6ae44f8f5af23eb2d8cfd.bundle"
+        },
+        {
+            "BundleGuid": "5aa692a907d2dad27bd7aceec5b5bbbc",
+            "FileName": "defaultpackage_share_packages_com_unity_inputsystem_inputsystem_runtime_plugins_playerinput_5aa692a907d2dad27bd7aceec5b5bbbc.bundle"
+        },
+        {
+            "BundleGuid": "ddc6bba7a4f7577ddd98d0f566161beb",
+            "FileName": "defaultpackage_unityshaders_ddc6bba7a4f7577ddd98d0f566161beb.bundle"
+        }
+    ]
+}

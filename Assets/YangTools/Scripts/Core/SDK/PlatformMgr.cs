@@ -307,20 +307,7 @@ namespace GameMain
         {
             EventGroup.AddListener<GetOpenIdSuccess>(OnGetOpenIdSuccess);
             resultAction?.Invoke(true, null);
-#if !UNITY_EDITOR
-            if (ePlatform == EPlatform.Default)
-            {
-                userId = SystemInfo.deviceUniqueIdentifier;
-                IsLoginSuccess = true;
-                resultAction?.Invoke(true,null);
-                ReportManager.Instance.StartLoad();
-                //已有玩家信息,开始加载
-                Init.Instance.AutoClickStartBtn();
-                NickName = DefaultName;
-                IconUrl = defaultIconUrl;
-                return;
-            }
-#endif
+            // 平台回调负责获取 OpenId 并通过事件完成用户信息初始化
         }
 
         /// <summary>

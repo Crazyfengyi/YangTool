@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Collections;
 using UniFramework.Machine;
 using UnityEngine;
@@ -115,6 +115,13 @@ namespace GameMain
 #endif
             }
 
+            if (initializationOperation == null)
+            {
+                Debug.LogError($"[YooAsset] 资源包 {packageName} 初始化失败 不支持运行模式 {playMode}");
+                new InitializeFailed().SendEvent();
+                yield break;
+            }
+
             yield return initializationOperation;
 
             Debug.Log($"[YooAsset] 资源包 {packageName} 初始化模式 {playMode} 状态 {initializationOperation?.Status}");
@@ -122,7 +129,7 @@ namespace GameMain
             // 如果初始化失败弹出提示界面
             if (initializationOperation?.Status != EOperationStatus.Succeeded)
             {
-                Debug.LogWarning($"{initializationOperation?.Error}");
+                Debug.LogWarning($"[YooAsset] 资源包 {packageName} 初始化失败 模式 {playMode} 原因 {initializationOperation.Error}");
                 InitializeFailed temp = new InitializeFailed();
                 temp.SendEvent();
             }

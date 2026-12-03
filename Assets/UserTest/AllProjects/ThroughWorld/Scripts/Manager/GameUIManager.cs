@@ -65,7 +65,7 @@ public class GameUIManager : MonoSingleton<GameUIManager>
     public Transform hpBarParent;
     [HideInEditorMode]
     [ShowInInspector]
-    private static List<HPBarObjectPoolItem> allHPBar = new List<HPBarObjectPoolItem>();
+    private readonly List<HPBarObjectPoolItem> allHPBar = new List<HPBarObjectPoolItem>();
     #endregion
 
     #region 生命周期
@@ -102,7 +102,7 @@ public class GameUIManager : MonoSingleton<GameUIManager>
         for (int i = allHPBar.Count - 1; i >= 0; i--)
         {
             HPBarObjectPoolItem hpBar = allHPBar[i];
-            if (hpBar == null)
+            if (hpBar == null || !hpBar.obj)
             {
                 allHPBar.RemoveAt(i);
                 continue;
@@ -122,7 +122,7 @@ public class GameUIManager : MonoSingleton<GameUIManager>
         for (int i = allHPBar.Count - 1; i >= 0; i--)
         {
             HPBarObjectPoolItem hpBar = allHPBar[i];
-            if (hpBar == null)
+            if (hpBar == null || !hpBar.obj)
             {
                 allHPBar.RemoveAt(i);
                 continue;

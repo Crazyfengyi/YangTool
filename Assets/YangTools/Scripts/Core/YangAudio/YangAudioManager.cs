@@ -318,6 +318,17 @@ namespace YangTools.Scripts.Core.YangAudio
             StopSingleSound();
             StopAllMultipleSound();
             StopAllWorldSound();
+            // 释放跨运行保留的音源与缓存 避免禁用域重载时访问已销毁对象
+            soundAudios.Clear();
+            allAudioClipsDic.Clear();
+            LoadingAudioNames.Clear();
+            playingAudioContainers.Clear();
+            canceledAudioHandleIds.Clear();
+            worldAudios.Clear();
+            bgmAudio = null;
+            singleAudio = null;
+            managerObject = null;
+            instance = null;
         }
 
         #endregion
@@ -623,6 +634,11 @@ namespace YangTools.Scripts.Core.YangAudio
         {
             for (int i = 0; i < soundAudios.Count; i++)
             {
+                if (!soundAudios[i])
+                {
+                    soundAudios.RemoveAt(i--);
+                    continue;
+                }
                 if (!soundAudios[i].isPlaying)
                 {
                     RemoveAudioSourceHandles(soundAudios[i]);
@@ -642,6 +658,11 @@ namespace YangTools.Scripts.Core.YangAudio
         {
             for (int i = 0; i < soundAudios.Count; i++)
             {
+                if (!soundAudios[i])
+                {
+                    soundAudios.RemoveAt(i--);
+                    continue;
+                }
                 if (!soundAudios[i].isPlaying)
                 {
                     AudioSource audio = soundAudios[i];

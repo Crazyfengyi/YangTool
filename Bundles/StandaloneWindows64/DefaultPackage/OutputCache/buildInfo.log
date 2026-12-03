@@ -1,0 +1,35 @@
+﻿2026-12-03 10:44:32.512 [INFO] Building package 'DefaultPackage' with pipeline 'ScriptableBuildPipeline'.
+2026-12-03 10:44:32.513 [INFO] --------------------------------------------->TaskPrepare<--------------------------------------------
+2026-12-03 10:44:32.515 [INFO] Delete package root directory: 'D:/UnityProject/YangTool/Bundles/StandaloneWindows64/DefaultPackage'.
+2026-12-03 10:44:32.516 [INFO] Create pipeline output directory: 'D:/UnityProject/YangTool/Bundles/StandaloneWindows64/DefaultPackage/OutputCache'.
+2026-12-03 10:44:32.516 [INFO] TaskPrepare completed in 0 seconds.
+2026-12-03 10:44:32.516 [INFO] --------------------------------------------->TaskGetBuildMap<--------------------------------------------
+2026-12-03 10:44:32.652 [INFO] TaskGetBuildMap completed in 0 seconds.
+2026-12-03 10:44:32.652 [INFO] --------------------------------------------->TaskBuilding<--------------------------------------------
+2026-12-03 10:44:37.772 [INFO] UnityEngine build succeeded.
+2026-12-03 10:44:37.773 [INFO] TaskBuilding completed in 5 seconds.
+2026-12-03 10:44:37.773 [INFO] --------------------------------------------->TaskVerifyBuildResult<--------------------------------------------
+2026-12-03 10:44:37.774 [INFO] Build results verified successfully.
+2026-12-03 10:44:37.774 [INFO] TaskVerifyBuildResult completed in 0 seconds.
+2026-12-03 10:44:37.774 [INFO] --------------------------------------------->TaskEncryption<--------------------------------------------
+2026-12-03 10:44:37.774 [INFO] TaskEncryption completed in 0 seconds.
+2026-12-03 10:44:37.774 [INFO] --------------------------------------------->TaskUpdateBundleInfo<--------------------------------------------
+2026-12-03 10:44:37.910 [INFO] TaskUpdateBundleInfo completed in 0 seconds.
+2026-12-03 10:44:37.910 [INFO] --------------------------------------------->TaskCreateManifest<--------------------------------------------
+2026-12-03 10:44:37.931 [INFO] Create package manifest file: 'D:/UnityProject/YangTool/Bundles/StandaloneWindows64/DefaultPackage/1.0.0/DefaultPackage_1.0.0.bytes'.
+2026-12-03 10:44:37.932 [INFO] Create package manifest hash file: 'D:/UnityProject/YangTool/Bundles/StandaloneWindows64/DefaultPackage/1.0.0/DefaultPackage_1.0.0.hash'.
+2026-12-03 10:44:37.934 [INFO] Create package manifest version file: 'D:/UnityProject/YangTool/Bundles/StandaloneWindows64/DefaultPackage/1.0.0/DefaultPackage.version'.
+2026-12-03 10:44:37.936 [INFO] TaskCreateManifest completed in 0 seconds.
+2026-12-03 10:44:37.936 [INFO] --------------------------------------------->TaskCreateReport<--------------------------------------------
+2026-12-03 10:44:37.941 [INFO] Create build report file: 'D:/UnityProject/YangTool/Bundles/StandaloneWindows64/DefaultPackage/1.0.0/DefaultPackage_1.0.0.report'.
+2026-12-03 10:44:37.941 [INFO] TaskCreateReport completed in 0 seconds.
+2026-12-03 10:44:37.941 [INFO] --------------------------------------------->TaskCreatePackage<--------------------------------------------
+2026-12-03 10:44:37.941 [INFO] Start making patch package: 'D:/UnityProject/YangTool/Bundles/StandaloneWindows64/DefaultPackage/1.0.0'.
+2026-12-03 10:44:37.976 [INFO] TaskCreatePackage completed in 0 seconds.
+2026-12-03 10:44:37.976 [INFO] --------------------------------------------->TaskCopyBundledFiles<--------------------------------------------
+2026-12-03 10:44:38.294 [INFO] Bundled files copy complete: 'D:/UnityProject/YangTool/Assets/StreamingAssets/yoo/DefaultPackage'.
+2026-12-03 10:44:38.294 [INFO] TaskCopyBundledFiles completed in 0 seconds.
+2026-12-03 10:44:38.294 [INFO] --------------------------------------------->TaskCreateCatalog<--------------------------------------------
+2026-12-03 10:44:38.627 [INFO] TaskCreateCatalog completed in 0 seconds.
+2026-12-03 10:44:38.627 [INFO] Total build process time: 5 seconds.
+2026-12-03 10:44:38.627 [INFO] Resource pipeline build succeeded.

@@ -406,7 +406,8 @@ public abstract class RoleBase : GameActor
         }
         else
         {
-            Debug.LogError($"技能数据为null:{SkillControl == null}:{SkillControl?.CurrentRunTimeSkillData == null}");
+            // 独立发射器使用角色攻击力 技能施法仍使用技能表倍率与固定值
+            result.damage = GetRoleAttributeValue(RoleAttribute.Atk);
         }
 
         return result; 

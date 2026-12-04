@@ -38,6 +38,7 @@ public class TipsPanel : UGUIPanelBase<DefaultUGUIDataBase>
             {
                 num--;
                 Destroy(temp);
-            });
+            })
+            .SetUpdate(true);
     }
 }

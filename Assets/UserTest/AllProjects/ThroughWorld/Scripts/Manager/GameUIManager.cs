@@ -59,6 +59,7 @@ public class GameUIManager : MonoSingleton<GameUIManager>
     #region 飘分
     public GameObject scorePrefab;//飘字
     public Transform scoreParent;
+    private int scoreLane; // 连续飘字使用不同偏移
     #endregion
 
     #region 血条
@@ -91,7 +92,7 @@ public class GameUIManager : MonoSingleton<GameUIManager>
 
         }
 
-        timer += Time.deltaTime;
+        timer += Time.unscaledDeltaTime;
         if (timer >= interval && tipDatas.Count > 0 && currentCount <= maxTipsShowCount)
         {
             timer = 0;
@@ -206,7 +207,8 @@ public class GameUIManager : MonoSingleton<GameUIManager>
                 YangObjectPool.Recycle(poolItem.Item2);
                 obj.GetComponent<LayoutElement>().preferredHeight = 100;
             })
-            .SetTarget(tipObj);
+            .SetTarget(tipObj)
+            .SetUpdate(true);
     }
     #endregion
 
@@ -228,97 +230,131 @@ public class GameUIManager : MonoSingleton<GameUIManager>
     }
     private void StartScoreUIShow(ScoreData scoreData)
     {
-        //飘分对象
-        Vector3 pos = YangExtend.WorldPosToUILocalPos(CameraManager.Instance.PlayerCamera, GameUIManager.Instance.uiCanvas.worldCamera, scoreData.worldPos, scoreParent);
+        if (!TryGetScoreLocalPosition(scoreData.worldPos, out Vector3 pos))
+        {
+            return;
+        }
+
         (bool, ScoreObjectPoolItem) poolItem = YangObjectPool.Get<ScoreObjectPoolItem>().GetAwaiter().GetResult();
+        if (poolItem.Item2 == null || poolItem.Item2.obj == null)
+        {
+            return;
+        }
+
         GameObject score = poolItem.Item2.obj;
         score.transform.SetAsLastSibling();
         score.transform.localPosition = pos;
-        //文字设置
-        TMP_Text scoreText = score.transform.GetChild(0).gameObject.GetComponentInChildren<TMP_Text>(true);
+        TMP_Text scoreText = score.GetComponentInChildren<TMP_Text>(true);
+        CanvasGroup canvasGroup = scoreText != null ? scoreText.GetComponent<CanvasGroup>() : null;
+        if (scoreText == null || canvasGroup == null)
+        {
+            YangObjectPool.Recycle(poolItem.Item2);
+            return;
+        }
+
         scoreText.text = scoreData.worldText;
         scoreText.color = scoreData.textColor;
 
-        DOTween.Kill(score, true);
         var defaultPos = scoreText.transform.localPosition;
-        scoreText.transform.localPosition = defaultPos + new Vector3(Random.Range(-12f, 12f), Random.Range(-6f, 6f), 0);
-        CanvasGroup canvasGroup = scoreText.GetComponent<CanvasGroup>();
+        int lane = scoreLane++ % 3;
+        if (scoreLane >= 3000) scoreLane = 0;
+        Vector3 startPos = defaultPos + new Vector3((lane - 1) * 35f, lane * 22f, 0);
+        scoreText.transform.localPosition = startPos;
         canvasGroup.alpha = 1f;
         scoreText.transform.localScale = Vector3.one;
 
+        bool isRecycled = false;
+        void RecycleScore()
+        {
+            if (isRecycled)
+            {
+                return;
+            }
+
+            isRecycled = true;
+            if (scoreText != null)
+            {
+                scoreText.transform.localPosition = defaultPos;
+                scoreText.transform.localScale = Vector3.one;
+            }
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = 1f;
+            }
+            YangObjectPool.Recycle(poolItem.Item2);
+        }
+
+        void UpdateScorePosition()
+        {
+            if (TryGetScoreLocalPosition(scoreData.worldPos, out Vector3 updatedPos))
+            {
+                score.transform.localPosition = updatedPos;
+            }
+        }
+
+        Sequence sequence = DOTween.Sequence();
         switch (scoreData.scoreAniType)
         {
             case ScoreAniType.Ani2:
                 {
-                    DOTween.Sequence()
-                        .Append(scoreText.transform.DOLocalMoveY(defaultPos.y + 120, 1f))
-                        .Join(canvasGroup.DOFade(1f, 1f))
+                    sequence
+                        .Append(scoreText.transform.DOLocalMoveY(startPos.y + 120, 1f))
                         .AppendInterval(0.2f)
-                        .Join(canvasGroup.DOFade(0.3f, 0.2f))
-                        .OnUpdate(() =>
-                        {
-                            Vector3 pos = YangExtend.WorldPosToUILocalPos(CameraManager.Instance.PlayerCamera, GameUIManager.Instance.uiCanvas.worldCamera, scoreData.worldPos, scoreParent);
-                            score.transform.localPosition = pos;
-                        })
-                        .OnComplete(() =>
-                        {
-                            scoreText.transform.localPosition = defaultPos;
-                            scoreText.transform.localScale = Vector3.one;
-                            YangObjectPool.Recycle(poolItem.Item2);
-                        })
-                        .SetTarget(score)
-                        .SetEase(Ease.Linear);
-
+                        .Join(canvasGroup.DOFade(0f, 0.2f));
+                    sequence.SetEase(Ease.Linear);
                 }
                 break;
             case ScoreAniType.Ani3:
                 {
                     canvasGroup.alpha = 0;
-                    DOTween.Sequence()
-                        .Append(scoreText.transform.DOLocalMoveY(defaultPos.y + 120, 0.25f))
+                    sequence
+                        .Append(scoreText.transform.DOLocalMoveY(startPos.y + 120, 0.25f))
                         .Join(canvasGroup.DOFade(1, 0.2f))
                         .AppendInterval(0.5f)
-                        .Append(scoreText.transform.DOLocalMoveY(defaultPos.y + 160, 0.15f))
-                        .Append(canvasGroup.DOFade(0, 0.15f))
-                        .OnUpdate(() =>
-                        {
-                            Vector3 pos = YangExtend.WorldPosToUILocalPos(CameraManager.Instance.PlayerCamera, GameUIManager.Instance.uiCanvas.worldCamera, scoreData.worldPos, scoreParent);
-                            score.transform.localPosition = pos;
-                        })
-                        .OnComplete(() =>
-                        {
-                            scoreText.transform.localPosition = defaultPos;
-                            scoreText.transform.localScale = Vector3.one;
-                            YangObjectPool.Recycle(poolItem.Item2);
-                        })
-                        .SetTarget(score)
-                        .SetEase(Ease.Linear);
+                        .Append(scoreText.transform.DOLocalMoveY(startPos.y + 160, 0.15f))
+                        .Append(canvasGroup.DOFade(0, 0.15f));
+                    sequence.SetEase(Ease.Linear);
                 }
                 break;
             case ScoreAniType.Ani1:
             default:
                 {
-                    DOTween.Sequence()
+                    sequence
                         .Append(scoreText.transform.DOScale(0.8f, 0.2f))
-                        .Append(scoreText.transform.DOLocalMoveY(defaultPos.y + 6, 0.2f))
+                        .Append(scoreText.transform.DOLocalMoveY(startPos.y + 6, 0.2f))
                         .Join(scoreText.transform.DOScale(1f, 0.2f))
                         .Append(scoreText.transform.DOScale(0.6f, 0.2f).SetEase(Ease.InCubic))
-                        .Append(canvasGroup.DOFade(0, 0.2f))
-                        .OnUpdate(() =>
-                        {
-                            Vector3 pos = YangExtend.WorldPosToUILocalPos(CameraManager.Instance.PlayerCamera, GameUIManager.Instance.uiCanvas.worldCamera, scoreData.worldPos, scoreParent);
-                            score.transform.localPosition = pos;
-                        })
-                        .OnComplete(() =>
-                        {
-                            scoreText.transform.localPosition = defaultPos;
-                            scoreText.transform.localScale = Vector3.one;
-                            YangObjectPool.Recycle(poolItem.Item2);
-                        })
-                        .SetTarget(score);
+                        .Append(canvasGroup.DOFade(0, 0.2f));
                 }
                 break;
         }
+
+        sequence
+            .OnUpdate(UpdateScorePosition)
+            .OnComplete(RecycleScore)
+            .OnKill(RecycleScore)
+            .SetTarget(score)
+            .SetUpdate(true);
+    }
+
+    /// <summary>
+    /// 将飘字世界坐标转换为 UI 局部坐标
+    /// </summary>
+    private bool TryGetScoreLocalPosition(Vector3 worldPosition, out Vector3 localPosition)
+    {
+        localPosition = default;
+        CameraManager cameraManager = CameraManager.Instance;
+        if (cameraManager == null || cameraManager.PlayerCamera == null || uiCanvas == null || scoreParent == null)
+        {
+            return false;
+        }
+
+        localPosition = YangExtend.WorldPosToUILocalPos(
+            cameraManager.PlayerCamera,
+            uiCanvas.worldCamera,
+            worldPosition,
+            scoreParent);
+        return true;
     }
     #endregion
 

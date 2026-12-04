@@ -43,7 +43,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -71,7 +71,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 1024
+    maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 1
@@ -154,10 +154,10 @@ TextureImporter:
       name: Skill_Icon_0
       rect:
         serializedVersion: 2
-        x: 31
-        y: 978
-        width: 81
-        height: 81
+        x: 33
+        y: 979
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -166,7 +166,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2a14a86bf5439f34faff930c9e974fb1
+      spriteID: db9dec91d4e03794c863aaac14ef48c1
       internalID: 1593456991
       vertices: []
       indices: 
@@ -176,10 +176,10 @@ TextureImporter:
       name: Skill_Icon_1
       rect:
         serializedVersion: 2
-        x: 136
-        y: 978
-        width: 81
-        height: 81
+        x: 138
+        y: 979
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -188,8 +188,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4e17ad490ab0eaf449b1aa09ccebf731
-      internalID: 34456252
+      spriteID: a4bb98de3c36b5040922e84846680ec0
+      internalID: 567348310
       vertices: []
       indices: 
       edges: []
@@ -198,10 +198,10 @@ TextureImporter:
       name: Skill_Icon_2
       rect:
         serializedVersion: 2
-        x: 241
-        y: 978
-        width: 81
-        height: 81
+        x: 243
+        y: 979
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -210,8 +210,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4ea99e4c9f5336d4ebf67fb781051e91
-      internalID: 1527612371
+      spriteID: dcd6527a0d32c594498d914529d11b8b
+      internalID: 1353983559
       vertices: []
       indices: 
       edges: []
@@ -220,10 +220,10 @@ TextureImporter:
       name: Skill_Icon_3
       rect:
         serializedVersion: 2
-        x: 346
-        y: 978
-        width: 81
-        height: 81
+        x: 348
+        y: 979
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -232,8 +232,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 55bc1805d8810ec49bfe1412a8df3051
-      internalID: -795234789
+      spriteID: 9b3158e59ec7bda4bb3980244540725f
+      internalID: -629159241
       vertices: []
       indices: 
       edges: []
@@ -242,10 +242,10 @@ TextureImporter:
       name: Skill_Icon_4
       rect:
         serializedVersion: 2
-        x: 451
-        y: 978
-        width: 81
-        height: 81
+        x: 453
+        y: 979
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -254,8 +254,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3db07d5a58588b34f87988cb6134cbc4
-      internalID: -1918977705
+      spriteID: 1ef43ae032be78242be6701000132af1
+      internalID: -284070080
       vertices: []
       indices: 
       edges: []
@@ -264,10 +264,10 @@ TextureImporter:
       name: Skill_Icon_5
       rect:
         serializedVersion: 2
-        x: 31
-        y: 872
-        width: 81
-        height: 81
+        x: 33
+        y: 874
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -276,8 +276,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9e67830cc17bfd1428318b66de3f260c
-      internalID: 920778278
+      spriteID: ee65dcf3a1dc42a41b6234eaceb7e549
+      internalID: 1059842057
       vertices: []
       indices: 
       edges: []
@@ -286,10 +286,10 @@ TextureImporter:
       name: Skill_Icon_6
       rect:
         serializedVersion: 2
-        x: 136
-        y: 872
-        width: 81
-        height: 81
+        x: 138
+        y: 874
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -298,8 +298,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 652f2c635c55ee148a05be8993d880fc
-      internalID: -711957454
+      spriteID: dada5d73207dbc24c9a6c97754df8f28
+      internalID: -1292062133
       vertices: []
       indices: 
       edges: []
@@ -308,10 +308,10 @@ TextureImporter:
       name: Skill_Icon_7
       rect:
         serializedVersion: 2
-        x: 241
-        y: 872
-        width: 81
-        height: 81
+        x: 243
+        y: 874
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -320,8 +320,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cb40bdd5648ad8545b28112413f3f129
-      internalID: -764024262
+      spriteID: 4c2b13791dede0045aaa9f18d1b165b5
+      internalID: 1420184702
       vertices: []
       indices: 
       edges: []
@@ -330,10 +330,10 @@ TextureImporter:
       name: Skill_Icon_8
       rect:
         serializedVersion: 2
-        x: 346
-        y: 872
-        width: 81
-        height: 81
+        x: 348
+        y: 874
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -342,8 +342,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 22446c6024d0991419c38fade2b4bb24
-      internalID: 2038959579
+      spriteID: 3d39073d92a9ed64e9d3b30f7303ee4f
+      internalID: -175879300
       vertices: []
       indices: 
       edges: []
@@ -352,10 +352,10 @@ TextureImporter:
       name: Skill_Icon_9
       rect:
         serializedVersion: 2
-        x: 451
-        y: 872
-        width: 81
-        height: 81
+        x: 453
+        y: 874
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -364,8 +364,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e7618de8eb93db04286516d358da6587
-      internalID: -512941897
+      spriteID: 880d46d487b77904abda247266666872
+      internalID: 629577166
       vertices: []
       indices: 
       edges: []
@@ -374,10 +374,10 @@ TextureImporter:
       name: Skill_Icon_10
       rect:
         serializedVersion: 2
-        x: 31
-        y: 767
-        width: 81
-        height: 81
+        x: 33
+        y: 769
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -386,8 +386,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c399698c540604947960e98e12b83f7c
-      internalID: 1887563547
+      spriteID: ac3bccd28270440409a03317cf35a263
+      internalID: -799238121
       vertices: []
       indices: 
       edges: []
@@ -396,10 +396,10 @@ TextureImporter:
       name: Skill_Icon_11
       rect:
         serializedVersion: 2
-        x: 136
-        y: 768
-        width: 81
-        height: 81
+        x: 138
+        y: 769
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -408,8 +408,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5d7ad7edb6e0ac9449ce32457af1df5f
-      internalID: -880079479
+      spriteID: 67b4b544a64eaca45bfc160fed7f9e2f
+      internalID: 688564893
       vertices: []
       indices: 
       edges: []
@@ -418,10 +418,10 @@ TextureImporter:
       name: Skill_Icon_12
       rect:
         serializedVersion: 2
-        x: 242
-        y: 768
-        width: 81
-        height: 81
+        x: 243
+        y: 769
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -430,8 +430,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f84a7cdb31d5da8428dc2af453d59132
-      internalID: 1498820575
+      spriteID: 9ea4cb90cc6acaa459b3564f8b7cfe21
+      internalID: 1319031807
       vertices: []
       indices: 
       edges: []
@@ -440,10 +440,10 @@ TextureImporter:
       name: Skill_Icon_13
       rect:
         serializedVersion: 2
-        x: 346
-        y: 767
-        width: 81
-        height: 81
+        x: 348
+        y: 769
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -452,8 +452,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ae2f2140e3270f541809fb0912fdeb99
-      internalID: 639122536
+      spriteID: b03c081ee7a8d4c4aade5d2f39b7caab
+      internalID: -2070512664
       vertices: []
       indices: 
       edges: []
@@ -462,10 +462,10 @@ TextureImporter:
       name: Skill_Icon_14
       rect:
         serializedVersion: 2
-        x: 451
-        y: 767
-        width: 81
-        height: 81
+        x: 453
+        y: 769
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -474,8 +474,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 901419ce7d164a241943e087d45c66c7
-      internalID: 1175640290
+      spriteID: d9a58b954dbe00a4a98062fd213e8b4c
+      internalID: 483277048
       vertices: []
       indices: 
       edges: []
@@ -484,10 +484,10 @@ TextureImporter:
       name: Skill_Icon_15
       rect:
         serializedVersion: 2
-        x: 31
-        y: 662
-        width: 81
-        height: 81
+        x: 33
+        y: 664
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -496,8 +496,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bd60858cc5ac5ef45a0205be9d918ed4
-      internalID: -1476273149
+      spriteID: 0211526ca5828ed44bb3899ba8a7f3c2
+      internalID: 3440905
       vertices: []
       indices: 
       edges: []
@@ -506,10 +506,10 @@ TextureImporter:
       name: Skill_Icon_16
       rect:
         serializedVersion: 2
-        x: 136
-        y: 661
-        width: 81
-        height: 81
+        x: 138
+        y: 664
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -518,8 +518,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 46deb82234dfd8843be26b7c81ff010c
-      internalID: 1938953824
+      spriteID: 92f12ea96bb19274f8362399e4281faa
+      internalID: -300917411
       vertices: []
       indices: 
       edges: []
@@ -528,10 +528,10 @@ TextureImporter:
       name: Skill_Icon_17
       rect:
         serializedVersion: 2
-        x: 241
-        y: 663
-        width: 81
-        height: 81
+        x: 243
+        y: 664
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -540,8 +540,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 60284cd4e0fc9e94fae6a28cd5d7adb4
-      internalID: 1975161598
+      spriteID: 5baecdb949152744791fd5ef66416fd4
+      internalID: 548275413
       vertices: []
       indices: 
       edges: []
@@ -550,10 +550,10 @@ TextureImporter:
       name: Skill_Icon_18
       rect:
         serializedVersion: 2
-        x: 346
-        y: 662
-        width: 81
-        height: 81
+        x: 348
+        y: 664
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -562,8 +562,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 286c081ff81e8914aba5af32aaa5097e
-      internalID: 1542761477
+      spriteID: a59cfe989b8e5e54f91d64179e9449d8
+      internalID: 1766232221
       vertices: []
       indices: 
       edges: []
@@ -572,10 +572,10 @@ TextureImporter:
       name: Skill_Icon_19
       rect:
         serializedVersion: 2
-        x: 451
-        y: 662
-        width: 81
-        height: 81
+        x: 453
+        y: 664
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -584,8 +584,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f23c88932cd63f44e99600f314468676
-      internalID: -184922666
+      spriteID: 98545f2f2524d8a41be0322e1fbf29dc
+      internalID: -1393752813
       vertices: []
       indices: 
       edges: []
@@ -594,10 +594,10 @@ TextureImporter:
       name: Skill_Icon_20
       rect:
         serializedVersion: 2
-        x: 31
-        y: 556
-        width: 81
-        height: 81
+        x: 33
+        y: 559
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -606,8 +606,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8d33981a74c79d344a30fa2dc38ee49d
-      internalID: 271640599
+      spriteID: 26fbf14f5f761a846b03b67d7efa5623
+      internalID: 1231277248
       vertices: []
       indices: 
       edges: []
@@ -616,10 +616,10 @@ TextureImporter:
       name: Skill_Icon_21
       rect:
         serializedVersion: 2
-        x: 136
-        y: 557
-        width: 81
-        height: 81
+        x: 138
+        y: 559
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -628,8 +628,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0ecc8dbbc71c649458725c3a2646a9b8
-      internalID: -8619209
+      spriteID: 2e585b2eb889105449200d7eb3bf776a
+      internalID: -891697083
       vertices: []
       indices: 
       edges: []
@@ -638,10 +638,10 @@ TextureImporter:
       name: Skill_Icon_22
       rect:
         serializedVersion: 2
-        x: 241
-        y: 556
-        width: 81
-        height: 81
+        x: 243
+        y: 559
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -650,8 +650,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6fbbca7485001b5449254da4f1af254a
-      internalID: 1186036525
+      spriteID: 0f732a7566d069c44883f368cc87b3c9
+      internalID: 1836407325
       vertices: []
       indices: 
       edges: []
@@ -660,10 +660,10 @@ TextureImporter:
       name: Skill_Icon_23
       rect:
         serializedVersion: 2
-        x: 346
-        y: 558
-        width: 81
-        height: 81
+        x: 348
+        y: 559
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -672,8 +672,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ef96eb1faea123a458ec5b53e2fda257
-      internalID: 1194922475
+      spriteID: e74e8de49d1a2c84eac1a7ad2ae8b1f5
+      internalID: -40082048
       vertices: []
       indices: 
       edges: []
@@ -682,10 +682,10 @@ TextureImporter:
       name: Skill_Icon_24
       rect:
         serializedVersion: 2
-        x: 451
-        y: 558
-        width: 81
-        height: 81
+        x: 453
+        y: 559
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -694,8 +694,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 67c4e585a69f28b41931f7522fa51a6d
-      internalID: -1142234781
+      spriteID: 74394b645a43faf45860caba17de969f
+      internalID: -1104008287
       vertices: []
       indices: 
       edges: []
@@ -704,10 +704,10 @@ TextureImporter:
       name: Skill_Icon_25
       rect:
         serializedVersion: 2
-        x: 31
-        y: 452
-        width: 81
-        height: 81
+        x: 33
+        y: 454
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -716,8 +716,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 51534e7350fa9e84a9b4853548ecedb0
-      internalID: 1359568898
+      spriteID: 9989606ed2e979040a391962335f0ffe
+      internalID: 2035207073
       vertices: []
       indices: 
       edges: []
@@ -726,10 +726,10 @@ TextureImporter:
       name: Skill_Icon_26
       rect:
         serializedVersion: 2
-        x: 136
-        y: 451
-        width: 81
-        height: 81
+        x: 138
+        y: 454
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -738,8 +738,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 52d6c37cd4130314f8278a728cb14b17
-      internalID: 1664971103
+      spriteID: 10cac2259bb4a6c4e8bb62a549cbd636
+      internalID: 949466175
       vertices: []
       indices: 
       edges: []
@@ -748,10 +748,10 @@ TextureImporter:
       name: Skill_Icon_27
       rect:
         serializedVersion: 2
-        x: 241
-        y: 451
-        width: 81
-        height: 81
+        x: 243
+        y: 454
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -760,8 +760,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d48c5c9ead3138e4abd6e245bd395e3e
-      internalID: 1165713938
+      spriteID: f1cbd74c28dc8c147bb749e3ba081554
+      internalID: -973009073
       vertices: []
       indices: 
       edges: []
@@ -770,10 +770,10 @@ TextureImporter:
       name: Skill_Icon_28
       rect:
         serializedVersion: 2
-        x: 346
-        y: 452
-        width: 81
-        height: 81
+        x: 348
+        y: 454
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -782,8 +782,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a360233451e01284297382b28a2ca619
-      internalID: -1951326019
+      spriteID: 7cb28d23a25cdfe42acb4d54d75514d5
+      internalID: -1307962564
       vertices: []
       indices: 
       edges: []
@@ -792,10 +792,10 @@ TextureImporter:
       name: Skill_Icon_29
       rect:
         serializedVersion: 2
-        x: 451
-        y: 452
-        width: 81
-        height: 81
+        x: 453
+        y: 454
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -804,8 +804,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d58fbdfd9833e9f479f7f29c2ca56c84
-      internalID: -594233991
+      spriteID: ab0a387dab5609c4ebb980a7699788d7
+      internalID: -362120853
       vertices: []
       indices: 
       edges: []
@@ -814,10 +814,10 @@ TextureImporter:
       name: Skill_Icon_30
       rect:
         serializedVersion: 2
-        x: 31
-        y: 346
-        width: 81
-        height: 81
+        x: 33
+        y: 349
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -826,8 +826,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0cd504cdaa7fda2438047c20267967cb
-      internalID: -1080567153
+      spriteID: 44c6911ba0b41704da10128d257afc5d
+      internalID: 1434670764
       vertices: []
       indices: 
       edges: []
@@ -836,10 +836,10 @@ TextureImporter:
       name: Skill_Icon_31
       rect:
         serializedVersion: 2
-        x: 136
-        y: 346
-        width: 81
-        height: 81
+        x: 138
+        y: 349
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -848,8 +848,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 747869373c6603c4ca613bf54be43b31
-      internalID: 1965044720
+      spriteID: 2c58764c97e1864418a6bd1ede37eab7
+      internalID: -1306938222
       vertices: []
       indices: 
       edges: []
@@ -858,10 +858,10 @@ TextureImporter:
       name: Skill_Icon_32
       rect:
         serializedVersion: 2
-        x: 241
-        y: 346
-        width: 81
-        height: 81
+        x: 243
+        y: 349
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -870,8 +870,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 504038b56aec681478687e196b1cb665
-      internalID: -1416250694
+      spriteID: 1107493fa60a5fa4f87628919509297a
+      internalID: 67896240
       vertices: []
       indices: 
       edges: []
@@ -880,10 +880,10 @@ TextureImporter:
       name: Skill_Icon_33
       rect:
         serializedVersion: 2
-        x: 346
-        y: 347
-        width: 81
-        height: 81
+        x: 348
+        y: 349
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -892,8 +892,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b6cbc46e88e1275418c809c6865213d5
-      internalID: 2030840474
+      spriteID: 0f887f58fcdadb94dbffe90aec6cfe52
+      internalID: -683369973
       vertices: []
       indices: 
       edges: []
@@ -902,10 +902,10 @@ TextureImporter:
       name: Skill_Icon_34
       rect:
         serializedVersion: 2
-        x: 451
-        y: 346
-        width: 81
-        height: 81
+        x: 453
+        y: 349
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -914,8 +914,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3ffc0c420c9559a46baae3682fe0d1b2
-      internalID: -1153910517
+      spriteID: b69205857de0e6d44888ad8aeeea6d10
+      internalID: 160128334
       vertices: []
       indices: 
       edges: []
@@ -924,10 +924,10 @@ TextureImporter:
       name: Skill_Icon_35
       rect:
         serializedVersion: 2
-        x: 31
-        y: 241
-        width: 81
-        height: 81
+        x: 33
+        y: 244
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -936,8 +936,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f8c7e98cac804ce4784f7b6b4a378003
-      internalID: -482257554
+      spriteID: d842e7674705ed2409d891d476c064b9
+      internalID: -617674784
       vertices: []
       indices: 
       edges: []
@@ -946,10 +946,10 @@ TextureImporter:
       name: Skill_Icon_36
       rect:
         serializedVersion: 2
-        x: 137
-        y: 242
-        width: 81
-        height: 81
+        x: 138
+        y: 244
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -958,8 +958,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ba86066c9313bed4d98512f4e382ba5e
-      internalID: 393245977
+      spriteID: 4cefc5666b259364d96d492cb54decaa
+      internalID: -773276837
       vertices: []
       indices: 
       edges: []
@@ -968,10 +968,10 @@ TextureImporter:
       name: Skill_Icon_37
       rect:
         serializedVersion: 2
-        x: 241
-        y: 241
-        width: 81
-        height: 81
+        x: 243
+        y: 244
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -980,8 +980,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cc2e269239b03bd4f85a01a0970cf8a1
-      internalID: 1363905637
+      spriteID: f501a63a284a9f84b85bc03b9208b794
+      internalID: 1482393226
       vertices: []
       indices: 
       edges: []
@@ -990,10 +990,10 @@ TextureImporter:
       name: Skill_Icon_38
       rect:
         serializedVersion: 2
-        x: 346
-        y: 241
-        width: 81
-        height: 81
+        x: 348
+        y: 244
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1002,8 +1002,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7f41ee6e7b1ccb242b2e27f5f9e45091
-      internalID: 600882617
+      spriteID: 756025653b6b3df49a0c82e83f1f7e83
+      internalID: 2064763404
       vertices: []
       indices: 
       edges: []
@@ -1012,10 +1012,10 @@ TextureImporter:
       name: Skill_Icon_39
       rect:
         serializedVersion: 2
-        x: 451
-        y: 242
-        width: 81
-        height: 81
+        x: 453
+        y: 244
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1024,8 +1024,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f1063ae195b1aa5408f8170c8f5b7387
-      internalID: -1597265502
+      spriteID: cf3f380382db9c54b9c2c0c79ed65d56
+      internalID: 2129855172
       vertices: []
       indices: 
       edges: []
@@ -1034,10 +1034,10 @@ TextureImporter:
       name: Skill_Icon_40
       rect:
         serializedVersion: 2
-        x: 31
-        y: 136
-        width: 81
-        height: 81
+        x: 33
+        y: 139
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1046,8 +1046,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 671e47b3f2f3fb845a671ebbbf337175
-      internalID: 928159907
+      spriteID: 7c5df19f9e8a55243a23815d04025756
+      internalID: -926074344
       vertices: []
       indices: 
       edges: []
@@ -1056,10 +1056,10 @@ TextureImporter:
       name: Skill_Icon_41
       rect:
         serializedVersion: 2
-        x: 136
-        y: 137
-        width: 81
-        height: 81
+        x: 138
+        y: 139
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1068,8 +1068,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ba487ae16fcf8884682218c1c156e99f
-      internalID: 21156539
+      spriteID: 282bf2a3e1b9bc44aae83ad63993da34
+      internalID: -1550408372
       vertices: []
       indices: 
       edges: []
@@ -1078,10 +1078,10 @@ TextureImporter:
       name: Skill_Icon_42
       rect:
         serializedVersion: 2
-        x: 241
-        y: 136
-        width: 81
-        height: 81
+        x: 243
+        y: 139
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1090,8 +1090,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ec6001263f281224bbccafe963593320
-      internalID: 512928132
+      spriteID: 109a49916ca430f4e8804dc927d6c993
+      internalID: -662335511
       vertices: []
       indices: 
       edges: []
@@ -1100,10 +1100,10 @@ TextureImporter:
       name: Skill_Icon_43
       rect:
         serializedVersion: 2
-        x: 346
-        y: 137
-        width: 81
-        height: 81
+        x: 348
+        y: 139
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1112,8 +1112,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 91a553e7035dbce47ad8bc177baec33c
-      internalID: -725053207
+      spriteID: caa2508397d4bfd4aad3a474950bdc4f
+      internalID: -157908828
       vertices: []
       indices: 
       edges: []
@@ -1122,10 +1122,10 @@ TextureImporter:
       name: Skill_Icon_44
       rect:
         serializedVersion: 2
-        x: 451
-        y: 137
-        width: 81
-        height: 81
+        x: 453
+        y: 139
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1134,8 +1134,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f610a114f7ffe3f458e16b114789a795
-      internalID: -597016095
+      spriteID: 9514701d164035040b5927352651d199
+      internalID: -1238075503
       vertices: []
       indices: 
       edges: []
@@ -1144,10 +1144,10 @@ TextureImporter:
       name: Skill_Icon_45
       rect:
         serializedVersion: 2
-        x: 30
-        y: 30
-        width: 81
-        height: 81
+        x: 33
+        y: 34
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1156,8 +1156,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d1d2f0b3c9795884babb897c50289ab3
-      internalID: 954423943
+      spriteID: 7f145d0e74cfc3e4a841ee9657fa6384
+      internalID: 1922264363
       vertices: []
       indices: 
       edges: []
@@ -1166,10 +1166,10 @@ TextureImporter:
       name: Skill_Icon_46
       rect:
         serializedVersion: 2
-        x: 136
-        y: 30
-        width: 81
-        height: 81
+        x: 138
+        y: 34
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1178,8 +1178,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ddff2ef42b9e6e14c8ec5344a91eb4b9
-      internalID: -2024644675
+      spriteID: eacc8a415b2f45a4a9f65583fff4279f
+      internalID: -439347194
       vertices: []
       indices: 
       edges: []
@@ -1188,10 +1188,10 @@ TextureImporter:
       name: Skill_Icon_47
       rect:
         serializedVersion: 2
-        x: 241
-        y: 31
-        width: 81
-        height: 81
+        x: 243
+        y: 34
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1200,8 +1200,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: edaef573eb773fd4989ea33ec7f3a086
-      internalID: 966534433
+      spriteID: 0f0327fbb4187a9418be9294e1307aa7
+      internalID: -1679128776
       vertices: []
       indices: 
       edges: []
@@ -1210,10 +1210,10 @@ TextureImporter:
       name: Skill_Icon_48
       rect:
         serializedVersion: 2
-        x: 346
-        y: 30
-        width: 81
-        height: 81
+        x: 348
+        y: 34
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1222,8 +1222,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4cbb6167641f09d4c877c0a68b3578df
-      internalID: 320359542
+      spriteID: 5cf5d4c748b5dcc4f917bb55c0d5c471
+      internalID: -945840694
       vertices: []
       indices: 
       edges: []
@@ -1233,9 +1233,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 453
-        y: 31
-        width: 81
-        height: 81
+        y: 34
+        width: 78
+        height: 78
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1244,8 +1244,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3d5c76f4493a51845beb2a34aa7dda1e
-      internalID: -388147616
+      spriteID: 027a25f2af8e30a42bd0e5dd9077aeb8
+      internalID: -1002271575
       vertices: []
       indices: 
       edges: []
@@ -1255,65 +1255,69 @@ TextureImporter:
     physicsShape: []
     bones: []
     spriteID: 92787fb8c534a7941991e0146ade825a
-    internalID: 0
+    internalID: 441841010
     vertices: []
     indices: 
     edges: []
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceOnImport
+        value: True
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":true,"gridCellCount":{"x":5.0,"y":10.0},"gridSpriteSize":{"x":78.0,"y":78.0},"gridSpriteOffset":{"x":33.0,"y":33.0},"gridSpritePadding":{"x":27.0,"y":27.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":1,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       Skill_Icon_0: 1593456991
-      Skill_Icon_1: 34456252
-      Skill_Icon_10: 1887563547
-      Skill_Icon_11: -880079479
-      Skill_Icon_12: 1498820575
-      Skill_Icon_13: 639122536
-      Skill_Icon_14: 1175640290
-      Skill_Icon_15: -1476273149
-      Skill_Icon_16: 1938953824
-      Skill_Icon_17: 1975161598
-      Skill_Icon_18: 1542761477
-      Skill_Icon_19: -184922666
-      Skill_Icon_2: 1527612371
-      Skill_Icon_20: 271640599
-      Skill_Icon_21: -8619209
-      Skill_Icon_22: 1186036525
-      Skill_Icon_23: 1194922475
-      Skill_Icon_24: -1142234781
-      Skill_Icon_25: 1359568898
-      Skill_Icon_26: 1664971103
-      Skill_Icon_27: 1165713938
-      Skill_Icon_28: -1951326019
-      Skill_Icon_29: -594233991
-      Skill_Icon_3: -795234789
-      Skill_Icon_30: -1080567153
-      Skill_Icon_31: 1965044720
-      Skill_Icon_32: -1416250694
-      Skill_Icon_33: 2030840474
-      Skill_Icon_34: -1153910517
-      Skill_Icon_35: -482257554
-      Skill_Icon_36: 393245977
-      Skill_Icon_37: 1363905637
-      Skill_Icon_38: 600882617
-      Skill_Icon_39: -1597265502
-      Skill_Icon_4: -1918977705
-      Skill_Icon_40: 928159907
-      Skill_Icon_41: 21156539
-      Skill_Icon_42: 512928132
-      Skill_Icon_43: -725053207
-      Skill_Icon_44: -597016095
-      Skill_Icon_45: 954423943
-      Skill_Icon_46: -2024644675
-      Skill_Icon_47: 966534433
-      Skill_Icon_48: 320359542
-      Skill_Icon_49: -388147616
-      Skill_Icon_5: 920778278
-      Skill_Icon_6: -711957454
-      Skill_Icon_7: -764024262
-      Skill_Icon_8: 2038959579
-      Skill_Icon_9: -512941897
+      Skill_Icon_1: 567348310
+      Skill_Icon_10: -799238121
+      Skill_Icon_11: 688564893
+      Skill_Icon_12: 1319031807
+      Skill_Icon_13: -2070512664
+      Skill_Icon_14: 483277048
+      Skill_Icon_15: 3440905
+      Skill_Icon_16: -300917411
+      Skill_Icon_17: 548275413
+      Skill_Icon_18: 1766232221
+      Skill_Icon_19: -1393752813
+      Skill_Icon_2: 1353983559
+      Skill_Icon_20: 1231277248
+      Skill_Icon_21: -891697083
+      Skill_Icon_22: 1836407325
+      Skill_Icon_23: -40082048
+      Skill_Icon_24: -1104008287
+      Skill_Icon_25: 2035207073
+      Skill_Icon_26: 949466175
+      Skill_Icon_27: -973009073
+      Skill_Icon_28: -1307962564
+      Skill_Icon_29: -362120853
+      Skill_Icon_3: -629159241
+      Skill_Icon_30: 1434670764
+      Skill_Icon_31: -1306938222
+      Skill_Icon_32: 67896240
+      Skill_Icon_33: -683369973
+      Skill_Icon_34: 160128334
+      Skill_Icon_35: -617674784
+      Skill_Icon_36: -773276837
+      Skill_Icon_37: 1482393226
+      Skill_Icon_38: 2064763404
+      Skill_Icon_39: 2129855172
+      Skill_Icon_4: -284070080
+      Skill_Icon_40: -926074344
+      Skill_Icon_41: -1550408372
+      Skill_Icon_42: -662335511
+      Skill_Icon_43: -157908828
+      Skill_Icon_44: -1238075503
+      Skill_Icon_45: 1922264363
+      Skill_Icon_46: -439347194
+      Skill_Icon_47: -1679128776
+      Skill_Icon_48: -945840694
+      Skill_Icon_49: -1002271575
+      Skill_Icon_5: 1059842057
+      Skill_Icon_6: -1292062133
+      Skill_Icon_7: 1420184702
+      Skill_Icon_8: -175879300
+      Skill_Icon_9: 629577166
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: Processed_1

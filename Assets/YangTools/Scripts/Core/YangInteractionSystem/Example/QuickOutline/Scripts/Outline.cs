@@ -175,6 +175,8 @@ namespace YangInteractionSystem
 
             foreach (var meshFilter in GetComponentsInChildren<MeshFilter>())
             {
+                // 不可读网格使用着色器内的原始法线
+                if (!meshFilter.sharedMesh || !meshFilter.sharedMesh.isReadable) continue;
                 // Skip duplicates
                 if (!bakedMeshes.Add(meshFilter.sharedMesh))
                 {
@@ -194,6 +196,8 @@ namespace YangInteractionSystem
             // Retrieve or generate smooth normals
             foreach (var meshFilter in GetComponentsInChildren<MeshFilter>())
             {
+                // 不可读网格无法写入平滑法线或合并子网格
+                if (!meshFilter.sharedMesh || !meshFilter.sharedMesh.isReadable) continue;
                 // Skip if smooth normals have already been adopted
                 if (!registeredMeshes.Add(meshFilter.sharedMesh))
                 {
@@ -219,6 +223,7 @@ namespace YangInteractionSystem
             // Clear UV3 on skinned mesh renderers
             foreach (var skinnedMeshRenderer in GetComponentsInChildren<SkinnedMeshRenderer>())
             {
+                if (!skinnedMeshRenderer.sharedMesh || !skinnedMeshRenderer.sharedMesh.isReadable) continue;
                 // Skip if UV3 has already been reset
                 if (!registeredMeshes.Add(skinnedMeshRenderer.sharedMesh))
                 {

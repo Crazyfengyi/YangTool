@@ -13,6 +13,7 @@ namespace YangTools.Demos
 
         private Transform target; // 演示靶标
         private Action<Vector3> onArrival; // 到达靶标时的特效回调
+        private Func<bool> targetValid; // 可选的目标有效性检查
         private Vector3 origin; // 发射位置
         private Vector3 side; // 用于生成横向偏移的固定轴
         private float spread; // 扇形中的横向展开距离
@@ -29,10 +30,11 @@ namespace YangTools.Demos
         /// </summary>
         internal void Launch(
             Transform destination, float fanOffset, float noiseSeed, Vector3 phaseTimes,
-            float strength, Action<Vector3> arrival)
+            float strength, Action<Vector3> arrival, Func<bool> isTargetValid = null)
         {
             target = destination;
             onArrival = arrival;
+            targetValid = isTargetValid;
             origin = transform.position;
             side = Vector3.Cross(Vector3.up, transform.forward).normalized;
             spread = fanOffset;
@@ -57,7 +59,7 @@ namespace YangTools.Demos
                 return;
             }
 
-            if (target == null)
+            if (target == null || (targetValid != null && !targetValid()))
             {
                 Finish(false);
                 return;
@@ -104,6 +106,7 @@ namespace YangTools.Demos
             if (arrived)
                 onArrival?.Invoke(transform.position);
             onArrival = null;
+            targetValid = null;
         }
     }
 }

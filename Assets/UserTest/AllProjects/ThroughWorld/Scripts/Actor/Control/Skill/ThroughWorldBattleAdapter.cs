@@ -108,6 +108,20 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
     }
 
     /// <summary>
+    /// 根据技能表和独立执行器提交施法
+    /// </summary>
+    public bool TryCastWithExecutor(int skillId, cfg.skill.Skill table, GameObject target,
+        ISkillCastExecutor executor, out SkillCastSession session)
+    {
+        session = null;
+        if (table == null || table.Id != skillId || string.IsNullOrWhiteSpace(table.ResName))
+            return Reject(skillId, "技能表行或映射地址无效");
+        var mapping = Resources.Load<ThroughWorldBattleSkill>(table.ResName);
+        if (mapping == null || executor == null) return Reject(skillId, "技能映射或执行器缺失");
+        return TryCast(mapping, table, target, out session, null, executor);
+    }
+
+    /// <summary>
     /// 根据技能表与映射提交一次独立 Battle 施法会话
     /// </summary>
     public bool TryCast(ThroughWorldBattleSkill mapping, GameObject target, out SkillCastSession session, Behavior scheduler = null)
@@ -123,7 +137,7 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
     /// <summary>
     /// 使用已加载的技能表行提交施法 测试场景可独立加载表文件
     /// </summary>
-    public bool TryCast(ThroughWorldBattleSkill mapping, cfg.skill.Skill table, GameObject target, out SkillCastSession session, Behavior scheduler = null)
+    public bool TryCast(ThroughWorldBattleSkill mapping, cfg.skill.Skill table, GameObject target, out SkillCastSession session, Behavior scheduler = null, ISkillCastExecutor customExecutor = null)
     {
         session = null;
         if (role == null || caster == null || mapping == null || mapping.skill == null)
@@ -133,8 +147,8 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
         if (table.ResourceCost < 0f || float.IsNaN(table.ResourceCost ?? 0f) || float.IsInfinity(table.ResourceCost ?? 0f))
             return Reject(table.Id, "资源消耗必须为非负有限数值");
 
-        ISkillCastExecutor executor = null;
-        switch (table.TimelineORbehavior)
+        ISkillCastExecutor executor = customExecutor;
+        if (executor == null) switch (table.TimelineORbehavior)
         {
             case 0:
                 var player = caster.GetComponent<SkillTimelinePlayer>();
@@ -161,7 +175,7 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
         {
             Skill = mapping.skill,
             TableSkillId = table.Id,
-            Timeline = table.TimelineORbehavior == 0 ? mapping.timeline : null,
+            Timeline = executor == null && table.TimelineORbehavior == 0 ? mapping.timeline : null,
             Executor = executor,
             TableDamage = new SkillTableDamage(table.Atk.Num, table.Atk.Percent),
             RangeOverride = table.AtkRang,

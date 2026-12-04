@@ -243,5 +243,75 @@
     },
     "iconAddress": "",
     "resourceCost": 0
+  },
+  {
+    "id": 1020,
+    "name": "追踪导弹",
+    "desc": "连续发射追踪导弹",
+    "atk": {
+      "percent": 1,
+      "num": 10
+    },
+    "atkRang": 20,
+    "cd": 5,
+    "timelineORbehavior": 2,
+    "resName": "Skills/HomingMissileMapping",
+    "batch_useable": false,
+    "quality": 1,
+    "exchange_stream": {
+      "id": 10001,
+      "num": 2
+    },
+    "exchange_list": [
+      {
+        "id": 10001,
+        "num": 2
+      },
+      {
+        "id": 10002,
+        "num": 3
+      }
+    ],
+    "exchange_column": {
+      "id": 10001,
+      "num": 0
+    },
+    "iconAddress": "",
+    "resourceCost": 0
+  },
+  {
+    "id": 1021,
+    "name": "持续激光",
+    "desc": "按住持续照射目标",
+    "atk": {
+      "percent": 1,
+      "num": 10
+    },
+    "atkRang": 20,
+    "cd": 5,
+    "timelineORbehavior": 2,
+    "resName": "Skills/SustainedLaserMapping",
+    "batch_useable": false,
+    "quality": 1,
+    "exchange_stream": {
+      "id": 10001,
+      "num": 2
+    },
+    "exchange_list": [
+      {
+        "id": 10001,
+        "num": 2
+      },
+      {
+        "id": 10002,
+        "num": 3
+      }
+    ],
+    "exchange_column": {
+      "id": 10001,
+      "num": 0
+    },
+    "iconAddress": "",
+    "resourceCost": 0
   }
 ]

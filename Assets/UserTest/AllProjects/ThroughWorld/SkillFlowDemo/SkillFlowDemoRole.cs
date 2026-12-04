@@ -29,6 +29,7 @@ public class SkillFlowDemoRole : RoleBase
         roleAttributeControl = new RoleAttributeControl(this);
         roleAttributeControl.ChangeAttribute(RoleAttribute.Atk, demoAttack);
         roleAttributeControl.ChangeAttribute(RoleAttribute.Def, demoDefense);
+        InitializeSkillControl();
         InitRecord();
         ResetHealth();
     }

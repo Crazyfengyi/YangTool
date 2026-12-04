@@ -703,7 +703,6 @@ namespace YangTools
         {
         }
 
-        private readonly string SaveTagKey = "Processed_1";
         //纹理导入之前调用
         public void OnPreprocessTexture()
         {
@@ -711,28 +710,38 @@ namespace YangTools
             if (assetPath.ToUpper().Contains("/UI/"))
             {
                 TextureImporter textureImporter = (TextureImporter)assetImporter;
-                // 防止重复处理
-                if (textureImporter.userData == SaveTagKey &&
-                    textureImporter.textureType == TextureImporterType.Sprite &&
-                    textureImporter.spriteImportMode == SpriteImportMode.Single)
+                // 已有导入设置时保留用户手动调整
+                if (!textureImporter.importSettingsMissing)
                 {
                     return;
                 }
 
-                textureImporter.textureType = TextureImporterType.Sprite;
-                textureImporter.spriteImportMode = SpriteImportMode.Single;
-                textureImporter.alphaIsTransparency = true;
-                textureImporter.mipmapEnabled = false;
-
                 string fileName = Path.GetFileName(assetPath);
                 
-                //通过临时加载Texture2D获取宽高(此操作在预处理阶段可能较耗时，也可考虑使用System.Drawing.Image读取文件流)
-                string fullPath = Path.GetFullPath(assetPath);
-                Texture2D tempTexture = new Texture2D(2, 2);
-                byte[] fileData = File.ReadAllBytes(fullPath);
-                tempTexture.LoadImage(fileData); // 加载图片数据
-                int width = tempTexture.width;
-                int height = tempTexture.height;
+                int width;
+                int height;
+                Texture2D tempTexture = null;
+                try
+                {
+                    byte[] fileData = File.ReadAllBytes(Path.GetFullPath(assetPath));
+                    tempTexture = new Texture2D(2, 2);
+                    if (!tempTexture.LoadImage(fileData))
+                    {
+                        Debug.LogError($"无法读取 UI 图片尺寸：{assetPath}");
+                        return;
+                    }
+                    width = tempTexture.width;
+                    height = tempTexture.height;
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogError($"读取 UI 图片失败：{assetPath}，原因：{exception.Message}");
+                    return;
+                }
+                finally
+                {
+                    if (tempTexture) UnityEngine.Object.DestroyImmediate(tempTexture);
+                }
 
                 int maxSize = Math.Max(width,height);
                 switch (maxSize)
@@ -764,9 +773,11 @@ namespace YangTools
                         break;
                 }
 
+                textureImporter.textureType = TextureImporterType.Sprite;
+                textureImporter.spriteImportMode = SpriteImportMode.Single;
+                textureImporter.alphaIsTransparency = true;
+                textureImporter.mipmapEnabled = false;
                 textureImporter.maxTextureSize = maxSize;
-                // 标记已处理，避免后续重复覆盖手动调整的导入设置。
-                textureImporter.userData = SaveTagKey;
                 Debug.Log($"自动设置图片属性:{fileName}->尺寸:{maxSize}");
             }
         }

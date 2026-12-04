@@ -18,6 +18,7 @@ public sealed class SkillFlowBattleDemo : MonoBehaviour
     [SerializeField] private Button interruptButton; // 同一面板的打断入口
     [SerializeField] private Button resetButton; // 同一面板的重置入口
     [SerializeField] private SkillComboController combo;
+    [SerializeField] private ThroughWorldHomingWeapons homingWeapons;
     private SkillCastSession current; // 最近一次施法会话
     private BehaviorTree activeDispatch;
 
@@ -102,6 +103,7 @@ public sealed class SkillFlowBattleDemo : MonoBehaviour
     /// </summary>
     private void Interrupt()
     {
+        if (homingWeapons != null) homingWeapons.CancelWeapons();
         if (combo != null) combo.ResetCombo();
         caster.CancelCast();
         var tree = activeDispatch;
@@ -116,6 +118,7 @@ public sealed class SkillFlowBattleDemo : MonoBehaviour
     {
         Interrupt();
         caster.ResetCooldowns();
+        if (homingWeapons != null) homingWeapons.ResetCooldowns();
         current = null;
         label.text = "技能 / 待执行";
     }

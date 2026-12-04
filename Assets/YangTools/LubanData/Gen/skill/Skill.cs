@@ -88,7 +88,7 @@ public sealed partial class Skill :  Bright.Config.BeanBase
     /// </summary>
     public int Cd { get; private set; }
     /// <summary>
-    /// 时间线(0)/行为树(1)
+    /// 时间线(0)/行为树(1)/自定义(2)
     /// </summary>
     public int TimelineORbehavior { get; private set; }
     /// <summary>

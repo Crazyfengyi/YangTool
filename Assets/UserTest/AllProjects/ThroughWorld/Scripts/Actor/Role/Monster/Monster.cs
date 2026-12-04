@@ -5,11 +5,13 @@
  *UnityVersion：2022.1.0f1c1 
  *创建时间:         2022-08-14 
 */
+using System.Collections;
 using System.Collections.Generic;
 using cfg.skill;
 using DataStruct;
 using DG.Tweening;
 using Pathfinding;
+using Sirenix.OdinInspector;
 using UnityEngine;
 using YangExtend = YangTools.Scripts.Core.YangExtend.YangExtend;
 
@@ -18,6 +20,15 @@ using YangExtend = YangTools.Scripts.Core.YangExtend.YangExtend;
 /// </summary>
 public class Monster : RoleBase
 {
+    private const int MonsterAttackSkillId = 1001; // 怪物动作技能表编号
+    private const int WoodenDummyMonsterId = 10000; // 木桩怪物编号
+    private const int SlimeMonsterId = 10001; // 史莱姆怪物编号
+    private const int CactusMonsterId = 10002; // 仙人掌怪物编号
+
+    [SerializeField, LabelText("使用整合战斗AI")] private bool useIntegratedCombatAI; // 使用独立行为树管理目标与施法
+    private Coroutine integratedActionRoutine; // 当前程序化怪物动作
+    private Transform integratedActionModel; // 当前动作模型
+    private Quaternion integratedActionBaseRotation; // 程序化动作前的模型旋转
     public AIPath AIPath { get; set; }
     public GameObject shootPoint;//发射点
 
@@ -100,7 +111,7 @@ public class Monster : RoleBase
     {
         base.IUpdate();
         ReturnDesireUpdate();
-        SkillUse();
+        if (!useIntegratedCombatAI) SkillUse();
         //EmitData emitData = new EmitData();
         //emitData.bulletID = 0;//TODO:需要设置子弹ID
         //emitData.bulletCount = 1;
@@ -218,6 +229,7 @@ public class Monster : RoleBase
     /// </summary>
     public override void SearchAtkTarget()
     {
+        if (useIntegratedCombatAI) return;
         Collider[] temp = Physics.OverlapSphere(transform.position, roleAttributeControl.GetAttribute(RoleAttribute.GuardRang).Value);
         if (temp.Length > 0)
         {
@@ -244,6 +256,101 @@ public class Monster : RoleBase
             target = null;
             targetPos = null;
         }
+    }
+
+    /// <summary>
+    /// 更新整合战斗行为树锁定的目标
+    /// </summary>
+    public void SetIntegratedTarget(GameObject value)
+    {
+        if (!useIntegratedCombatAI) return;
+        target = value;
+        targetPos = value != null ? value.transform.position : null;
+    }
+
+    /// <summary>
+    /// 按怪物模型播放普通攻击动作。
+    /// </summary>
+    /// <param name="skillId">当前技能表编号。</param>
+    internal bool PlayIntegratedSkillAction(int skillId)
+    {
+        if (skillId != MonsterAttackSkillId || !isActiveAndEnabled) return false;
+        StopIntegratedSkillAction();
+
+        switch (TableData != null ? TableData.Id : 0)
+        {
+            case WoodenDummyMonsterId:
+                integratedActionModel = FindActionModel("scarecrow");
+                if (integratedActionModel == null) return false;
+                integratedActionBaseRotation = integratedActionModel.localRotation;
+                integratedActionRoutine = StartCoroutine(PlayWoodenDummyAction());
+                return true;
+            case SlimeMonsterId:
+                return PlayAnimatorAction("Rig_Attack");
+            case CactusMonsterId:
+                return PlayAnimatorAction("Attack01");
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>
+    /// 停止当前模型动作并恢复程序化动作前的姿态。
+    /// </summary>
+    internal void StopIntegratedSkillAction()
+    {
+        if (integratedActionRoutine != null)
+        {
+            StopCoroutine(integratedActionRoutine);
+            integratedActionRoutine = null;
+        }
+        if (integratedActionModel != null)
+            integratedActionModel.localRotation = integratedActionBaseRotation;
+        integratedActionModel = null;
+    }
+
+    /// <summary>
+    /// 查找怪物模型中的指定动作节点。
+    /// </summary>
+    private Transform FindActionModel(string nodeName)
+    {
+        foreach (Transform child in GetComponentsInChildren<Transform>(true))
+            if (child.name == nodeName) return child;
+        return null;
+    }
+
+    /// <summary>
+    /// 播放 Animator 控制器中的单次动作状态。
+    /// </summary>
+    private bool PlayAnimatorAction(string stateName)
+    {
+        Animator animator = Animator;
+        if (animator == null || animator.runtimeAnimatorController == null) return false;
+        int stateHash = Animator.StringToHash($"Base Layer.{stateName}");
+        if (!animator.HasState(0, stateHash)) return false;
+        animator.Play(stateHash, 0, 0f);
+        return true;
+    }
+
+    /// <summary>
+    /// 让木桩怪短暂倾斜摇摆后回到原始姿态。
+    /// </summary>
+    private IEnumerator PlayWoodenDummyAction()
+    {
+        const float duration = 0.75f;
+        float elapsed = 0f;
+        while (integratedActionModel != null && elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float normalizedTime = Mathf.Clamp01(elapsed / duration);
+            float angle = Mathf.Sin(normalizedTime * Mathf.PI * 2f) * 12f * Mathf.Sin(normalizedTime * Mathf.PI);
+            integratedActionModel.localRotation = integratedActionBaseRotation * Quaternion.Euler(0f, 0f, angle);
+            yield return null;
+        }
+        if (integratedActionModel != null)
+            integratedActionModel.localRotation = integratedActionBaseRotation;
+        integratedActionModel = null;
+        integratedActionRoutine = null;
     }
     #endregion
 

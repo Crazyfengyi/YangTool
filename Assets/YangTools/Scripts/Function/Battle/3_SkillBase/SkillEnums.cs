@@ -46,6 +46,8 @@ public enum SkillCastFailReason
 /// </summary>
 public class SkillCastRequest
 {
+    // 可选的本次施法目标类型
+    public SkillTargetType? TargetTypeOverride;
     // 本次施法的技能表编号，空值表示使用 Battle 独立技能冷却
     public int? TableSkillId;
     // 独立施法所使用的表行编号，不影响其冷却标识
@@ -77,6 +79,8 @@ public class SkillCastRequest
 /// </summary>
 public class SkillContext
 {
+    // 本次施法从技能表读取的作用距离
+    public float? RangeOverride;
     // 本次施法从技能表读取的伤害快照
     public SkillTableDamage? TableDamage;
     // 技能施放者

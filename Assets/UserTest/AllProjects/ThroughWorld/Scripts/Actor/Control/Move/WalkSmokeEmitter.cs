@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class WalkSmokeEmitter : MonoBehaviour
 {
     private static readonly Color SmokeColor = new Color(0.72f, 0.78f, 0.68f, 0.42f); // 贴近环境地面的浅灰绿色
-    private const float GroundCheckStartOffset = 0.08f;
+    private const float GroundCheckStartOffset = 0.3f;
     private const float GroundCheckDistance = 0.2f;
 
     [SerializeField, Min(0.1f)] private float stepDistance = 0.9f; // 每次烟尘所需移动距离
@@ -43,6 +43,7 @@ public sealed class WalkSmokeEmitter : MonoBehaviour
         main.playOnAwake = false;
         main.loop = true;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.scalingMode = ParticleSystemScalingMode.Shape;
         main.startLifetime = particleLifetime;
         main.startSize = particleSize;
         main.startSpeed = 0.2f;
@@ -113,6 +114,8 @@ public sealed class WalkSmokeEmitter : MonoBehaviour
         int hitCount = Physics.RaycastNonAlloc(origin, Vector3.down, groundHits,
             GroundCheckStartOffset + GroundCheckDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
 
+        float nearestDistance = float.PositiveInfinity;
+        bool foundGround = false;
         for (int i = 0; i < hitCount; i++)
         {
             Collider hitCollider = groundHits[i].collider;
@@ -121,11 +124,13 @@ public sealed class WalkSmokeEmitter : MonoBehaviour
                 continue;
             }
 
+            if (groundHits[i].distance >= nearestDistance) continue;
+            nearestDistance = groundHits[i].distance;
             groundPoint = groundHits[i].point;
-            return true;
+            foundGround = true;
         }
 
-        return false;
+        return foundGround;
     }
 
     /// <summary>

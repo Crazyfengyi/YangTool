@@ -28,6 +28,12 @@ public class PlayerController : RoleBase
 
     private EmitterBase emitter; //发射器
     private AdvancedWalkerController advancedWalker; //移动脚本
+    private PlayerNormalAttackInput normalAttackInput; // 玩家普攻输入
+
+    /// <summary>
+    /// 玩家接地且没有跳跃输入时允许地面普攻
+    /// </summary>
+    public bool CanUseGroundNormalAttack => advancedWalker != null && advancedWalker.IsGrounded() && !isJumpPressed;
 
     #region 事件
 
@@ -83,6 +89,7 @@ public class PlayerController : RoleBase
         gameInput.Player.Jump.canceled += OnJump;
 
         emitter = new PlayerEmitter(this);
+        normalAttackInput = GetComponent<PlayerNormalAttackInput>();
         advancedWalker = GetComponent<AdvancedWalkerController>();
         advancedWalker.cameraTransform = CameraManager.Instance.CameraLeftRightTransform;
         roleBuffControl.Add(BuffID.buff_10001);
@@ -211,6 +218,7 @@ public class PlayerController : RoleBase
     public void OnJump(InputAction.CallbackContext context)
     {
         float value = context.ReadValue<float>();
+        if (value > 0) normalAttackInput?.InterruptForJump();
         isJumpPressed = value > 0;
     }
 

@@ -328,7 +328,7 @@ public class SkillCaster : MonoBehaviour
                 }
                 return localSkillTable.GetOrDefault(request.SkillTableId);
             }
-            GameTableManager manager = FindAnyObjectByType<GameTableManager>();
+            GameTableManager manager = GameTableManager.Instance;
             return manager != null && manager.Tables != null
                 ? manager.Tables.TbSkill.GetOrDefault(request.SkillTableId) : null;
         }
@@ -528,6 +528,7 @@ public class SkillCaster : MonoBehaviour
         {
             Caster = this,
             Skill = request.Skill,
+            RangeOverride = request.RangeOverride,
             Target = request.Target,
             Point = request.Point,
             Direction = SafeDirection(request.Direction),
@@ -645,17 +646,18 @@ public class SkillCaster : MonoBehaviour
     private bool IsTargetValid(SkillCastRequest request)
     {
         SkillDefinition skill = request.Skill;
-        if (skill.TargetType == SkillTargetType.Self)
+        SkillTargetType targetType = request.TargetTypeOverride ?? skill.TargetType;
+        if (targetType == SkillTargetType.Self)
         {
             return true;
         }
 
-        if (skill.TargetType == SkillTargetType.Unit)
+        if (targetType == SkillTargetType.Unit)
         {
             return request.Target != null && IsWithinRange(request.Target.transform.position, request.RangeOverride ?? skill.Range);
         }
 
-        if (skill.TargetType == SkillTargetType.Point)
+        if (targetType == SkillTargetType.Point)
         {
             return IsWithinRange(request.Point, request.RangeOverride ?? skill.Range);
         }

@@ -12,6 +12,7 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
     [SerializeField, LabelText("Battle施法器")] private SkillCaster caster; // 统一施法会话入口
     [SerializeField, LabelText("Battle技能执行树")] private ThroughWorldBattleTreeExecutor treeExecutor;
     [SerializeField, LabelText("连招演示技能表")] private TextAsset comboDemoTable;
+    [SerializeField, LabelText("正式普攻时间线")] private UnityEngine.Timeline.TimelineAsset[] normalAttackTimelines;
     private cfg.skill.TbSkill comboTable;
 
     /// <summary>
@@ -66,9 +67,12 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
     public bool TryCastCombo(SkillComboStep step, SkillCastRequest request, out SkillCastSession session)
     {
         session = null;
-        if (step == null || request == null || request.Target == null)
+        if (step == null || request == null || (request.Target == null && request.Direction.sqrMagnitude < 0.0001f))
             return Reject(step != null ? step.SkillTableId : 0, "连招目标或配置缺失");
+        if (role is PlayerController player && step.SkillTableId >= 1010 && step.SkillTableId <= 1012 && !player.CanUseGroundNormalAttack)
+            return Reject(step.SkillTableId, "空中无法普攻");
         cfg.skill.Skill table;
+        string tableSource = comboDemoTable != null ? $"演示表 {comboDemoTable.name}" : "GameTableManager 正式表";
         try
         {
             if (comboDemoTable != null)
@@ -78,20 +82,24 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
             }
             else
             {
-                var manager = FindAnyObjectByType<GameTableManager>();
-                table = manager != null && manager.Tables != null ? manager.Tables.TbSkill.GetOrDefault(step.SkillTableId) : null;
+                var manager = GameTableManager.Instance;
+                if (manager == null || manager.Tables == null)
+                    return Reject(step.SkillTableId, $"{tableSource} 未初始化 请从 Init 启动并等待配置加载完成");
+                table = manager.Tables.TbSkill.GetOrDefault(step.SkillTableId);
             }
         }
         catch (System.Exception exception)
         {
             return Reject(step.SkillTableId, $"读取连招技能表失败：{exception.Message}");
         }
-        if (table == null || string.IsNullOrWhiteSpace(table.ResName))
-            return Reject(step.SkillTableId, "连招技能表行或资源地址缺失");
+        if (table == null)
+            return Reject(step.SkillTableId, $"{tableSource} 缺少表行 请检查当前加载的 skill_tbskill 资源版本");
+        if (string.IsNullOrWhiteSpace(table.ResName))
+            return Reject(step.SkillTableId, $"{tableSource} 的 ResName 为空");
         var mapping = Resources.Load<ThroughWorldBattleSkill>(table.ResName);
         if (mapping == null || mapping.skill != step.Skill)
             return Reject(step.SkillTableId, "连招技能定义与表中映射不一致");
-        return TryCast(mapping, table, request.Target, out session);
+        return TryCast(mapping, table, request.Target, out session, null, null, request);
     }
 
     /// <summary>
@@ -137,7 +145,7 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
     /// <summary>
     /// 使用已加载的技能表行提交施法 测试场景可独立加载表文件
     /// </summary>
-    public bool TryCast(ThroughWorldBattleSkill mapping, cfg.skill.Skill table, GameObject target, out SkillCastSession session, Behavior scheduler = null, ISkillCastExecutor customExecutor = null)
+    public bool TryCast(ThroughWorldBattleSkill mapping, cfg.skill.Skill table, GameObject target, out SkillCastSession session, Behavior scheduler = null, ISkillCastExecutor customExecutor = null, SkillCastRequest aimRequest = null)
     {
         session = null;
         if (role == null || caster == null || mapping == null || mapping.skill == null)
@@ -147,12 +155,22 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
         if (table.ResourceCost < 0f || float.IsNaN(table.ResourceCost ?? 0f) || float.IsInfinity(table.ResourceCost ?? 0f))
             return Reject(table.Id, "资源消耗必须为非负有限数值");
 
+        UnityEngine.Timeline.TimelineAsset timeline = mapping.timeline;
+        bool directionalCombo = aimRequest != null && aimRequest.Target == null && aimRequest.Direction.sqrMagnitude > 0.0001f
+            && table.Id >= 1010 && table.Id <= 1012;
+        if (directionalCombo)
+        {
+            int index = table.Id - 1010;
+            if (normalAttackTimelines == null || index >= normalAttackTimelines.Length || normalAttackTimelines[index] == null)
+                return Reject(table.Id, "正式普攻时间线缺失");
+            timeline = normalAttackTimelines[index];
+        }
         ISkillCastExecutor executor = customExecutor;
         if (executor == null) switch (table.TimelineORbehavior)
         {
             case 0:
                 var player = caster.GetComponent<SkillTimelinePlayer>();
-                if (mapping.timeline == null || player == null || !player.CanPlay(mapping.timeline))
+                if (timeline == null || player == null || !player.CanPlay(timeline))
                     return Reject(table.Id, "Timeline 资源或执行器不可用");
                 break;
             case 1:
@@ -169,13 +187,14 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
         }
         caster.AddSkill(mapping.skill);
         Vector3 origin = caster.GetOriginPosition();
-        Vector3 point = target != null ? target.transform.position : origin;
-        Vector3 direction = target != null ? point - origin : transform.forward;
+        Vector3 direction = aimRequest != null ? aimRequest.Direction : target != null ? target.transform.position - origin : transform.forward;
+        Vector3 point = aimRequest != null ? aimRequest.Point : target != null ? target.transform.position : origin;
         return caster.TryCast(new SkillCastRequest
         {
             Skill = mapping.skill,
             TableSkillId = table.Id,
-            Timeline = executor == null && table.TimelineORbehavior == 0 ? mapping.timeline : null,
+            Timeline = executor == null && table.TimelineORbehavior == 0 ? timeline : null,
+            TargetTypeOverride = directionalCombo ? SkillTargetType.Direction : (SkillTargetType?)null,
             Executor = executor,
             TableDamage = new SkillTableDamage(table.Atk.Num, table.Atk.Percent),
             RangeOverride = table.AtkRang,

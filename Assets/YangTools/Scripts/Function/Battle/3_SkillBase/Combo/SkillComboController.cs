@@ -55,6 +55,7 @@ public class SkillComboController : MonoBehaviour
     public SkillComboDefinition ComboDefinition => comboDefinition; // 获取连招定义的属性
     public int CurrentStepIndex => currentStepIndex; // 获取当前步骤索引的属性
     public bool IsComboActive => state != ComboState.Idle; // 判断连招是否处于激活状态的属性
+    public bool IsStepCasting => state == ComboState.Casting && activeSession != null && !activeSession.IsCompleted; // 当前连击段正在施放
     public bool HasBufferedInput => hasBufferedInput && Time.time <= bufferedInputExpireTime; // 判断是否有缓冲输入的属性
 
     private ComboState state; // 连招状态

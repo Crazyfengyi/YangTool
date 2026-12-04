@@ -60,6 +60,17 @@ public class GameUIManager : MonoSingleton<GameUIManager>
     public GameObject scorePrefab;//飘字
     public Transform scoreParent;
     private int scoreLane; // 连续飘字使用不同偏移
+    private readonly List<ScoreAnimation> scoreAnimations = new List<ScoreAnimation>(); // 独立记录飘字回收期限
+
+    /// <summary>
+    /// 保存单次飘字动画及其独立回收入口
+    /// </summary>
+    private sealed class ScoreAnimation
+    {
+        public Sequence tween; // 当前动画
+        public System.Action recycle; // 幂等回收入口
+        public double expiresAt; // 非缩放时间回收期限
+    }
     #endregion
 
     #region 血条
@@ -77,6 +88,7 @@ public class GameUIManager : MonoSingleton<GameUIManager>
     }
     public void Update()
     {
+        UpdateScoreLifetimes();
         if (Input.GetKeyDown(KeyCode.M))
         {
             AddTipsShow("测试提示！", TipsReDoType.None);
@@ -144,7 +156,44 @@ public class GameUIManager : MonoSingleton<GameUIManager>
     /// </summary>
     public void OnSceneChangeStart(string sceneName)
     {
-        
+        ClearScoreAnimations();
+    }
+
+    /// <summary>
+    /// 即使动画驱动停止也保证飘字在期限内回收
+    /// </summary>
+    private void UpdateScoreLifetimes()
+    {
+        for (int i = scoreAnimations.Count - 1; i >= 0; i--)
+        {
+            ScoreAnimation animation = scoreAnimations[i];
+            if (Time.unscaledTimeAsDouble < animation.expiresAt && animation.tween.IsActive()) continue;
+            scoreAnimations.RemoveAt(i);
+            animation.tween.Kill(false);
+            animation.recycle();
+        }
+    }
+
+    /// <summary>
+    /// 清理本界面持有的飘字动画
+    /// </summary>
+    private void ClearScoreAnimations()
+    {
+        while (scoreAnimations.Count > 0)
+        {
+            ScoreAnimation animation = scoreAnimations[scoreAnimations.Count - 1];
+            scoreAnimations.RemoveAt(scoreAnimations.Count - 1);
+            animation.tween.Kill(false);
+            animation.recycle();
+        }
+    }
+
+    /// <summary>
+    /// 界面停用时回收尚未结束的飘字
+    /// </summary>
+    private void OnDisable()
+    {
+        ClearScoreAnimations();
     }
     #endregion
 
@@ -228,6 +277,9 @@ public class GameUIManager : MonoSingleton<GameUIManager>
         scoreData.scoreAniType = scoreAniType;
         StartScoreUIShow(scoreData);
     }
+    /// <summary>
+    /// 播放飘字并登记独立于动画驱动的回收期限
+    /// </summary>
     private void StartScoreUIShow(ScoreData scoreData)
     {
         if (!TryGetScoreLocalPosition(scoreData.worldPos, out Vector3 pos))
@@ -264,6 +316,7 @@ public class GameUIManager : MonoSingleton<GameUIManager>
         scoreText.transform.localScale = Vector3.one;
 
         bool isRecycled = false;
+        ScoreAnimation animation = null;
         void RecycleScore()
         {
             if (isRecycled)
@@ -272,6 +325,7 @@ public class GameUIManager : MonoSingleton<GameUIManager>
             }
 
             isRecycled = true;
+            if (animation != null) scoreAnimations.Remove(animation);
             if (scoreText != null)
             {
                 scoreText.transform.localPosition = defaultPos;
@@ -334,7 +388,16 @@ public class GameUIManager : MonoSingleton<GameUIManager>
             .OnComplete(RecycleScore)
             .OnKill(RecycleScore)
             .SetTarget(score)
-            .SetUpdate(true);
+            .SetUpdate(UpdateType.Normal, true)
+            .SetAutoKill(true);
+        animation = new ScoreAnimation
+        {
+            tween = sequence,
+            recycle = RecycleScore,
+            expiresAt = Time.unscaledTimeAsDouble + sequence.Duration(false) + 0.25d
+        };
+        scoreAnimations.Add(animation);
+        sequence.Play();
     }
 
     /// <summary>

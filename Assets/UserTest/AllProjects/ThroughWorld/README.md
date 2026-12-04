@@ -15,4 +15,10 @@ ThroughWorld 包含角色移动、场景切换、战斗、技能、Buff、交互
 
 普攻沿用 `SkillFlowDemo/Skills/NormalAttackCombo` 的三段配置，技能表 ID 为 1010、1011、1012。正式玩家通过 `ThroughWorldBattleAdapter` 读取技能表，`Skills/PlayerNormalAttack1–3` 分别配置动画和伤害时点，`Skills/PlayerMeleeEffect` 按表中距离检测玩家前方的敌方角色。普攻的接招时间、伤害和消耗分别在连击配置与技能表中调整。
 
+三段 Timeline 的「普攻刀光」特效轨道分别引用 `Resources/Effects/PlayerAttackSlash1–3.prefab`，使用白青色半弧刀光，空挥也会播放。片段从 0.31 秒开始，原伤害时点仍为 0.36 秒；前两段持续 0.18 秒，第三段持续 0.24 秒且尺寸放大为 1.2 倍，不延长普攻总时长。
+
+调整显示位置时修改特效片段的根挂点局部偏移；调整弧光倾斜与尺寸时修改特效预制体的粒子初始三维旋转和根节点缩放。三个预制体共用 `PlayerAttackArc.asset` 与 `PlayerAttackSlash.mat`，网格取自现有 Cartoon FX 半弧资源并添加白青顶点色，插件原资源保持不变。片段结束、施法打断和播放图销毁时，由现有特效轨道清理本次实例。
+
+玩家预制体的 `ModelRoot` 配置 `ModelInfo`，为特效轨道提供随模型朝向旋转的根挂点。刀光使用 URP 的无光照粒子材质和粒子生命周期淡出，不依赖场景灯光，也不额外触发伤害。
+
 本目录包含多个测试场景与旧流程，是否可直接运行取决于当前包、资源和表数据。技能演示与正式场景的入口和依赖请分别检查。

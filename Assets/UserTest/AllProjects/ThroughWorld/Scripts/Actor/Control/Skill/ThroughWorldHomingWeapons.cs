@@ -54,7 +54,7 @@ public sealed class ThroughWorldHomingWeapons : MonoBehaviour
     {
         if (demoTableJson != null)
         {
-            demoTable ??= new cfg.skill.TbSkill(SimpleJSON.JSON.Parse(demoTableJson.text));
+            demoTable ??= cfg.skill.TbSkill.ParseJson(demoTableJson.text);
             return demoTable.GetOrDefault(id);
         }
         var manager = GameTableManager.Instance;

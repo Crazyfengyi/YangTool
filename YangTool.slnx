@@ -1,0 +1,59 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Analysis" />
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <BuildType Name="StandaloneWindows64+Analysis" />
+    <BuildType Name="StandaloneWindows64+Checked" />
+    <BuildType Name="StandaloneWindows64+Debug" />
+    <BuildType Name="StandaloneWindows64+Instrumented" />
+    <BuildType Name="StandaloneWindows64+Release" />
+    <BuildType Name="StandaloneWindows64+Tests" />
+  </Configurations>
+  <Folder Name="/Packages/">
+    <Project Path="Packages/com.coplaydev.unity-mcp/Editor/MCPForUnity.Editor.gen.csproj" />
+    <Project Path="Packages/com.coplaydev.unity-mcp/Runtime/MCPForUnity.Runtime.gen.csproj" />
+  </Folder>
+  <Project Path="Assets/Assembly-CSharp-Editor-firstpass.gen.csproj" />
+  <Project Path="Assets/Assembly-CSharp-Editor.gen.csproj" />
+  <Project Path="Assets/Assembly-CSharp-firstpass.gen.csproj" />
+  <Project Path="Assets/Assembly-CSharp.gen.csproj" />
+  <Project Path="Assets/Plugins/AstarPathfindingProject/AstarPathfindingProject.gen.csproj" />
+  <Project Path="Assets/Plugins/AstarPathfindingProject/Editor/AstarPathfindingProjectEditor.gen.csproj" />
+  <Project Path="Assets/Plugins/AstarPathfindingProject/PackageTools/Editor/PackageToolsEditor.gen.csproj" />
+  <Project Path="Assets/Plugins/Easy Save 3/Editor/Es3.Editor.gen.csproj" />
+  <Project Path="Assets/Plugins/Easy Save 3/Es3.gen.csproj" />
+  <Project Path="Assets/Plugins/JMO Assets/Cartoon FX Remaster/CFXR Assets/Editor/CFXREditor.gen.csproj" />
+  <Project Path="Assets/Plugins/JMO Assets/Cartoon FX Remaster/CFXR Assets/Scripts/CFXRRuntime.gen.csproj" />
+  <Project Path="Assets/Plugins/JMO Assets/Cartoon FX Remaster/Demo Assets/CFXRDemo.gen.csproj" />
+  <Project Path="Assets/Plugins/JMO Assets/Cartoon FX Remaster/Demo Assets/Kino Bloom/Editor/ToonyColorsPro.Demo.Editor.gen.csproj" />
+  <Project Path="Assets/Plugins/JMO Assets/Cartoon FX Remaster/Demo Assets/Kino Bloom/KinoBloom.Runtime.gen.csproj" />
+  <Project Path="Assets/Plugins/JMO Assets/Welcome Screen/CFXR.WelcomeScreen.gen.csproj" />
+  <Project Path="Assets/UserTest/AllProjects/FruitTowerDemo/FruitTowerDemo.gen.csproj" />
+  <Project Path="Assets/UserTest/ResizeSettingLib/Core/Scripts/ResizeSettingLib.gen.csproj" />
+  <Project Path="Assets/UserTest/ShopSystem/Editor/ShopSystem.Editor.gen.csproj" />
+  <Project Path="Assets/UserTest/ShopSystem/ShopSystem.gen.csproj" />
+  <Project Path="Assets/UserTest/SignInSystem/SignInSystem.gen.csproj" />
+  <Project Path="Assets/YangTools/DialogSystem/Editor/YangTools.DialogSystem.Editor.gen.csproj" />
+  <Project Path="Assets/YangTools/Function/AutoBuildSystem/Editor/YangTools.AutoBuildSystem.Editor.gen.csproj" />
+  <Project Path="Assets/YangTools/Function/AutoBuildSystem/Tests/Editor/YangTools.AutoBuildSystem.Tests.gen.csproj" />
+  <Project Path="Assets/YangTools/Plugins/Demigiant_DOTween/DOTweenPro/Editor/DOTweenPro.Editor.gen.csproj" />
+  <Project Path="Assets/YangTools/Plugins/Sirenix_Odin/Odin Inspector/Modules/Unity.Mathematics/Sirenix.OdinInspector.Modules.UnityMathematics.gen.csproj" />
+  <Project Path="Assets/YangTools/Plugins/UniTask/Editor/UniTask.Editor.gen.csproj" />
+  <Project Path="Assets/YangTools/Plugins/UniTask/Runtime/External/Addressables/UniTask.Addressables.gen.csproj" />
+  <Project Path="Assets/YangTools/Plugins/UniTask/Runtime/External/DOTween/UniTask.DOTween.gen.csproj" />
+  <Project Path="Assets/YangTools/Plugins/UniTask/Runtime/External/TextMeshPro/UniTask.TextMeshPro.gen.csproj" />
+  <Project Path="Assets/YangTools/Plugins/UniTask/Runtime/External/YooAsset/UniTask.YooAsset.gen.csproj" />
+  <Project Path="Assets/YangTools/Plugins/UniTask/Runtime/Linq/UniTask.Linq.gen.csproj" />
+  <Project Path="Assets/YangTools/Plugins/UniTask/Runtime/UniTask.gen.csproj" />
+  <Project Path="Assets/YangTools/QuestSystem/Runtime/YangTools.QuestSystem.Runtime.gen.csproj" />
+  <Project Path="Assets/YangTools/QuestSystem/Tests/Editor/YangTools.QuestSystem.Tests.gen.csproj" />
+  <Project Path="Assets/YangTools/Scripts/Core/InitPatchLogic/UniMachine/Runtime/UniFramework.Machine.gen.csproj" />
+  <Project Path="Assets/YangTools/Scripts/Core/YangEvent/Tests/Editor/YangTools.Event.Tests.gen.csproj" />
+  <Project Path="Assets/YangTools/Scripts/Core/YangUGUI/Tests/PlayMode/YangTools.UGUI.PlayModeTests.gen.csproj" />
+  <Project Path="Assets/YangTools/Scripts/Function/Battle/HitFeelDemo/YangTool.HitFeelDemo.gen.csproj" />
+  <Project Path="Assets/YangTools/Scripts/Function/Battle/Tests/PlayMode/GameScript.Battle.PlayModeTests.gen.csproj" />
+  <Project Path="Assets/YangTools/Scripts/Function/Common/Btn/Editor/YangTools.Btn.Editor.gen.csproj" />
+  <Project Path="Assets/YangTools/YangTool.gen.csproj" />
+  <Project Path="Main.EntryPoint.csproj" />
+</Solution>

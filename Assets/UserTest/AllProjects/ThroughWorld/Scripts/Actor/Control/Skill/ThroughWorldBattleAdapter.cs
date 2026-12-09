@@ -77,7 +77,7 @@ public sealed class ThroughWorldBattleAdapter : MonoBehaviour, ISkillStatProvide
         {
             if (comboDemoTable != null)
             {
-                if (comboTable == null) comboTable = new cfg.skill.TbSkill(SimpleJSON.JSON.Parse(comboDemoTable.text));
+                if (comboTable == null) comboTable = cfg.skill.TbSkill.ParseJson(comboDemoTable.text);
                 table = comboTable.GetOrDefault(step.SkillTableId);
             }
             else

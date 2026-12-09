@@ -31,7 +31,7 @@ public sealed class ThroughWorldBattleSkillAction : Action
         {
             try
             {
-                var table = new cfg.skill.TbSkill(SimpleJSON.JSON.Parse(demoTable.text));
+                var table = cfg.skill.TbSkill.ParseJson(demoTable.text);
                 adapter.TryCast(selectedSkillId, table.GetOrDefault(selectedSkillId), selectedTarget, out session, Owner);
             }
             catch (System.Exception exception)

@@ -1,11 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Runtime.Serialization;
-using System.Runtime.Serialization.Formatters.Binary;
 using System.Text;
 using YangTools.Scripts.Core.YangObjectPool;
 
@@ -134,16 +131,11 @@ namespace YangTools.Scripts.Core
         }
 
         /// <summary>
-        /// 序列化克隆类对象
+        /// 使用项目的深拷贝实现克隆对象
         /// </summary>
         public static T Clone<T>(T realObject)
         {
-            using Stream objStream = new MemoryStream();
-            //利用System.Runtime.Serialization序列化与反序列化完成引用对象的复制
-            IFormatter formatter = new BinaryFormatter();
-            formatter.Serialize(objStream, realObject);
-            objStream.Seek(0, SeekOrigin.Begin);
-            return (T) formatter.Deserialize(objStream);
+            return DeepCopy(realObject);
         }
 
         /// <summary>

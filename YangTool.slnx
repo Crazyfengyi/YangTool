@@ -13,6 +13,7 @@
   <Folder Name="/Packages/">
     <Project Path="Packages/com.coplaydev.unity-mcp/Editor/MCPForUnity.Editor.gen.csproj" />
     <Project Path="Packages/com.coplaydev.unity-mcp/Runtime/MCPForUnity.Runtime.gen.csproj" />
+    <Project Path="Packages/com.unity.ide.rider/Rider/Editor/Unity.Rider.Editor.gen.csproj" />
   </Folder>
   <Project Path="Assets/Assembly-CSharp-Editor-firstpass.gen.csproj" />
   <Project Path="Assets/Assembly-CSharp-Editor.gen.csproj" />

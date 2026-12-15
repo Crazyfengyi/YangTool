@@ -24,17 +24,28 @@ namespace YangTools
         [InitializeOnLoadMethod]
         static void InitializeOnLoad()
         {
-            //EditorApplication.hierarchyWindowItemOnGUI -= HierarchyWindowItemOnGUI;
-            //EditorApplication.hierarchyWindowItemOnGUI += HierarchyWindowItemOnGUI;
+#if UNITY_7000_0_OR_NEWER
+            EditorApplication.hierarchyWindowItemByEntityIdOnGUI -= HierarchyWindowItemOnGUI;
+            EditorApplication.hierarchyWindowItemByEntityIdOnGUI += HierarchyWindowItemOnGUI;
+#else
+            EditorApplication.hierarchyWindowItemOnGUI -= HierarchyWindowItemOnGUI;
+            EditorApplication.hierarchyWindowItemOnGUI += HierarchyWindowItemOnGUI;
+#endif
         }
 
         private static readonly List<Type> Types = new List<Type>();
         /// <summary>
-        /// 按实体标识绘制组件图标
+        /// 在层级窗口绘制不重复的组件图标
         /// </summary>
+#if UNITY_7000_0_OR_NEWER
         private static void HierarchyWindowItemOnGUI(EntityId instanceID, Rect selectionRect)
         {
-            GameObject go = EditorUtility.EntityIdToObject(instanceID) as GameObject;
+            var go = EditorUtility.EntityIdToObject(instanceID) as GameObject;
+#else
+        private static void HierarchyWindowItemOnGUI(int instanceID, Rect selectionRect)
+        {
+            var go = EditorUtility.InstanceIDToObject(instanceID) as GameObject;
+#endif
             if (go == null) return;
             Types.Clear();
             var components = go.GetComponents<Component>();
@@ -42,7 +53,7 @@ namespace YangTools
             {
                 var component = components[i];
                 if (component == null) continue;
-                if (Types.Contains(component.GetType())) return;
+                if (Types.Contains(component.GetType())) continue;
                 Types.Add(component.GetType());
                 
                 Texture texture = AssetPreview.GetMiniTypeThumbnail(component.GetType()) ??
@@ -56,28 +67,79 @@ namespace YangTools
         }
     }
 
-    //资源依赖
+    /// <summary>
+    /// 缓存并显示 Project 窗口的资源依赖数量
+    /// </summary>
     public abstract class CustomProjectWindow
     {
+        private static readonly Dictionary<string, GUIContent> DependencyLabels = new Dictionary<string, GUIContent>();
+
+        /// <summary>
+        /// 注册资源绘制和项目变化事件
+        /// </summary>
         [InitializeOnLoadMethod]
         static void InitializeOnLoad()
         {
-            //EditorApplication.projectWindowItemOnGUI -= OnProjectWindowItemOnGUI;
-            //EditorApplication.projectWindowItemOnGUI += OnProjectWindowItemOnGUI;
+            EditorApplication.projectWindowItemOnGUI -= OnProjectWindowItemOnGUI;
+            EditorApplication.projectWindowItemOnGUI += OnProjectWindowItemOnGUI;
+            EditorApplication.projectChanged -= ClearDependencyCache;
+            EditorApplication.projectChanged += ClearDependencyCache;
         }
 
+        /// <summary>
+        /// 项目资源变化后清理依赖缓存并刷新显示
+        /// </summary>
+        private static void ClearDependencyCache()
+        {
+            DependencyLabels.Clear();
+            EditorApplication.RepaintProjectWindow();
+        }
+
+        /// <summary>
+        /// 获取资源的依赖数量标签并缓存查询结果
+        /// </summary>
+        private static GUIContent GetDependencyLabel(string guid)
+        {
+            if (DependencyLabels.TryGetValue(guid, out GUIContent label))
+            {
+                return label;
+            }
+
+            string assetPath = AssetDatabase.GUIDToAssetPath(guid);
+            if (!string.IsNullOrEmpty(assetPath) && !AssetDatabase.IsValidFolder(assetPath))
+            {
+                int count = AssetDatabase.GetDependencies(assetPath).Length;
+                if (count > 0)
+                {
+                    label = new GUIContent(count.ToString(), "依赖");
+                }
+            }
+
+            DependencyLabels[guid] = label;
+            return label;
+        }
+
+        /// <summary>
+        /// 仅在重绘事件显示缓存的依赖数量
+        /// </summary>
         private static void OnProjectWindowItemOnGUI(string guid, Rect selectionRect)
         {
-            string asstPath = AssetDatabase.GUIDToAssetPath(guid);
-            //TODO: EditorUtility.CollectDependencies()//游戏对象的依赖
-            string[] dependencies = AssetDatabase.GetDependencies(asstPath);
-            if(dependencies.Length == 0)return;
+            if (Event.current == null || Event.current.type != EventType.Repaint || string.IsNullOrEmpty(guid))
+            {
+                return;
+            }
+
+            GUIContent label = GetDependencyLabel(guid);
+            if (label == null)
+            {
+                return;
+            }
+
             Rect rect = selectionRect;
             rect.x += selectionRect.width - 20f;
             rect.width = 20f;
-            GUI.Label(rect,new GUIContent(dependencies.Length.ToString(),"依赖"));
+            GUI.Label(rect, label);
         }
     }
 }
-
 #endif

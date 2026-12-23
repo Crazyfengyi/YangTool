@@ -1,0 +1,7 @@
+{
+    "name": "JourneyBattle",
+    "references": [
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ]
+}

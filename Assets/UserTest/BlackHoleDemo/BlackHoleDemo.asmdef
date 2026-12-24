@@ -1,0 +1,4 @@
+{
+    "name": "BlackHoleDemo",
+    "references": ["Unity.TextMeshPro", "Unity.InputSystem", "Unity.ugui"]
+}

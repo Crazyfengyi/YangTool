@@ -27,7 +27,7 @@ namespace JourneyBattle
         private sealed class Token
         {
             public Transform Root; // 棋子
-            public MeshRenderer Glow, Portrait, Ring, Lock, AttackGem; // 形象和攻击宝石
+            public MeshRenderer Glow, Portrait, Ring, Lock, AttackIcon; // 形象和攻击图标
             public TextMeshPro Life, Power, Status; // 属性
             public int Frame; // 圆框序号
         }
@@ -99,8 +99,8 @@ namespace JourneyBattle
             p.Halo=ui.Image(ui.stage,null,164,sy,166,166,9,2);
             ui.Colorize(p.Halo,BattleUI.Mint);
             p.Skill=ui.Image(ui.stage,ui.relics,164,sy,108,108,10,0,4+side);
-            ui.Image(ui.stage,ui.relics,205,sy+32,46,46,11,0,6);
-            ui.Label(ui.stage,"2",205,sy+32,27,12);
+            ui.Image(ui.stage,ui.stone,205,sy+32,50,47,11);
+            ui.Label(ui.stage,"2",205,sy+32,27,12,new Color(.05f,.11f,.09f));
             ui.Label(ui.stage,side==0?"猴子猴孙":"天罡护体",164,sy-65,21,12,BattleUI.Gold);
             p.Armor=ui.Label(ui.stage,"",-77,y+43,25,31,BattleUI.Mint);
             ui.Image(ui.stage,ui.plate,473,y+17,263,69,10);
@@ -128,7 +128,7 @@ namespace JourneyBattle
             float x=d*.33f;
             ui.Image(t.Root,ui.relics,x,-x,52,52,20,0,7);
             t.Life=ui.Label(t.Root,"",x,-x,31,21);
-            t.AttackGem=ui.Image(t.Root,ui.relics,-x,-x,52,52,20,0,6);
+            t.AttackIcon=ui.Image(t.Root,ui.swords,-x,-x,54,54,20);
             t.Power=ui.Label(t.Root,"",-x,-x,31,21,BattleUI.Gold);
             ui.Image(t.Root,ui.plate,0,-d*.44f,d*.61f,37,19);
             t.Status=ui.Label(t.Root,"",0,-d*.44f,unit.Hero?19:16,22,BattleUI.Gold);
@@ -199,7 +199,7 @@ namespace JourneyBattle
             Token t=tokens[unit];
             bool ready=active&&unit.CanAttack;
             t.Life.text=unit.Health.ToString();
-            t.AttackGem.enabled=unit.Attack>0;
+            t.AttackIcon.enabled=unit.Attack>0;
             t.Power.text=unit.Attack==0?"":unit.Attack.ToString();
             t.Status.text=unit.Hero?unit.Name:unit.Sealed?"定身":unit.Name;
             t.Lock.enabled=unit.Sealed;

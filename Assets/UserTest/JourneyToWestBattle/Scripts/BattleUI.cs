@@ -20,7 +20,7 @@ namespace JourneyBattle
         [SerializeField] private Camera view; // 对战相机
         [SerializeField] private Mesh tokenBase; // 铜制棋子底座
         public Transform stage; // 棋盘根节点
-        public Texture2D faces, relics, back, plate, staff, seal, stone; // 棋盘素材
+        public Texture2D faces, relics, back, plate, staff, seal, stone, swords; // 棋盘素材
         private MaterialPropertyBlock block; // 图层参数
         private int width, height; // 视口大小
 

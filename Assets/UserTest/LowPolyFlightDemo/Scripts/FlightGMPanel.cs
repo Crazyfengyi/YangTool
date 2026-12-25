@@ -33,6 +33,7 @@ namespace YangTools.Demos
         [SerializeField] private TMP_Text health; // 当前耐久
         [SerializeField] private Button healthLock; // 锁血开关
         [SerializeField] private TMP_Text lockText; // 开关状态
+        [SerializeField] private Button[] bossButtons; // 按首领出场顺序绑定
         [SerializeField] private Button[] tabs; // 流派切换
         [SerializeField] private TMP_Text[] labels; // 流派名称
         [SerializeField] private TMP_Text progress; // 进化进度
@@ -42,10 +43,13 @@ namespace YangTools.Demos
         [SerializeField] private TMP_Text notice; // 本次操作提示
         [SerializeField] private TMP_Text policy; // 测试局提醒
 
-        private readonly FlightGMSkillRow[] rows = new FlightGMSkillRow[6]; // 单页最多六项
+        private readonly FlightGMSkillRow[] rows = new FlightGMSkillRow[6]; // 各流派共用的技能行
         private FlightGame game; // 所属对局
+        private bool raised; // 首领战时入口随暂停按钮上移
         private int page; // 当前流派
         private float updateFuelAt; // 下一次倒计时刷新
+
+        #region 面板交互
 
         /// <summary>
         /// 绑定入口并预热各流派共用的技能行
@@ -64,6 +68,11 @@ namespace YangTools.Demos
             fuelEmpty.onClick.AddListener(() => AdjustFuel(false, true));
             healthLock.onClick.AddListener(ToggleLock);
             fill.onClick.AddListener(() => Grant(null, true));
+            for (int i = 0; i < bossButtons.Length; i++)
+            {
+                int type = i;
+                bossButtons[i].onClick.AddListener(() => Summon(type));
+            }
             for (int i = 0; i < tabs.Length; i++)
             {
                 int index = i;
@@ -86,8 +95,10 @@ namespace YangTools.Demos
             if (fuelPanel.activeInHierarchy && Time.unscaledTime >= updateFuelAt)
                 RefreshFuel();
             bool visible = game.CanOpenGM;
-            if (entry.gameObject.activeSelf == visible)
+            bool boss = game.Flying && game.ShowingBossHud;
+            if (entry.gameObject.activeSelf == visible && raised == boss)
                 return;
+            raised = boss;
             entry.gameObject.SetActive(visible);
             if (!visible)
                 return;
@@ -96,7 +107,7 @@ namespace YangTools.Demos
             entry.image.color = locked ? new Color32(0, 145, 111, 255) : new Color32(16, 58, 94, 220);
             RectTransform rect = (RectTransform)entry.transform;
             rect.sizeDelta = new Vector2(locked ? 202 : 132, 68);
-            rect.anchoredPosition = new Vector2(-50, game.Run == null ? -208 : -199);
+            rect.anchoredPosition = new Vector2(-50, game.Run == null ? -208 : -199 + (raised ? FlightGame.BossHudLift : 0));
         }
 
         /// <summary>
@@ -107,7 +118,7 @@ namespace YangTools.Demos
             if (popup.IsOpen || !game.OpenGM())
                 return;
             bool playing = game.Run != null;
-            body.sizeDelta = new Vector2(960, playing ? 1710 : 826);
+            body.sizeDelta = new Vector2(960, playing ? 1840 : 826);
             battle.SetActive(playing);
             fuelPanel.SetActive(!playing);
             if (!playing)
@@ -168,6 +179,19 @@ namespace YangTools.Demos
         /// </summary>
         private void OnDisable() => gain.DOKill();
 
+        #endregion
+
+        #region 战斗调试
+
+        /// <summary>
+        /// 选中首领后关闭调试面板 自动恢复飞行
+        /// </summary>
+        private void Summon(int type)
+        {
+            if (popup.IsOpen && !popup.IsClosing && game.SummonBoss(type))
+                Close();
+        }
+
         /// <summary>
         /// 切换单局锁血
         /// </summary>
@@ -208,7 +232,7 @@ namespace YangTools.Demos
             string state = skills.Evolved(page) ? $"已进化   {data.Evolutions[page].Title}" :
                 $"进化进度   {skills.Counts[page]}/{data.EvolutionCost}";
             progress.text = $"{data.Branches[page]}流派     {state}";
-            policy.text = run.TestRun ? "测试对局   金币正常结算，不计入纪录" : "开启锁血或添加技能后，金币正常结算，不计入纪录";
+            policy.text = run.TestRun ? "测试对局   金币正常结算，不计入纪录" : "锁血、召唤首领或添加技能后，金币正常结算，不计入纪录";
             int count = 0;
             bool available = false;
             foreach (FlightAbility skill in data.Skills)
@@ -216,6 +240,13 @@ namespace YangTools.Demos
                     available |= rows[count++].Show(skill, skills.Rank(skill.Id));
             for (int i = count; i < rows.Length; i++)
                 rows[i].gameObject.SetActive(false);
+            float scale = Mathf.Min(1, 6f / count);
+            for (int i = 0; i < count; i++)
+            {
+                var rect = (RectTransform)rows[i].transform;
+                rect.localScale = Vector3.one * scale;
+                rect.anchoredPosition = Vector2.down * i * 116 * scale;
+            }
             fill.interactable = available;
         }
 
@@ -247,6 +278,8 @@ namespace YangTools.Demos
                 message += "   进化成功";
             notice.text = message;
         }
+
+        #endregion
 #endif
     }
 }

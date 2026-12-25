@@ -16,10 +16,8 @@ namespace YangTools.Demos
         Rear, // 尾部机枪
         Agile, // 灵活机翼
         Engine, // 极速引擎
-        Dash, // 闪避加速
         Slow, // 时间减缓
         Decoy, // 幻影分身
-        Close, // 极限擦身
         Hull, // 强化机身
         Shield, // 能量护盾
         Repair, // 自动维修
@@ -43,6 +41,9 @@ namespace YangTools.Demos
         Chain, // 连续操作
         Risk, // 危险驾驶
         Perfect, // 完美飞行
+        Recharge, // 极速冷却
+        Twin, // 双重涡轮
+        EmpDrone, // 电磁僚机
     }
 
     /// <summary>
@@ -125,6 +126,8 @@ namespace YangTools.Demos
     {
         public FlightFuelSettings Fuel = new(); // 燃油恢复与补给价格
         public FlightCombatAds CombatAds = new(); // 战斗激励广告
+        public FlightSortieSettings Sortie = new(); // 涡轮 道具与首领配置
+        public FlightTacticSettings Tactics = new(); // 战术编队计时
         public FlightAircraft[] Aircraft; // 战机
         public FlightAbility[] Skills; // 基础技能
         public FlightAbility[] Evolutions; // 流派进化

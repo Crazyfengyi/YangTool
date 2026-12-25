@@ -15,11 +15,14 @@ namespace YangTools.Demos
     /// </summary>
     public sealed class FlightGame : MonoBehaviour
     {
+        internal const float BossHudLift = 44f; // 首领战顶部信息区上移量（设计像素）
+
         [SerializeField] private FlightCatalog catalog; // 战机与技能目录
         [SerializeField] private FlightLobby lobby; // 大厅
         [SerializeField] private FlightUpgradePanel upgrade; // 升级与图鉴
         [SerializeField] private FlightFuelShop fuelShopPrefab; // 燃油补给站
         [SerializeField] private FlightRevivePanel revivePrefab; // 广告复活窗口与保护效果
+        [SerializeField] private FlightOperations operationsPrefab; // 涡轮 首领与飞行日志
         [SerializeField] private TMP_Text takeoffCost; // 大厅起飞消耗
         [SerializeField] private TMP_Text retryCost; // 重新挑战消耗
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -31,6 +34,7 @@ namespace YangTools.Demos
         [SerializeField] private RectTransform xpFill; // 经验进度
         [SerializeField, Min(.01f)] private float xpFillDuration = .26f; // 经验条增长时长
         [SerializeField] private TMP_Text level; // 等级
+        [SerializeField] private FlightTacticHud tacticHud = new(); // 战术编队状态
         [SerializeField] private TMP_Text buff; // 战斗提示
         [SerializeField] private GameObject feverEdge; // 狂热边缘
         [SerializeField] private GameObject evolutionFx; // 进化特效
@@ -60,7 +64,8 @@ namespace YangTools.Demos
         /// <summary>
         /// 同一时刻只允许一种界面接收操作
         /// </summary>
-        private enum Stage { Lobby, Takeoff, Flying, Picking, Evolution, Paused, Reviving, Result, Debugging }
+        private enum Stage { Lobby, Takeoff, Flying, Picking, Loot, Evolution, Paused, Reviving, Result, Debugging }
+        private FlightOperations operations; // 当前战场界面
 
         private Stage stage; // 当前阶段
         private FlightFuelShop fuelShop; // 共享补给窗口
@@ -79,6 +84,8 @@ namespace YangTools.Demos
         private int lastFever; // 上一次绘制的狂热时长
         private int lastCombo; // 上一次绘制的连击
         private string lastAlert; // 当前特殊袭击提示
+        private bool tactical; // 进化后为战术栏留出提示位置
+        private bool bossHud; // 首领占用顶部信息区
         private Vector2 buffPosition; // 常规战斗提示位置
 
         internal FlightProfile Profile { get; private set; }
@@ -88,7 +95,10 @@ namespace YangTools.Demos
         internal FlightSkillController Run { get; private set; }
         internal FlightCatalog Data => catalog;
         internal FlightPlane Plane => plane;
-        internal bool AtHome => stage == Stage.Lobby && lobby.AtHome && !upgrade.BookOpen;
+        internal bool AtHome => stage == Stage.Lobby && lobby.AtHome && !upgrade.BookOpen && !operations.JournalOpen;
+        internal bool Flying => stage == Stage.Flying;
+        internal bool ShowingBossHud => bossHud;
+        internal bool Shopping => fuelShop != null && fuelShop.IsOpen;
         internal bool AtResult => stage == Stage.Result && !actionPopup.IsClosing;
 
         #region 流程控制
@@ -144,6 +154,8 @@ namespace YangTools.Demos
             lobby.Setup(this);
             upgrade.Setup(this);
             takeoffCost.text = retryCost.text = $"-{catalog.Fuel.Cost}";
+            operations = Instantiate(operationsPrefab, pause.transform.parent);
+            operations.Setup(this, squadron, popups);
             revivePanel = Instantiate(revivePrefab, pause.transform.parent);
             revivePanel.Setup(this);
             fuelShop = Instantiate(fuelShopPrefab, pause.transform.parent);
@@ -254,6 +266,7 @@ namespace YangTools.Demos
             plane.ResetFlight();
             view.ResetView();
             squadron.ResetWave();
+            squadron.BeginSortie(catalog);
             RefreshHud();
         }
 
@@ -294,6 +307,12 @@ namespace YangTools.Demos
             }
             if (stage != Stage.Flying)
                 return;
+#if ENABLE_INPUT_SYSTEM
+            if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+#else
+            if (Input.GetKeyDown(KeyCode.Space))
+#endif
+                Run.Boost();
             Vector2 direction = ReadDirection();
             float remaining = Time.deltaTime;
             while (remaining > 0 && stage == Stage.Flying)
@@ -323,8 +342,23 @@ namespace YangTools.Demos
             elapsed += dt;
             if ((int)elapsed > prior)
                 Run.Skills.Gain(catalog.SurvivalXp);
+            Run.Gear.Tick(dt);
+            view.Thrust = Run.Gear.Thrust;
             plane.Fly(direction, Run, dt);
-            if (squadron.Tick(plane, elapsed, dt, Run) && !Run.Protected)
+            squadron.Supplies.Collect(this, squadron, popups);
+            bool hit = squadron.Tick(plane, elapsed, dt, Run);
+            FlightBoss boss = squadron.Boss;
+            if (boss.Resolve(elapsed))
+            {
+                hit = false;
+                Run.Gear.Bosses++;
+                boss.Award = Mathf.RoundToInt(boss.Award * Run.Gear.ScoreRate);
+                score += boss.Award;
+                scoreLabel.text = $"得分  {score}";
+                Run.Skills.Gain(boss.Xp);
+            }
+            view.FrameBattle(boss, elapsed);
+            if (hit && !Run.Protected)
             {
                 Run.Damage(squadron, plane.transform.position);
                 view.Shake();
@@ -336,7 +370,7 @@ namespace YangTools.Demos
             }
             if (revivePanel.Protecting)
                 revivePanel.Step(dt, Run.Immunity, popups.Project(plane.transform.position));
-            if (Run.Skills.Ready)
+            if (Run.Skills.Ready || boss.Award > 0)
                 NextChoice();
         }
 
@@ -345,6 +379,15 @@ namespace YangTools.Demos
         /// </summary>
         private void NextChoice()
         {
+            if (squadron.Boss.Award > 0)
+            {
+                stage = Stage.Loot;
+                Time.timeScale = 0;
+                Controls(false);
+                operations.OpenReward();
+                RefreshHud();
+                return;
+            }
             bool ready = Run.Skills.Ready;
             stage = ready ? Stage.Picking : Stage.Flying;
             Time.timeScale = ready ? 0 : previousScale;
@@ -364,6 +407,25 @@ namespace YangTools.Demos
             FlightAbility chosen = Run.Skills.Choices[index];
             int branch = Run.Skills.Learn(chosen);
             Run.Apply(chosen.Id, branch);
+            ResolveEvolution(branch);
+        }
+
+        /// <summary>
+        /// 首领奖励优先于溢出经验 领取后不再重复展示
+        /// </summary>
+        internal void TakeReward(FlightPrize prize)
+        {
+            if (stage != Stage.Loot || squadron.Boss.Award <= 0)
+                return;
+            squadron.Boss.Award = 0;
+            ResolveEvolution(FlightLoot.Apply(prize, Run, Profile, catalog));
+        }
+
+        /// <summary>
+        /// 普通升级和首领赠送的技能共用进化流程
+        /// </summary>
+        private void ResolveEvolution(int branch)
+        {
             if (branch < 0)
             {
                 NextChoice();
@@ -379,7 +441,7 @@ namespace YangTools.Demos
         /// <summary>
         /// 绑定同一个事件的经验与最终显示得分
         /// </summary>
-        private void AwardPoints(FlightScoreKind kind, Vector3 position, float distance, FlightThreat type)
+        private void AwardPoints(FlightScoreKind kind, Vector3 position, FlightThreat type)
         {
             int points = kind switch
             {
@@ -395,7 +457,14 @@ namespace YangTools.Demos
                 if (kind == FlightScoreKind.Intercept)
                     xp = stats.Xp;
             }
-            points = Run.Reward(kind, points, distance);
+            points = Run.Reward(kind, points);
+            if (kind == FlightScoreKind.Intercept)
+                Run.Gear.Kills++;
+            if (kind == FlightScoreKind.Redirect)
+            {
+                points = Mathf.RoundToInt(300 * Run.Gear.ScoreRate);
+                xp = 0;
+            }
             Run.Skills.Gain(xp);
             score += points;
             scoreLabel.text = $"得分  {score}";
@@ -423,6 +492,21 @@ namespace YangTools.Demos
             return new Vector2((Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0),
                 (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0));
 #endif
+        }
+
+        /// <summary>
+        /// 在首领战切换时整体移动顶部信息 退出后还原普通飞行布局
+        /// </summary>
+        private void SetBossHud(bool active)
+        {
+            if (bossHud == active)
+                return;
+            bossHud = active;
+            Vector2 shift = Vector2.up * (active ? BossHudLift : -BossHudLift);
+            hearts.anchoredPosition += shift;
+            clock.rectTransform.anchoredPosition += shift;
+            ((RectTransform)pause.transform).anchoredPosition += shift;
+            ((RectTransform)progress.transform).anchoredPosition += shift;
         }
 
         /// <summary>
@@ -461,13 +545,20 @@ namespace YangTools.Demos
                 xpRemaining = xpFrom == xpTarget ? 0 : xpFillDuration;
             }
             int fever = Mathf.CeilToInt(Run.Fever);
-            if (lastFever == fever && lastCombo == Run.Combo && lastAlert == squadron.Alert)
+            FlightBoss boss = squadron.Boss;
+            bool showBoss = boss != null && (boss.Active || boss.Incoming || boss.Retreating);
+            tacticHud.Refresh(Run, showBoss, (RectTransform)xpFill.parent);
+            bool evolved = skills.Evolved(4);
+            if (tactical == evolved && lastFever == fever && lastCombo == Run.Combo && lastAlert == squadron.Alert && bossHud == showBoss)
                 return;
+            tactical = evolved;
+            SetBossHud(showBoss);
             lastAlert = squadron.Alert;
             lastCombo = Run.Combo;
             lastFever = fever;
             feverEdge.SetActive(fever > 0);
-            buff.rectTransform.anchoredPosition = buffPosition + (lastAlert != null ? Vector2.down * 104 : Vector2.zero);
+            // 首领战中连击提示随主机下移 避开机身与尾翼
+            buff.rectTransform.anchoredPosition = buffPosition + Vector2.down * (bossHud ? 1262 + BossHudLift : lastAlert != null ? 104 : tactical ? 42 : 0);
             buff.text = lastAlert != null ? $"<color=#FF472E>!</color>  <color=#FFF1A6>{lastAlert}</color>  <color=#FF472E>!</color>" :
                 fever > 0 ? $"狂热 ×3   {fever}秒" : lastCombo > 1 ? $"连击 ×{lastCombo}" : "";
         }
@@ -542,6 +633,7 @@ namespace YangTools.Demos
             stage = Stage.Result;
             Time.timeScale = previousScale;
             squadron.StopWave();
+            view.FrameBattle(null, elapsed);
             popups.Clear();
             squadron.Explode(plane.transform.position);
             plane.gameObject.SetActive(false);
@@ -550,7 +642,7 @@ namespace YangTools.Demos
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             updateRecords = !Run.TestRun;
 #endif
-            int reward = Profile.Complete(elapsed, score, updateRecords);
+            int reward = Profile.Complete(elapsed, score, updateRecords, Run.Gear);
             string records = updateRecords
                 ? $"    最佳  {FormatTime(Profile.BestTime)}\n最高分  {Profile.BestScore}"
                 : "\nGM 测试对局不计入纪录";
@@ -644,6 +736,18 @@ namespace YangTools.Demos
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal bool CanOpenGM => stage == Stage.Flying || AtHome && !fuelShop.IsOpen;
+
+        /// <summary>
+        /// 只允许从飞行中的调试面板召唤首领
+        /// </summary>
+        internal bool SummonBoss(int type)
+        {
+            if (stage != Stage.Debugging || Run == null || !squadron.Boss.Summon(type, view, elapsed))
+                return false;
+            view.FrameBattle(squadron.Boss, elapsed);
+            Run.MarkTestRun();
+            return true;
+        }
 
         /// <summary>
         /// 从大厅或飞行界面进入调试并阻止摇杆继续接收操作

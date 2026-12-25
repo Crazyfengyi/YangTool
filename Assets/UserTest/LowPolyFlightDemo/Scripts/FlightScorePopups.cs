@@ -11,7 +11,8 @@ namespace YangTools.Demos
     {
         Dodge,
         Intercept,
-        Collision
+        Collision,
+        Redirect
     }
 
     /// <summary>
@@ -78,18 +79,27 @@ namespace YangTools.Demos
         /// </summary>
         internal void Show(FlightScoreKind kind, int points, Vector3 point)
         {
-            Popup item = pool.Find(entry => !entry.Label.gameObject.activeSelf) ?? CreatePopup();
-            item.Point = point;
-            item.Age = 0;
-            item.Offset = FindOffset(Project(point));
             (string title, Color color) = kind switch
             {
                 FlightScoreKind.Dodge => ("躲避", dodgeColor),
                 FlightScoreKind.Collision => ("互撞", collisionColor),
+                FlightScoreKind.Redirect => ("借刀杀人", collisionColor),
                 _ => ("击毁", interceptColor)
             };
+            ShowMessage($"{title} +{points}", point, color);
+        }
+
+        /// <summary>
+        /// 复用战场飘字展示补给与额外奖励
+        /// </summary>
+        internal void ShowMessage(string message, Vector3 point, Color color)
+        {
+            Popup item = pool.Find(entry => !entry.Label.gameObject.activeSelf) ?? CreatePopup();
+            item.Point = point;
+            item.Age = 0;
+            item.Offset = FindOffset(Project(point));
             item.Label.color = color;
-            item.Label.text = $"{title} +{points}";
+            item.Label.text = message;
             item.Label.gameObject.SetActive(true);
             Draw(item);
         }

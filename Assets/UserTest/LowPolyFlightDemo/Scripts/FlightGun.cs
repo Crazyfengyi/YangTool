@@ -21,6 +21,7 @@ namespace YangTools.Demos
         private float cooldown; // 射击冷却
         private float radial; // 环射冷却
         private float hitRadius; // 当前弹径
+        internal float Range => speed * lifetime;
 
         /// <summary>
         /// 记录弹体剩余时长与可命中次数
@@ -29,6 +30,7 @@ namespace YangTools.Demos
         {
             internal Transform Body; // 弹体
             internal float Time; // 剩余寿命
+            internal bool Assault; // 发射时的僚机强袭加成
             internal int Hits; // 剩余命中次数
             internal readonly List<(FlightMissile target, int serial)> Contacts = new(4); // 本次发射已命中的弹体与代次
         }
@@ -119,7 +121,7 @@ namespace YangTools.Demos
         /// <summary>
         /// 从空闲池位发射 避免覆盖仍在飞行的子弹
         /// </summary>
-        internal void Launch(Vector3 origin, Quaternion heading, FlightProgression skills)
+        internal void Launch(Vector3 origin, Quaternion heading, FlightProgression skills, bool assault = false, float range = 1)
         {
             int index = 0;
             while (index < active.Count && active[index].Body.gameObject.activeSelf)
@@ -130,9 +132,20 @@ namespace YangTools.Demos
             item.Body.SetPositionAndRotation(origin, heading);
             item.Body.localScale = Vector3.one * (1 + skills[Caliber] * .01f);
             item.Body.gameObject.SetActive(true);
-            item.Time = lifetime;
+            item.Assault = assault;
+            item.Time = lifetime * range;
             item.Hits = 1 + (int)skills[Pierce];
             item.Contacts.Clear();
+        }
+
+        /// <summary>
+        /// 各种机枪命中首领后回收 避免穿甲弹重复扣血
+        /// </summary>
+        internal void AttackBoss(FlightBoss boss)
+        {
+            foreach (Round round in active)
+                if (round.Body.gameObject.activeSelf && boss.Hit(round.Body.position, hitRadius, 1, round.Assault))
+                    round.Body.gameObject.SetActive(false);
         }
 
         /// <summary>

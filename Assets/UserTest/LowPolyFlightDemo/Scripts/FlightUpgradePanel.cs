@@ -27,7 +27,7 @@ namespace YangTools.Demos
         [SerializeField] private FlightPopup evolutionPopup; // 横幅动效
 
         private readonly FlightTile[] cards = new FlightTile[3]; // 三选一
-        private readonly FlightTile[] rows = new FlightTile[7]; // 技能与进化
+        private readonly FlightTile[] rows = new FlightTile[7]; // 最多六项基础技能和一项进化
         private FlightGame game; // 主控制
         private int page; // 图鉴页码
         private bool pausedBook; // 是否查看已获技能
@@ -197,8 +197,16 @@ namespace YangTools.Demos
             FlightAbility ultimate = data.Evolutions[page];
             string progress = pausedBook ? evolved ? "已进化" : $"进度 {game.Run.Skills.Counts[page]}/{data.EvolutionCost}" : $"同系选{data.EvolutionCost}次";
             rows[evolutionIndex].Guide(ultimate, ultimate.Description, progress, data.Colors[page], pausedBook && !evolved);
+            int total = evolved ? count : count + 1;
+            float scale = Mathf.Min(1, 7f / total);
             for (int i = 0; i < rows.Length; i++)
+            {
+                var rect = (RectTransform)rows[i].transform;
+                rect.localScale = Vector3.one * scale;
+                int indexInPage = i == evolutionIndex && !evolved ? count : i;
+                rect.anchoredPosition = Vector2.up * ((total - 1) * .5f - indexInPage) * (180 * scale);
                 rows[i].gameObject.SetActive(i < count || i == evolutionIndex);
+            }
         }
 
         /// <summary>

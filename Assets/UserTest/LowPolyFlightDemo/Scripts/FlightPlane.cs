@@ -17,6 +17,7 @@ namespace YangTools.Demos
         private Vector3 port; // 左翼尾迹初始位置
         private Vector3 starboard; // 右翼尾迹初始位置
         private float heading; // 航向
+        private float trailTime; // 基础尾迹时长
         private float bank; // 侧倾角
 
         internal float Radius => radius;
@@ -27,6 +28,7 @@ namespace YangTools.Demos
         private void Awake()
         {
             port = left.transform.localPosition;
+            trailTime = left.time;
             starboard = right.transform.localPosition;
         }
 
@@ -98,7 +100,8 @@ namespace YangTools.Demos
             left.transform.localPosition = model.localRotation * port;
             right.transform.localPosition = model.localRotation * starboard;
             propeller.Rotate(0, 0, 1490f * dt, Space.Self);
-            left.widthMultiplier = right.widthMultiplier = .105f + Mathf.Abs(bank) * .004f;
+            left.widthMultiplier = right.widthMultiplier = (.105f + Mathf.Abs(bank) * .004f) * (1 + run.Gear.Thrust * .9f);
+            left.time = right.time = trailTime * (1 + run.Gear.Thrust);
             bool visible = run.Immunity <= 0 || Mathf.Repeat(run.Immunity, .2f) < .14f;
             if (model.gameObject.activeSelf != visible)
                 model.gameObject.SetActive(visible);

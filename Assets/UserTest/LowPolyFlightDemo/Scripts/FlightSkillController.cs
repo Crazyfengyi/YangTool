@@ -8,6 +8,9 @@ namespace YangTools.Demos
     /// </summary>
     internal sealed class FlightSkillController
     {
+        private const float DodgeSpeedMultiplier = 1.3f; // 所有战机自带的闪避加速倍率
+        private const float DodgeSpeedDuration = 2f; // 成功闪避后重新计时
+
         private readonly float protection; // 基础无敌秒数
         private float shieldTime; // 护盾回复进度
         private float repairTime; // 自动维修进度
@@ -21,6 +24,8 @@ namespace YangTools.Demos
         private bool revived; // 已用复活
         internal readonly FlightAircraft Aircraft; // 机型能力
         internal readonly FlightProgression Skills; // 本局成长
+        internal readonly FlightTactics Tactics; // 战术编队状态
+        internal readonly FlightEquipment Gear; // 加速与战场强化
 
         internal int Health { get; private set; }
         internal int RevivesLeft { get; private set; }
@@ -28,18 +33,18 @@ namespace YangTools.Demos
         internal bool HealthLocked { get; private set; }
         internal bool TestRun { get; private set; }
 #endif
-        internal int MaxHealth => Aircraft.BaseHealth + (int)Skills[Hull];
+        internal int MaxHealth => Aircraft.BaseHealth + (int)Skills[Hull] + Gear.ExtraHealth;
         internal float Immunity { get; private set; }
         internal float Phantom { get; private set; }
         internal bool Protected => Immunity > 0 || Phantom > 0;
         internal bool Armored { get; private set; }
         internal float Fever { get; private set; }
         internal int Combo { get; private set; }
-        internal float EnemySpeed => slowTime > 0 ? .5f : 1;
-        internal float Speed => Aircraft.CruisingSpeed(Skills.Rank(Engine), Skills[Engine])
-            * (dashTime > 0 ? 1 + Skills[Dash] * .01f : 1);
-        internal float Turning => Aircraft.TurnSpeed * (1 + Skills[Agile] * .01f);
-        internal float FireRate => Aircraft.FireRate * (1 + Skills[Rapid] * .01f);
+        internal float EnemySpeed => slowTime > 0 || Gear.SlowTime > 0 ? .5f : 1;
+        internal float Speed => Mathf.Min(30, Aircraft.CruisingSpeed(Skills.Rank(Engine), Skills[Engine])
+            * Mathf.Max(dashTime > 0 ? DodgeSpeedMultiplier : 1, Gear.Multiplier));
+        internal float Turning => Aircraft.TurnSpeed * (1 + Skills[Agile] * .01f) * (1 + Gear.Thrust * .2f);
+        internal float FireRate => Aircraft.FireRate * (1 + Skills[Rapid] * .01f) * Gear.FireRate;
 
         /// <summary>
         /// 每局从机型基础值开始计算
@@ -48,6 +53,8 @@ namespace YangTools.Demos
         {
             Aircraft = aircraft;
             Skills = new FlightProgression(catalog);
+            Tactics = new FlightTactics(catalog.Tactics);
+            Gear = new FlightEquipment(Skills, catalog.Sortie);
             Health = MaxHealth;
             RevivesLeft = catalog.CombatAds.Revives;
             protection = invincible;
@@ -68,12 +75,17 @@ namespace YangTools.Demos
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>
+        /// 锁血 授予技能和召唤首领共用测试局标记
+        /// </summary>
+        internal void MarkTestRun() => TestRun = true;
+
+        /// <summary>
         /// 本局一旦开启锁血便不再参与历史成绩结算
         /// </summary>
         internal void ToggleHealthLock()
         {
             HealthLocked = !HealthLocked;
-            TestRun = true;
+            MarkTestRun();
         }
 
         /// <summary>
@@ -84,7 +96,7 @@ namespace YangTools.Demos
             int granted = 0;
             while (Skills.TryGrant(skill, out int evolution))
             {
-                TestRun = true;
+                MarkTestRun();
                 Apply(skill.Id, evolution);
                 granted++;
                 if (!maximize)
@@ -99,11 +111,27 @@ namespace YangTools.Demos
         /// </summary>
         internal void Apply(FlightSkill skill, int evolution)
         {
+            if (skill == Twin)
+                Gear.Refill();
             if (skill == Hull)
                 Health++;
             if (skill == Shield && Skills.Rank(Shield) == 1 || evolution == 2 && Skills.Rank(Shield) == 0)
                 Armored = true;
         }
+
+        /// <summary>
+        /// 主动加速仅在成功消耗充能时给予启动保护
+        /// </summary>
+        internal void Boost()
+        {
+            if (Gear.StartBoost())
+                Immunity = Mathf.Max(Immunity, .25f);
+        }
+
+        /// <summary>
+        /// 战场维修不可超过强化后的上限
+        /// </summary>
+        internal void RepairHull(int amount) => Health = Mathf.Min(MaxHealth, Health + amount);
 
         /// <summary>
         /// 更新冷却 护盾 无伤与恢复
@@ -136,7 +164,7 @@ namespace YangTools.Demos
                 shieldTime = 0;
             }
             Heal(ref repairTime, Skills[Repair], dt);
-            Heal(ref medicTime, Skills[Medic], dt);
+            Heal(ref medicTime, Skills[Medic], dt * Tactics.Recovery);
         }
 
         /// <summary>
@@ -157,6 +185,11 @@ namespace YangTools.Demos
         {
             if (Protected)
                 return;
+            if (Gear.Barrier)
+            {
+                Gear.Barrier = false;
+                return;
+            }
             if (Armored)
             {
                 Armored = false;
@@ -165,11 +198,19 @@ namespace YangTools.Demos
                     squadron.PulseAt(position, 0, true);
                 return;
             }
+            int previous = Health;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Health -= HealthLocked ? 0 : 1;
 #else
             Health--;
 #endif
+            if (previous > 1 && Health == 1 && Skills.Evolved(4) && Tactics.Rescue())
+            {
+                // 维修进度按已走过的秒数保存 只缩短尚未走完的一半
+                float remaining = Skills[Medic] - medicTime;
+                if (remaining > 0)
+                    medicTime += remaining * .5f;
+            }
             unhurt = 0;
             dodges = 0;
             Immunity = protection + Skills[Guard];
@@ -184,14 +225,15 @@ namespace YangTools.Demos
         }
 
         /// <summary>
-        /// 记录躲避并激活幻影穿梭
+        /// 刷新战机自带的加速 仅触发幻影穿梭时补充涡轮
         /// </summary>
         private void OnDodge()
         {
-            dashTime = 2;
+            dashTime = DodgeSpeedDuration;
             if (Skills.Evolved(1) && ++dodges >= 3)
             {
                 Phantom = 3;
+                Gear.Refill();
                 dodges = 0;
             }
         }
@@ -199,13 +241,13 @@ namespace YangTools.Demos
         /// <summary>
         /// 同类百分比相加后依次计算连击与独立倍率
         /// </summary>
-        internal int Reward(FlightScoreKind kind, int points, float distance)
+        internal int Reward(FlightScoreKind kind, int points)
         {
             float bonus = Mathf.Min(10, Mathf.FloorToInt(unhurt / 10)) * Skills[Perfect] * .01f;
             if (kind == FlightScoreKind.Dodge)
             {
                 OnDodge();
-                bonus += Aircraft.DodgeBonus + (Skills[Evade] + (distance < 3 ? Skills[Close] : 0)) * .01f;
+                bonus += Aircraft.DodgeBonus + Skills[Evade] * .01f;
             }
             if (kind == FlightScoreKind.Intercept)
                 bonus += Skills[Kill] * .01f;
@@ -226,7 +268,7 @@ namespace YangTools.Demos
                 result *= Skills[Trick];
             if (Health == 1 && Skills[Risk] > 0)
                 result *= Skills[Risk];
-            return Mathf.RoundToInt(result * (Fever > 0 ? 3 : 1));
+            return Mathf.RoundToInt(result * (Fever > 0 ? 3 : 1) * Gear.ScoreRate);
         }
     }
 }

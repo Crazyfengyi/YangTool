@@ -180,13 +180,16 @@ namespace YangTools.Demos
                     shot.Target = squad.Nearest(body.position, preferVisible: true);
                     shot.Serial = shot.Target != null ? shot.Target.Serial : 0;
                 }
-                if (shot.Target != null)
+                bool boss = squad.AimBoss(body.position, 38) && (shot.Target == null ||
+                    Vector3.Distance(shot.Target.transform.position, plane.position) > 10);
+                if (boss || shot.Target != null)
                 {
-                    Vector3 delta = shot.Target.transform.position - body.position;
-                    if (delta.sqrMagnitude <= 1)
+                    Vector3 delta = (boss ? squad.Boss.Position : shot.Target.transform.position) - body.position;
+                    if (boss ? squad.Boss.Hit(body.position, .45f, shot.Small ? 2 : 4) : delta.sqrMagnitude <= 1)
                     {
                         bool split = !shot.Small && skills[Split] > 0;
-                        squad.Strike(shot.Target, shot.Small ? 2 : 4);
+                        if (!boss)
+                            squad.Strike(shot.Target, shot.Small ? 2 : 4);
                         body.gameObject.SetActive(false);
                         if (split)
                             Volley(squad, body.position, (int)skills[Split], true);
@@ -213,14 +216,14 @@ namespace YangTools.Demos
             }
             bait.gameObject.SetActive((baitTime -= dt) > 0);
             decoy.gameObject.SetActive((decoyTime -= dt) > 0);
-            ring.gameObject.SetActive(run.Armored);
+            ring.gameObject.SetActive(run.Armored || run.Gear.Barrier);
             ring.position = plane.position;
             ring.localScale = Vector3.one * 4.1f;
             pulse.gameObject.SetActive((pulseClock -= dt) > 0);
             if (pulseClock > 0)
                 pulse.localScale = Vector3.one * (pulseSize * (1 - pulseClock / .38f));
 
-            if (run.Phantom > 0 && (trail -= dt) <= 0)
+            if ((run.Phantom > 0 || run.Gear.Boosting && run.Skills.Evolved(1)) && (trail -= dt) <= 0)
             {
                 trail = .075f;
                 Transform ghost = ghosts[cursor++ % ghosts.Length];

@@ -26,21 +26,73 @@ namespace YangTools.Demos
         [SerializeField, Min(.1f)] private float dodgeRange = 4.5f; // 擦身判定距离
         [SerializeField, Min(.01f)] private float separation = .3f; // 离开最近点的确认距离
 
-        internal event System.Action<FlightScoreKind, Vector3, float, FlightThreat> Scored; // 每次得分的原因与世界位置
+        internal event System.Action<FlightScoreKind, Vector3, FlightThreat> Scored; // 每次得分的原因与世界位置
 
         private FlightMissile[] shots; // 导弹池
         private Transform[] effects; // 碎片池
         private FlightWaves waves; // 来袭调度
         private FlightMissileArt art; // 共享弹体模型
         private FlightIndicators indicators; // 耐久与蓄力预告
+        private Transform player; // 涡轮尾流原点
+        private FlightEquipment equipment; // 当前飞行装备
+        private Mesh interceptor; // 母舰攻击机
         private bool[] sparks; // 受击火花标记
         private int level; // 无尽等级
         private int limit; // 当前在场上限
         private int effectIndex; // 下次复用的特效
 
         internal string Alert => waves.Alert;
+        internal FlightBoss Boss { get; private set; }
+        internal FlightSupplies Supplies { get; private set; }
+        private FlightSortieSettings rules; // 当前战斗设置
 
         #region 导弹与碰撞
+
+        /// <summary>
+        /// 每次起飞时分配独立的首领和道具时间轴
+        /// </summary>
+        internal void BeginSortie(FlightCatalog data)
+        {
+            rules = data.Sortie;
+            interceptor = data.Drones[0];
+            Boss = new FlightBoss(this, rules);
+            Supplies = new FlightSupplies(rules);
+        }
+
+        /// <summary>
+        /// 战舰预警替换普通方向预警
+        /// </summary>
+        internal void SuppressWarnings() => waves.Clear();
+
+        /// <summary>
+        /// 首领退出后清除附属弹并恢复普通调度
+        /// </summary>
+        internal void ResumeWaves(float time)
+        {
+            waves.SkipUntil(time);
+            foreach (FlightMissile shot in shots)
+                shot.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// 战舰武器从已有敌弹池发射
+        /// </summary>
+        internal void BossLaunch(Vector3 position, Vector3 aim, FlightThreat type, float spread)
+        {
+            FlightMissile shot = Available(out _);
+            if (shot == null)
+                return;
+            shot.Launch(position, aim, type, level, spread);
+            if (type == FlightThreat.Snake)
+                shot.DeployDrone(interceptor);
+            shot.Armed = false;
+        }
+
+        /// <summary>
+        /// 近处有追踪弹时优先自卫
+        /// </summary>
+        internal bool AimBoss(Vector3 origin, float range) => Boss.Targetable &&
+            Vector3.Distance(origin, Boss.Position) <= range && Visible(Boss.Position);
 
         /// <summary>
         /// 预热对象池
@@ -80,6 +132,10 @@ namespace YangTools.Demos
         /// </summary>
         internal void StopWave()
         {
+            Boss = null;
+            player = null;
+            equipment = null;
+            Supplies = null;
             waves.Clear();
             gun.Clear();
             formation.Clear();
@@ -94,6 +150,7 @@ namespace YangTools.Demos
         internal void ClearThreats(float safeUntil)
         {
             waves.DelayAfterRevive(safeUntil);
+            Boss.Interrupt(safeUntil);
             foreach (FlightMissile shot in shots)
                 shot.gameObject.SetActive(false);
         }
@@ -103,27 +160,35 @@ namespace YangTools.Demos
         /// </summary>
         internal bool Tick(FlightPlane plane, float elapsed, float dt, FlightSkillController run)
         {
+            player = plane.transform;
+            equipment = run.Gear;
             Vector3 target = plane.transform.position;
             float difficulty = elapsed * 300 / rampTime;
             level = FlightDifficulty.Endless(difficulty);
-            limit = FlightDifficulty.Limit(difficulty);
-            waves.Tick(elapsed, difficulty, target, run);
+            limit = Boss.Active || Boss.Incoming ? rules.BossMissiles : FlightDifficulty.Limit(difficulty);
+            bool hit = Boss.Tick(elapsed, dt, plane.transform, view);
+            if (Boss.Resting && elapsed >= Boss.RestUntil)
+                waves.Tick(elapsed, difficulty, target, run);
+            Supplies.Tick(elapsed, plane.transform, view, run, Boss.Active, dt);
             FlightProgression skills = run.Skills;
             FlightMissile near = Nearest(target);
+            if (skills.Evolved(4))
+                run.Tactics.Tick(dt, Surrounded(target), Boss);
             run.Advance(dt, near != null && Vector3.Distance(near.transform.position, target) <= 5);
             gun.Fire(plane.transform, run, dt);
             foreach (FlightMissile shot in shots)
             {
                 if (!shot.Active)
                     continue;
-                shot.Chase(defense.Aim(shot.transform.position, target), dt * run.EnemySpeed, 1 - skills[Jam] * .01f);
+                shot.Chase(defense.Aim(shot.transform.position, target), dt, 1 - skills[Jam] * .01f, run.EnemySpeed);
                 if (shot.Active)
                     gun.Intercept(shot, this, skills[Blast]);
             }
             defense.Step(this, plane.transform, run, dt);
             formation.Step(this, gun, plane.transform, run, dt);
 
-            bool hit = false;
+            if (Boss.Targetable)
+                gun.AttackBoss(Boss);
             for (int i = 0; i < shots.Length; i++)
             {
                 FlightMissile a = shots[i];
@@ -131,6 +196,12 @@ namespace YangTools.Demos
                     continue;
 
                 Vector3 position = a.transform.position;
+                if (Boss.Targetable && Boss.Redirect(a))
+                {
+                    a.gameObject.SetActive(false);
+                    Reward(FlightScoreKind.Redirect, position, a.Type);
+                    continue;
+                }
                 for (int j = i + 1; j < shots.Length; j++)
                 {
                     FlightMissile b = shots[j];
@@ -155,7 +226,7 @@ namespace YangTools.Demos
             {
                 if (shot.Active && shot.TryDodge(target, dodgeRange, separation, !run.Protected && !hit, out Vector3 point))
                 {
-                    Scored?.Invoke(FlightScoreKind.Dodge, point, shot.ClosestDistance, shot.Type);
+                    Scored?.Invoke(FlightScoreKind.Dodge, point, shot.Type);
                     defense.LeaveDecoy(plane.transform, skills[Decoy]);
                 }
             }
@@ -163,7 +234,51 @@ namespace YangTools.Demos
             foreach (FlightMissile shot in shots)
                 if (shot.Active && shot.Splitting)
                     SplitCarrier(shot, target);
+            if (run.Tactics.Attacking && Boss.Health <= 0)
+                run.Tactics.BossDefeated();
             return hit;
+        }
+
+        /// <summary>
+        /// 同一模拟步内有三枚在场敌弹进入主机十米范围
+        /// </summary>
+        private bool Surrounded(Vector3 center)
+        {
+            int nearby = 0;
+            foreach (FlightMissile shot in shots)
+                if (shot.Active && (shot.transform.position - center).sqrMagnitude <= 100 && ++nearby == 3)
+                    return true;
+            return false;
+        }
+
+        /// <summary>
+        /// 电磁僚机只影响范围内的在场敌弹 保留弹体与原有碰撞规则
+        /// </summary>
+        internal bool DisruptMissiles(Vector3 origin, float radius)
+        {
+            bool hit = false;
+            foreach (FlightMissile shot in shots)
+            {
+                if (!shot.Active || (shot.transform.position - origin).sqrMagnitude > radius * radius)
+                    continue;
+                shot.Disrupt();
+                hit = true;
+            }
+            return hit;
+        }
+
+        /// <summary>
+        /// 电磁补给只移除屏内普通弹
+        /// </summary>
+        internal void ClearNormal(Vector3 origin)
+        {
+            defense.Wave(origin, view.HalfSize.magnitude);
+            foreach (FlightMissile shot in shots)
+                if (shot.Active && shot.Type == FlightThreat.Normal && Visible(shot.transform.position))
+                {
+                    Explode(shot.transform.position);
+                    shot.gameObject.SetActive(false);
+                }
         }
 
         /// <summary>
@@ -172,7 +287,7 @@ namespace YangTools.Demos
         private void Reward(FlightScoreKind kind, Vector3 point, FlightThreat type)
         {
             Explode(point);
-            Scored?.Invoke(kind, point, 0, type);
+            Scored?.Invoke(kind, point, type);
         }
 
         /// <summary>
@@ -189,18 +304,22 @@ namespace YangTools.Demos
         /// 自动武器可以限制搜索半径并优先选择画面内目标
         /// </summary>
         internal FlightMissile Nearest(Vector3 origin, HashSet<FlightMissile> exclude = null,
-            float range = float.PositiveInfinity, bool preferVisible = false)
+            float range = float.PositiveInfinity, bool preferVisible = false, Vector3? priority = null)
         {
             FlightMissile result = null;
-            float best = range * range;
+            float best = float.PositiveInfinity;
             bool onScreen = false;
             foreach (FlightMissile shot in shots)
             {
                 if (!shot.Active || exclude != null && exclude.Contains(shot))
                     continue;
                 float distance = (shot.transform.position - origin).sqrMagnitude;
+                if (distance > range * range)
+                    continue;
+                if (priority.HasValue)
+                    distance = (shot.transform.position - priority.Value).sqrMagnitude;
                 bool visible = preferVisible && Visible(shot.transform.position);
-                if (distance > range * range || onScreen && !visible || visible == onScreen && distance >= best)
+                if (onScreen && !visible || visible == onScreen && distance >= best)
                     continue;
                 best = distance;
                 result = shot;
@@ -359,7 +478,7 @@ namespace YangTools.Demos
         /// </summary>
         private void LateUpdate()
         {
-            indicators?.Draw(shots);
+            indicators?.Draw(shots, Boss, Supplies, player, equipment, formation);
         }
 
         /// <summary>

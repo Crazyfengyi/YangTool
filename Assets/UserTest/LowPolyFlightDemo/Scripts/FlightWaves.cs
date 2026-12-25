@@ -83,6 +83,21 @@ namespace YangTools.Demos
         }
 
         /// <summary>
+        /// 跳过首领战与休整期覆盖的特殊事件
+        /// </summary>
+        internal void SkipUntil(float time)
+        {
+            Clear();
+            announced = false;
+            next = time + notice;
+            while (raidAt < time + Lead)
+            {
+                wave++;
+                raidAt = wave < Milestones.Length ? Milestones[wave] : raidAt + Random.Range(20f, 30f);
+            }
+        }
+
+        /// <summary>
         /// 重置时间轴
         /// </summary>
         internal void Reset(float launch)

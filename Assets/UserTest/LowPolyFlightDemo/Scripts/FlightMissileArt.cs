@@ -19,6 +19,7 @@ namespace YangTools.Demos
         private static readonly Color32 Pale = new(239, 251, 255, 255); // 识别条
         private readonly Mesh[] models = new Mesh[Paint.Length]; // 各型网格
         private readonly Mesh[] white = new Mesh[Paint.Length]; // 白色闪光
+        private Mesh blueJet; // 电磁干扰尾焰
         private readonly List<Vector3> vertices = new(); // 三角面顶点
         private readonly List<Color32> colors = new(); // 逐面色
         private readonly List<int> indices = new(); // 面索引
@@ -52,6 +53,22 @@ namespace YangTools.Demos
         /// 返回弹种网格
         /// </summary>
         internal Mesh Model(FlightThreat type) => models[(int)type];
+
+        /// <summary>
+        /// 从原始尾焰预制一份蓝色网格供导弹池共用
+        /// </summary>
+        internal Mesh BlueJet(Mesh original)
+        {
+            if (blueJet != null)
+                return blueJet;
+            blueJet = Object.Instantiate(original);
+            blueJet.name = "Ion exhaust";
+            Color32[] tint = blueJet.colors32;
+            for (int i = 0; i < tint.Length; i++)
+                tint[i] = tint[i].g > 155 ? new Color32(94, 249, 255, 0) : new Color32(12, 88, 255, 0);
+            blueJet.colors32 = tint;
+            return blueJet;
+        }
 
         /// <summary>
         /// 返回受击网格
@@ -149,6 +166,7 @@ namespace YangTools.Demos
         /// </summary>
         internal void Release()
         {
+            Object.Destroy(blueJet);
             for (int i = 1; i < models.Length; i++)
             {
                 Object.Destroy(models[i]);

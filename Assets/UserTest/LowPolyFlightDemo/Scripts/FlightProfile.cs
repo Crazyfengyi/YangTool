@@ -9,6 +9,8 @@ namespace YangTools.Demos
     {
         private const string Prefix = "YangTools.LowPolyFlight."; // 存档前缀
         private readonly string key; // 当前存档空间
+        private readonly System.Func<System.DateTime> timeSource; // 每日任务日期来源
+        internal FlightCareer Career { get; }
         private int unlocked; // 已解锁机型掩码
 
         internal int Coins { get; private set; }
@@ -23,6 +25,11 @@ namespace YangTools.Demos
         internal FlightProfile(string prefix = Prefix, FlightFuelSettings settings = null, System.Func<System.DateTime> clock = null)
         {
             key = prefix;
+            timeSource = clock ?? TimeTool.GetTime;
+            Career = new FlightCareer();
+            if (PlayerPrefs.HasKey(key + "Career"))
+                JsonUtility.FromJsonOverwrite(PlayerPrefs.GetString(key + "Career"), Career);
+            RefreshDay();
             unlocked = PlayerPrefs.GetInt(key + "Fleet", 1) | 1;
             Coins = PlayerPrefs.GetInt(key + "Coins");
             Selected = PlayerPrefs.GetInt(key + "Pilot");
@@ -125,9 +132,14 @@ namespace YangTools.Demos
         /// <summary>
         /// 结算本局金币并按对局类型决定是否更新历史纪录
         /// </summary>
-        internal int Complete(float time, int score, bool updateRecords = true)
+        internal int Complete(float time, int score, bool updateRecords = true, FlightEquipment gear = null)
         {
             int amount = Mathf.FloorToInt(time * 2 + score / 50f);
+            if (updateRecords && gear != null)
+            {
+                Career.Refresh(timeSource());
+                amount += Career.Record(Selected, (int)time, gear);
+            }
             amount = Credit(amount);
             if (updateRecords)
             {
@@ -136,6 +148,37 @@ namespace YangTools.Demos
             }
             Save();
             return amount;
+        }
+
+        /// <summary>
+        /// 打开飞行日志及跨天时保存任务日期
+        /// </summary>
+        internal bool RefreshDay()
+        {
+            if (!Career.Refresh(timeSource()))
+                return false;
+            PlayerPrefs.SetString(key + "Career", JsonUtility.ToJson(Career));
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        /// <summary>
+        /// 每日奖励与领取标志一起保存
+        /// </summary>
+        internal int ClaimDaily()
+        {
+            RefreshDay();
+            return Earn(Career.Rewards(true));
+        }
+
+        /// <summary>
+        /// 宝箱和额外金币立即到账
+        /// </summary>
+        internal int Earn(int amount)
+        {
+            int earned = Credit(amount);
+            Save();
+            return earned;
         }
 
         /// <summary>
@@ -166,6 +209,7 @@ namespace YangTools.Demos
         /// </summary>
         private void Save()
         {
+            PlayerPrefs.SetString(key + "Career", JsonUtility.ToJson(Career));
             Fuel.Write(key);
             PlayerPrefs.SetInt(key + "Fleet", unlocked);
             PlayerPrefs.SetInt(key + "Coins", Coins);

@@ -123,9 +123,8 @@ namespace YangTools.Demos
             return GrantRank(skill);
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>
-        /// 调试授予一级技能并保留当前经验和升级门槛
+        /// 奖励与调试授予一级技能并保留当前经验和升级门槛
         /// </summary>
         internal bool TryGrant(FlightAbility skill, out int evolution)
         {
@@ -135,7 +134,6 @@ namespace YangTools.Demos
             evolution = GrantRank(skill);
             return true;
         }
-#endif
 
         /// <summary>
         /// 同步技能等级与流派进度并仅在首次达到门槛时返回进化索引

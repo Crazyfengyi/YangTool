@@ -1,0 +1,217 @@
+using UnityEngine;
+using static YangTools.Demos.FlightSkill;
+
+namespace YangTools.Demos
+{
+    /// <summary>
+    /// 管理单局战机属性与生效中的技能
+    /// </summary>
+    internal sealed class FlightSkillController
+    {
+        private readonly float protection; // 基础无敌秒数
+        private float shieldTime; // 护盾回复进度
+        private float repairTime; // 自动维修进度
+        private float medicTime; // 维修僚机进度
+        private float slowCooldown; // 减速冷却
+        private float slowTime; // 敌弹减速剩余时间
+        private float dashTime; // 加速剩余时间
+        private float unhurt; // 连续无伤时长
+        private float chainTime; // 连击窗口
+        private int dodges; // 连续躲避次数
+        private bool revived; // 已用复活
+        internal readonly FlightAircraft Aircraft; // 机型能力
+        internal readonly FlightProgression Skills; // 本局成长
+
+        internal int Health { get; private set; }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal bool HealthLocked { get; private set; }
+        internal bool TestRun { get; private set; }
+#endif
+        internal int MaxHealth => Aircraft.BaseHealth + (int)Skills[Hull];
+        internal float Immunity { get; private set; }
+        internal float Phantom { get; private set; }
+        internal bool Protected => Immunity > 0 || Phantom > 0;
+        internal bool Armored { get; private set; }
+        internal float Fever { get; private set; }
+        internal int Combo { get; private set; }
+        internal float EnemySpeed => slowTime > 0 ? .5f : 1;
+        internal float Speed => Aircraft.CruisingSpeed(Skills.Rank(Engine), Skills[Engine])
+            * (dashTime > 0 ? 1 + Skills[Dash] * .01f : 1);
+        internal float Turning => Aircraft.TurnSpeed * (1 + Skills[Agile] * .01f);
+        internal float FireRate => Aircraft.FireRate * (1 + Skills[Rapid] * .01f);
+
+        /// <summary>
+        /// 每局从机型基础值开始计算
+        /// </summary>
+        internal FlightSkillController(FlightCatalog catalog, FlightAircraft aircraft, float invincible)
+        {
+            Aircraft = aircraft;
+            Skills = new FlightProgression(catalog);
+            Health = MaxHealth;
+            protection = invincible;
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>
+        /// 本局一旦开启锁血便不再参与历史成绩结算
+        /// </summary>
+        internal void ToggleHealthLock()
+        {
+            HealthLocked = !HealthLocked;
+            TestRun = true;
+        }
+
+        /// <summary>
+        /// 逐级应用调试技能以保留首次护盾和强化机身等即时效果
+        /// </summary>
+        internal int GrantSkill(FlightAbility skill, bool maximize)
+        {
+            int granted = 0;
+            while (Skills.TryGrant(skill, out int evolution))
+            {
+                TestRun = true;
+                Apply(skill.Id, evolution);
+                granted++;
+                if (!maximize)
+                    break;
+            }
+            return granted;
+        }
+#endif
+
+        /// <summary>
+        /// 获得即时耐久与初次护盾
+        /// </summary>
+        internal void Apply(FlightSkill skill, int evolution)
+        {
+            if (skill == Hull)
+                Health++;
+            if (skill == Shield && Skills.Rank(Shield) == 1 || evolution == 2 && Skills.Rank(Shield) == 0)
+                Armored = true;
+        }
+
+        /// <summary>
+        /// 更新冷却 护盾 无伤与恢复
+        /// </summary>
+        internal void Advance(float dt, bool danger)
+        {
+            Immunity = Mathf.Max(0, Immunity - dt);
+            Phantom = Mathf.Max(0, Phantom - dt);
+            Fever = Mathf.Max(0, Fever - dt);
+            unhurt += dt;
+            dashTime -= dt;
+            chainTime -= dt;
+            if (chainTime <= 0)
+                Combo = 0;
+
+            slowTime -= dt;
+            slowCooldown -= dt;
+            if (danger && Skills[Slow] > 0 && slowCooldown <= 0)
+            {
+                slowCooldown = Skills[Slow];
+                slowTime = 1.5f;
+            }
+
+            float interval = Skills[Shield];
+            if (interval == 0 && Skills.Evolved(2))
+                interval = 15;
+            if (!Armored && interval > 0 && (shieldTime += dt) >= interval)
+            {
+                Armored = true;
+                shieldTime = 0;
+            }
+            Heal(ref repairTime, Skills[Repair], dt);
+            Heal(ref medicTime, Skills[Medic], dt);
+        }
+
+        /// <summary>
+        /// 不同维修来源分别累计时间
+        /// </summary>
+        private void Heal(ref float time, float period, float dt)
+        {
+            if (period <= 0 || (time += dt) < period)
+                return;
+            time -= period;
+            Health = Mathf.Min(MaxHealth, Health + 1);
+        }
+
+        /// <summary>
+        /// 先消耗护盾再结算耐久与复活
+        /// </summary>
+        internal void Damage(FlightSquadron squadron, Vector3 position)
+        {
+            if (Protected)
+                return;
+            if (Armored)
+            {
+                Armored = false;
+                shieldTime = 0;
+                if (Skills.Evolved(2))
+                    squadron.PulseAt(position, 0, true);
+                return;
+            }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Health -= HealthLocked ? 0 : 1;
+#else
+            Health--;
+#endif
+            unhurt = 0;
+            dodges = 0;
+            Immunity = protection + Skills[Guard];
+            if (Skills[Pulse] > 0)
+                squadron.PulseAt(position, Skills[Pulse], false);
+            if (Health <= 0 && !revived && Skills[Revive] > 0)
+            {
+                revived = true;
+                Health = Mathf.Min(MaxHealth, 2);
+                Immunity = 3;
+            }
+        }
+
+        /// <summary>
+        /// 记录躲避并激活幻影穿梭
+        /// </summary>
+        private void OnDodge()
+        {
+            dashTime = 2;
+            if (Skills.Evolved(1) && ++dodges >= 3)
+            {
+                Phantom = 3;
+                dodges = 0;
+            }
+        }
+
+        /// <summary>
+        /// 同类百分比相加后依次计算连击与独立倍率
+        /// </summary>
+        internal int Reward(FlightScoreKind kind, int points, float distance)
+        {
+            float bonus = Mathf.Min(10, Mathf.FloorToInt(unhurt / 10)) * Skills[Perfect] * .01f;
+            if (kind == FlightScoreKind.Dodge)
+            {
+                OnDodge();
+                bonus += Aircraft.DodgeBonus + (Skills[Evade] + (distance < 3 ? Skills[Close] : 0)) * .01f;
+            }
+            if (kind == FlightScoreKind.Intercept)
+                bonus += Skills[Kill] * .01f;
+
+            if (Fever <= 0)
+            {
+                Combo++;
+                chainTime = 3;
+                bonus += Mathf.Min(1, (Combo - 1) * Skills[Chain] * .01f);
+                if (Skills.Evolved(5) && Combo >= 10)
+                {
+                    Fever = 8;
+                    Combo = 0;
+                }
+            }
+            float result = points * (1 + bonus);
+            if (kind == FlightScoreKind.Collision && Skills[Trick] > 0)
+                result *= Skills[Trick];
+            if (Health == 1 && Skills[Risk] > 0)
+                result *= Skills[Risk];
+            return Mathf.RoundToInt(result * (Fever > 0 ? 3 : 1));
+        }
+    }
+}

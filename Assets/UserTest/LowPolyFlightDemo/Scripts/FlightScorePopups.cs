@@ -97,7 +97,7 @@ namespace YangTools.Demos
         /// <summary>
         /// 将事件位置映射到以画布中心为原点的局部坐标
         /// </summary>
-        private Vector2 Project(Vector3 point)
+        internal Vector2 Project(Vector3 point)
         {
             Vector3 viewport = worldCamera.WorldToViewportPoint(point);
             return new Vector2((viewport.x - .5f) * layer.rect.width, (viewport.y - .5f) * layer.rect.height);

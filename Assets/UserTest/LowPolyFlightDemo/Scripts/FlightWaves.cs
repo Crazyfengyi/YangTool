@@ -72,6 +72,17 @@ namespace YangTools.Demos
         }
 
         /// <summary>
+        /// 复活取消待发弹并延后临近波次 保留当前袭击进度与完整预警
+        /// </summary>
+        internal void DelayAfterRevive(float safeUntil)
+        {
+            Clear();
+            announced = false;
+            next = Mathf.Max(next, safeUntil + notice);
+            raidAt = Mathf.Max(raidAt, safeUntil + Lead);
+        }
+
+        /// <summary>
         /// 重置时间轴
         /// </summary>
         internal void Reset(float launch)

@@ -23,6 +23,7 @@ namespace YangTools.Demos
         internal readonly FlightProgression Skills; // 本局成长
 
         internal int Health { get; private set; }
+        internal int RevivesLeft { get; private set; }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal bool HealthLocked { get; private set; }
         internal bool TestRun { get; private set; }
@@ -48,7 +49,21 @@ namespace YangTools.Demos
             Aircraft = aircraft;
             Skills = new FlightProgression(catalog);
             Health = MaxHealth;
+            RevivesLeft = catalog.CombatAds.Revives;
             protection = invincible;
+        }
+
+        /// <summary>
+        /// 广告复活仅恢复当前耐久和保护 不重置死里逃生与技能冷却
+        /// </summary>
+        internal bool ReviveFromAd(float seconds)
+        {
+            if (Health != 0 || RevivesLeft <= 0)
+                return false;
+            RevivesLeft--;
+            Health = MaxHealth;
+            Immunity = seconds;
+            return true;
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

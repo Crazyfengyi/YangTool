@@ -123,6 +123,8 @@ namespace YangTools.Demos
     [CreateAssetMenu(menuName = "云海飞行/成长配置")]
     public sealed class FlightCatalog : ScriptableObject
     {
+        public FlightFuelSettings Fuel = new(); // 燃油恢复与补给价格
+        public FlightCombatAds CombatAds = new(); // 战斗激励广告
         public FlightAircraft[] Aircraft; // 战机
         public FlightAbility[] Skills; // 基础技能
         public FlightAbility[] Evolutions; // 流派进化
@@ -140,5 +142,18 @@ namespace YangTools.Demos
         [Min(0)] public int SurvivalXp = 2; // 每秒生存经验
         [Min(0)] public int KillXp = 10; // 击毁经验
         [Min(0)] public int ManeuverXp = 20; // 躲避与互撞经验
+    }
+
+    /// <summary>
+    /// 战斗复活与升级刷新的独立额度和保护时间
+    /// </summary>
+    [Serializable]
+    public sealed class FlightCombatAds
+    {
+        [Min(0)] public int Revives = 3; // 每局广告复活次数
+        [Min(0)] public float Immunity = 3; // 复活无敌秒数
+        [Min(0)] public float SafeInterval = 3; // 复活后发射保护秒数
+        [Min(0)] public int Refreshes = 1; // 每次升级广告刷新次数
+        [Min(1)] public int AdTimeout = 120; // 战斗广告超时秒数
     }
 }

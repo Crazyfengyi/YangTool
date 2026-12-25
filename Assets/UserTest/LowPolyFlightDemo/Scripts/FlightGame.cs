@@ -1,3 +1,6 @@
+#if UNITY_EDITOR
+using DG.Tweening;
+#endif
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,6 +18,10 @@ namespace YangTools.Demos
         [SerializeField] private FlightCatalog catalog; // 战机与技能目录
         [SerializeField] private FlightLobby lobby; // 大厅
         [SerializeField] private FlightUpgradePanel upgrade; // 升级与图鉴
+        [SerializeField] private FlightFuelShop fuelShopPrefab; // 燃油补给站
+        [SerializeField] private FlightRevivePanel revivePrefab; // 广告复活窗口与保护效果
+        [SerializeField] private TMP_Text takeoffCost; // 大厅起飞消耗
+        [SerializeField] private TMP_Text retryCost; // 重新挑战消耗
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         [SerializeField] private FlightGMPanel gmPanel; // 开发版调试面板预制体
 #endif
@@ -22,6 +29,7 @@ namespace YangTools.Demos
         [SerializeField] private Button skillsButton; // 查看技能
         [SerializeField] private GameObject progress; // 经验区域
         [SerializeField] private RectTransform xpFill; // 经验进度
+        [SerializeField, Min(.01f)] private float xpFillDuration = .26f; // 经验条增长时长
         [SerializeField] private TMP_Text level; // 等级
         [SerializeField] private TMP_Text buff; // 战斗提示
         [SerializeField] private GameObject feverEdge; // 狂热边缘
@@ -42,6 +50,9 @@ namespace YangTools.Demos
         [SerializeField] private FlightPopup actionPopup; // 结算与暂停面板
         [SerializeField] private TMP_Text title; // 面板标题
         [SerializeField] private TMP_Text result; // 本次与最佳成绩
+        [SerializeField] private Button resultFuel; // 结算补给入口
+        [SerializeField] private TMP_Text resultFuelValue; // 结算燃油余量
+        [SerializeField] private TMP_Text resultFuelTime; // 下次恢复时间
         [SerializeField] private Button action; // 继续或重开按钮
         [SerializeField] private TMP_Text caption; // 按钮文字
         [SerializeField, Min(0f)] private float invincibleTime = 2f; // 受击保护时间
@@ -49,9 +60,11 @@ namespace YangTools.Demos
         /// <summary>
         /// 同一时刻只允许一种界面接收操作
         /// </summary>
-        private enum Stage { Lobby, Takeoff, Flying, Picking, Evolution, Paused, Result, Debugging }
+        private enum Stage { Lobby, Takeoff, Flying, Picking, Evolution, Paused, Reviving, Result, Debugging }
 
         private Stage stage; // 当前阶段
+        private FlightFuelShop fuelShop; // 共享补给窗口
+        private FlightRevivePanel revivePanel; // 复活窗口
         private float elapsed; // 生存时长
         private float transition; // 过渡时长
         private float previousScale; // 原时间倍率
@@ -60,17 +73,64 @@ namespace YangTools.Demos
         private int lastHealth; // 上一次绘制的耐久
         private int lastLevel; // 上一次绘制的等级
         private int lastExperience; // 上一次绘制的经验
+        private float xpFrom; // 本次增长的起始比例
+        private float xpTarget; // 实际经验对应的目标比例
+        private float xpRemaining; // 剩余缓动时间
         private int lastFever; // 上一次绘制的狂热时长
         private int lastCombo; // 上一次绘制的连击
         private string lastAlert; // 当前特殊袭击提示
         private Vector2 buffPosition; // 常规战斗提示位置
 
         internal FlightProfile Profile { get; private set; }
+        internal FlightRewardAdService Ads { get; private set; }
+        internal bool Reviving => stage == Stage.Reviving;
+        internal bool Picking => stage == Stage.Picking;
         internal FlightSkillController Run { get; private set; }
         internal FlightCatalog Data => catalog;
         internal FlightPlane Plane => plane;
+        internal bool AtHome => stage == Stage.Lobby && lobby.AtHome && !upgrade.BookOpen;
+        internal bool AtResult => stage == Stage.Result && !actionPopup.IsClosing;
 
         #region 流程控制
+
+#if UNITY_EDITOR
+        /// <summary>
+        /// 关闭域重载时恢复上次退出后残留退出标记的旧版动画驱动
+        /// </summary>
+        private void Awake()
+        {
+            if (DOTween.instance != null)
+                return;
+
+            var quitting = typeof(DOTween).GetField("isQuitting",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            if (!(quitting?.GetValue(null) is true))
+                return;
+
+            // 仅在驱动已经销毁时重建并保留项目原有动画选项
+            bool safeMode = DOTween.useSafeMode;
+            bool recycle = DOTween.defaultRecyclable;
+            var logging = DOTween.logBehaviour;
+            DOTween.Clear(true);
+            quitting.SetValue(null, false);
+            DOTween.Init(recycle, safeMode, logging);
+        }
+
+        /// <summary>
+        /// 脚本热重载丢失运行数据后仅重新加载独立运行的演示场景
+        /// </summary>
+        private void ReloadDemo()
+        {
+            enabled = false;
+            var scene = gameObject.scene;
+            if (UnityEngine.SceneManagement.SceneManager.sceneCount != 1 || scene.name != "LowPolyFlightDemo")
+                return;
+
+            Time.timeScale = previousScale;
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path,
+                new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+        }
+#endif
 
         /// <summary>
         /// 初始化局外数据并绑定界面
@@ -79,15 +139,22 @@ namespace YangTools.Demos
         {
             previousScale = Time.timeScale;
             buffPosition = buff.rectTransform.anchoredPosition;
-            Profile = new FlightProfile();
+            Profile = new FlightProfile(settings: catalog.Fuel);
+            Ads = new FlightRewardAdService(catalog);
             lobby.Setup(this);
             upgrade.Setup(this);
+            takeoffCost.text = retryCost.text = $"-{catalog.Fuel.Cost}";
+            revivePanel = Instantiate(revivePrefab, pause.transform.parent);
+            revivePanel.Setup(this);
+            fuelShop = Instantiate(fuelShopPrefab, pause.transform.parent);
+            fuelShop.Setup(this);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Instantiate(gmPanel, pause.transform.parent).Setup(this);
 #endif
             squadron.Scored += AwardPoints;
             pause.onClick.AddListener(Pause);
             action.onClick.AddListener(Continue);
+            resultFuel.onClick.AddListener(OpenResultShop);
             homeButton.onClick.AddListener(ReturnToLobby);
             skillsButton.onClick.AddListener(OpenGuide);
             Home();
@@ -98,10 +165,12 @@ namespace YangTools.Demos
         /// </summary>
         private void OnDestroy()
         {
+            Ads?.Cancel();
             Time.timeScale = previousScale;
             squadron.Scored -= AwardPoints;
             pause.onClick.RemoveListener(Pause);
             action.onClick.RemoveListener(Continue);
+            resultFuel.onClick.RemoveListener(OpenResultShop);
             homeButton.onClick.RemoveListener(ReturnToLobby);
             skillsButton.onClick.RemoveListener(OpenGuide);
         }
@@ -111,7 +180,8 @@ namespace YangTools.Demos
         /// </summary>
         private void ReturnToLobby()
         {
-            actionPopup.Close(Home);
+            if (!fuelShop.IsOpen)
+                actionPopup.Close(Home);
         }
 
         /// <summary>
@@ -142,12 +212,23 @@ namespace YangTools.Demos
         }
 
         /// <summary>
-        /// 从大厅进入起飞过渡
+        /// 从大厅或结算统一扣油 无油时保留当前界面并打开补给站
         /// </summary>
         internal void Launch()
         {
-            if (stage != Stage.Lobby)
+            bool retry = stage == Stage.Result;
+            if (fuelShop.IsOpen || actionPopup.IsClosing || !retry && !AtHome)
                 return;
+            if (!Profile.TryTakeoff())
+            {
+                fuelShop.Open(retry ? FlightFuelSource.Retry : FlightFuelSource.Takeoff);
+                return;
+            }
+            if (retry)
+            {
+                actionPopup.Close(Restart);
+                return;
+            }
             stage = Stage.Takeoff;
             transition = 0;
             lobby.gameObject.SetActive(false);
@@ -181,6 +262,15 @@ namespace YangTools.Demos
         /// </summary>
         private void Update()
         {
+#if UNITY_EDITOR
+            // 运行中重编译会丢失非序列化的局内数据和对象池管理器
+            if (Profile == null)
+            {
+                ReloadDemo();
+                return;
+            }
+#endif
+            Ads.CheckTimeout();
             if (stage == Stage.Lobby || stage == Stage.Takeoff)
             {
                 if (stage == Stage.Takeoff)
@@ -240,10 +330,12 @@ namespace YangTools.Demos
                 view.Shake();
                 if (Run.Health == 0)
                 {
-                    Finish();
+                    Crash();
                     return;
                 }
             }
+            if (revivePanel.Protecting)
+                revivePanel.Step(dt, Run.Immunity, popups.Project(plane.transform.position));
             if (Run.Skills.Ready)
                 NextChoice();
         }
@@ -258,7 +350,7 @@ namespace YangTools.Demos
             Time.timeScale = ready ? 0 : previousScale;
             Controls(!ready);
             if (ready)
-                upgrade.Offer(false);
+                upgrade.Offer();
             RefreshHud();
         }
 
@@ -267,7 +359,7 @@ namespace YangTools.Demos
         /// </summary>
         internal void Choose(int index)
         {
-            if (stage != Stage.Picking || index < 0 || index >= Run.Skills.Choices.Count)
+            if (stage != Stage.Picking || Ads.Busy || index < 0 || index >= Run.Skills.Choices.Count)
                 return;
             FlightAbility chosen = Run.Skills.Choices[index];
             int branch = Run.Skills.Learn(chosen);
@@ -358,10 +450,15 @@ namespace YangTools.Demos
             }
             if (lastLevel != skills.Level || lastExperience != skills.Experience)
             {
+                // 换级从空条展示溢出经验 连续得分则从当前显示位置接续
+                if (lastLevel != skills.Level && !skills.Maxed)
+                    xpFill.anchorMax = Vector2.up;
                 lastLevel = skills.Level;
                 lastExperience = skills.Experience;
                 level.text = skills.Maxed ? "满级" : $"LV.{lastLevel}";
-                xpFill.anchorMax = new Vector2(skills.Maxed ? 1 : Mathf.Clamp01((float)lastExperience / skills.Cost), 1);
+                xpFrom = xpFill.anchorMax.x;
+                xpTarget = skills.Maxed ? 1 : Mathf.Clamp01((float)lastExperience / skills.Cost);
+                xpRemaining = xpFrom == xpTarget ? 0 : xpFillDuration;
             }
             int fever = Mathf.CeilToInt(Run.Fever);
             if (lastFever == fever && lastCombo == Run.Combo && lastAlert == squadron.Alert)
@@ -373,6 +470,19 @@ namespace YangTools.Demos
             buff.rectTransform.anchoredPosition = buffPosition + (lastAlert != null ? Vector2.down * 104 : Vector2.zero);
             buff.text = lastAlert != null ? $"<color=#FF472E>!</color>  <color=#FFF1A6>{lastAlert}</color>  <color=#FF472E>!</color>" :
                 fever > 0 ? $"狂热 ×3   {fever}秒" : lastCombo > 1 ? $"连击 ×{lastCombo}" : "";
+        }
+
+        /// <summary>
+        /// 经验条先快后慢地增长 升级暂停期间也能完成填充
+        /// </summary>
+        private void LateUpdate()
+        {
+            if (Run == null || xpRemaining <= 0)
+                return;
+
+            xpRemaining = Mathf.Max(0, xpRemaining - Time.unscaledDeltaTime);
+            float remaining = xpRemaining / xpFillDuration;
+            xpFill.anchorMax = new Vector2(Mathf.Lerp(xpTarget, xpFrom, remaining * remaining), 1);
         }
 
         /// <summary>
@@ -394,27 +504,57 @@ namespace YangTools.Demos
         }
 
         /// <summary>
-        /// 每局只发放一次金币
+        /// 死里逃生未生效时先暂停本局 再决定复活或结算
         /// </summary>
-        private void Finish()
+        private void Crash()
         {
-            if (stage != Stage.Flying)
+            stage = Stage.Reviving;
+            Controls(false);
+            popups.Clear();
+            if (Run.RevivesLeft <= 0)
+            {
+                Finish();
+                return;
+            }
+            Time.timeScale = 0;
+            revivePanel.Open(score, (int)elapsed);
+        }
+
+        /// <summary>
+        /// 在原位置恢复战斗 阵亡帧若同时升级则先处理选卡
+        /// </summary>
+        internal void ContinueAfterRevive()
+        {
+            if (!Reviving || Ads.Busy || !Run.ReviveFromAd(catalog.CombatAds.Immunity))
+                return;
+            squadron.ClearThreats(elapsed + catalog.CombatAds.SafeInterval);
+            revivePanel.BeginProtection();
+            NextChoice();
+        }
+
+        /// <summary>
+        /// 仅在复活次数耗尽或主动放弃时结算一次
+        /// </summary>
+        internal void Finish()
+        {
+            if (!Reviving || Ads.Busy)
                 return;
             stage = Stage.Result;
+            Time.timeScale = previousScale;
             squadron.StopWave();
             popups.Clear();
             squadron.Explode(plane.transform.position);
             plane.gameObject.SetActive(false);
             ShowPanel(false);
+            bool updateRecords = true;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (Run.TestRun)
-            {
-                result.text = $"得分  {score}    等级  {Run.Skills.Level}\n生存  {FormatTime((int)elapsed)}\n<color=#DB7A10>GM 测试对局\n不计入纪录</color>";
-                return;
-            }
+            updateRecords = !Run.TestRun;
 #endif
-            int reward = Profile.Complete(elapsed, score);
-            result.text = $"得分  {score}    等级  {Run.Skills.Level}\n生存  {FormatTime((int)elapsed)}    最佳  {FormatTime(Profile.BestTime)}\n最高分  {Profile.BestScore}\n<color=#DB7A10>金币  +{reward}</color>";
+            int reward = Profile.Complete(elapsed, score, updateRecords);
+            string records = updateRecords
+                ? $"    最佳  {FormatTime(Profile.BestTime)}\n最高分  {Profile.BestScore}"
+                : "\nGM 测试对局不计入纪录";
+            result.text = $"得分  {score}    等级  {Run.Skills.Level}\n生存  {FormatTime((int)elapsed)}{records}\n<color=#DB7A10>金币  +{reward}</color>";
         }
 
         /// <summary>
@@ -425,8 +565,33 @@ namespace YangTools.Demos
             Controls(false);
             actionPopup.Open();
             skillsButton.gameObject.SetActive(paused);
+            resultFuel.gameObject.SetActive(!paused);
+            if (!paused)
+                fuelShop.Refresh();
+            retryCost.transform.parent.gameObject.SetActive(!paused);
             title.text = paused ? "飞行暂停" : "飞行结束";
             caption.text = paused ? "继续飞行" : "重新挑战";
+            caption.rectTransform.anchoredPosition = paused ? Vector2.zero : Vector2.left * 61;
+        }
+
+        /// <summary>
+        /// 主动浏览补给站时保留结算页和本局奖励
+        /// </summary>
+        private void OpenResultShop()
+        {
+            if (AtResult)
+                fuelShop.Open(FlightFuelSource.Browse);
+        }
+
+        /// <summary>
+        /// 随补给站同步结算页的燃油和下一格恢复时间
+        /// </summary>
+        internal void RefreshResultFuel()
+        {
+            FlightFuel fuel = Profile.Fuel;
+            resultFuelValue.text = fuel.Balance;
+            resultFuelValue.color = fuel.Ready ? Color.white : new Color32(255, 112, 95, 255);
+            resultFuelTime.text = fuel.RecoveryText;
         }
 
         /// <summary>
@@ -434,6 +599,7 @@ namespace YangTools.Demos
         /// </summary>
         private void SetHud(bool playing)
         {
+            revivePanel.EndProtection();
             clock.gameObject.SetActive(playing);
             hearts.gameObject.SetActive(playing);
             progress.SetActive(playing);
@@ -447,6 +613,7 @@ namespace YangTools.Demos
         /// </summary>
         private void Controls(bool playing)
         {
+            revivePanel.SetFlying(playing);
             if (!playing)
                 stick.OnPointerUp(null);
             stick.gameObject.SetActive(playing);
@@ -460,7 +627,7 @@ namespace YangTools.Demos
         private void Continue()
         {
             if (stage == Stage.Result)
-                actionPopup.Close(Restart);
+                Launch();
             else if (stage == Stage.Paused)
                 actionPopup.Close(Resume);
         }
@@ -476,7 +643,7 @@ namespace YangTools.Demos
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        internal bool CanOpenGM => stage == Stage.Flying || stage == Stage.Lobby && lobby.AtHome && !upgrade.BookOpen;
+        internal bool CanOpenGM => stage == Stage.Flying || AtHome && !fuelShop.IsOpen;
 
         /// <summary>
         /// 从大厅或飞行界面进入调试并阻止摇杆继续接收操作
@@ -506,7 +673,7 @@ namespace YangTools.Demos
                 stage = Stage.Lobby;
                 return;
             }
-            lastLevel = -1;
+            lastExperience = -1;
             RefreshHud();
             Resume();
         }
@@ -517,10 +684,15 @@ namespace YangTools.Demos
         internal int AddGMCoins(int amount)
         {
             int credited = Profile.AddCoins(amount);
-            lobby.RefreshCoins();
+            RefreshBalance();
             return credited;
         }
 #endif
+
+        /// <summary>
+        /// 购买后同步大厅金币并保留机身角度
+        /// </summary>
+        internal void RefreshBalance() => lobby.RefreshCoins();
 
         #endregion
     }

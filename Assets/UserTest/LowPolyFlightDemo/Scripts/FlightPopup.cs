@@ -18,6 +18,8 @@ namespace YangTools.Demos
         [SerializeField] private float rise = 32f; // 上移距离
 
         private Sequence motion; // 当前补间
+        private float deadline; // 动画失去驱动时的最晚完成时间
+        private System.Action closed; // 退场后待执行的操作
         private RectTransform content; // 动画作用的矩形
         private Vector2 position; // 原始布局位置
         private Vector3 scale; // 原始缩放
@@ -59,6 +61,8 @@ namespace YangTools.Demos
 
             IsClosing = true;
             motion?.Kill();
+            closed = onClosed;
+            deadline = Time.unscaledTime + closeDuration + .1f;
             group.blocksRaycasts = false;
             group.interactable = false;
             motion = DOTween.Sequence().SetUpdate(true).SetRecyclable(false)
@@ -67,12 +71,18 @@ namespace YangTools.Demos
                 .Join(content.DOScale(scale * startScale, closeDuration).SetEase(Ease.InQuad));
             if (backdrop != null)
                 motion.Join(backdrop.DOFade(0, closeDuration).SetEase(Ease.InQuad));
-            motion.OnComplete(() =>
-            {
-                motion = null;
-                HideImmediate();
-                onClosed?.Invoke();
-            });
+            motion.OnComplete(FinishClose);
+        }
+
+        /// <summary>
+        /// 先收起遮罩再执行一次回调以允许连续升级立即打开下一页
+        /// </summary>
+        private void FinishClose()
+        {
+            motion = null;
+            var callback = closed;
+            HideImmediate();
+            callback?.Invoke();
         }
 
         /// <summary>
@@ -90,6 +100,7 @@ namespace YangTools.Demos
             group.alpha = 0;
             content.localScale = scale * startScale;
             content.anchoredPosition = position - Vector2.up * rise;
+            deadline = Time.unscaledTime + duration + .1f;
 
             motion = DOTween.Sequence().SetUpdate(true).SetRecyclable(false)
                 .Join(group.DOFade(opacity, duration * .65f).SetEase(Ease.OutQuad))
@@ -103,6 +114,31 @@ namespace YangTools.Demos
                 SetShade(0);
                 motion.Insert(0, backdrop.DOFade(shade, duration * .7f).SetEase(Ease.OutQuad));
             }
+            motion.OnComplete(FinishOpen);
+        }
+
+        /// <summary>
+        /// 使用独立于补间驱动的时钟避免不可见弹窗阻塞暂停中的战斗
+        /// </summary>
+        private void Update()
+        {
+            if (motion == null || Time.unscaledTime < deadline)
+                return;
+
+            motion.Kill();
+            if (IsClosing)
+                FinishClose();
+            else
+                FinishOpen();
+        }
+
+        /// <summary>
+        /// 入场结束时恢复完整布局和射线检测
+        /// </summary>
+        private void FinishOpen()
+        {
+            motion = null;
+            RestoreLayout();
         }
 
         /// <summary>
@@ -130,7 +166,16 @@ namespace YangTools.Demos
         {
             motion?.Kill();
             motion = null;
+            closed = null;
             IsClosing = false;
+            RestoreLayout();
+        }
+
+        /// <summary>
+        /// 还原本次打开前缓存的内容和遮罩状态
+        /// </summary>
+        private void RestoreLayout()
+        {
             content.localScale = scale;
             content.anchoredPosition = position;
             group.alpha = opacity;

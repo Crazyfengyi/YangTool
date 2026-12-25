@@ -15,6 +15,7 @@ namespace YangTools.Demos
         [SerializeField] private FlightTile card; // 卡片
         [SerializeField] private Button shuffle; // 刷新
         [SerializeField] private TMP_Text remaining; // 剩余次数
+        [SerializeField] private TMP_Text feedback; // 广告失败提示
         [SerializeField] private FlightPopup bookPopup; // 图鉴
         [SerializeField] private TMP_Text pageTitle; // 当前流派
         [SerializeField] private Button previous; // 上一页
@@ -31,6 +32,7 @@ namespace YangTools.Demos
         private int page; // 图鉴页码
         private bool pausedBook; // 是否查看已获技能
         private float opened; // 界面打开时间
+        private float checkAt; // 广告状态复查时间
 
         internal FlightPopup Evolution => evolutionPopup;
         internal bool BookOpen => bookPopup.IsOpen;
@@ -51,7 +53,7 @@ namespace YangTools.Demos
                 rows[i] = Instantiate(row, list);
                 ((RectTransform)rows[i].transform).anchoredPosition = Vector2.up * (3 - i) * 180;
             }
-            shuffle.onClick.AddListener(() => Offer(true));
+            shuffle.onClick.AddListener(RequestRefresh);
             next.onClick.AddListener(() => Page(page + 1));
             previous.onClick.AddListener(() => Page(page + 5));
             close.onClick.AddListener(() => bookPopup.Close());
@@ -71,18 +73,23 @@ namespace YangTools.Demos
         /// <summary>
         /// 展示当前三张不同技能卡
         /// </summary>
-        internal void Offer(bool refresh)
+        internal void Offer() => Offer(false);
+
+        /// <summary>
+        /// 仅在本次激励发放后替换已展示的候选
+        /// </summary>
+        private void Offer(bool refresh)
         {
             FlightProgression skills = game.Run.Skills;
-            if (!skills.Ready || choicePopup.IsClosing || refresh && skills.Refreshed)
+            if (!skills.Ready || choicePopup.IsClosing || refresh && !skills.CanRefresh)
                 return;
             skills.Draw(refresh);
             deck.localScale = Vector3.one;
             choicePopup.Open();
             opened = Time.unscaledTime;
             level.text = $"等级提升   LV.{skills.Level + 1}";
-            shuffle.interactable = !refresh;
-            remaining.text = refresh ? "刷新已用完" : "刷新选择   1/1";
+            feedback.text = "";
+            UpdateRefresh();
             for (int i = 0; i < cards.Length; i++)
             {
                 FlightTile tile = cards[i];
@@ -101,11 +108,55 @@ namespace YangTools.Demos
         }
 
         /// <summary>
+        /// 广告完成时核对原对局与本次升级 防止回调作用到下一组选择
+        /// </summary>
+        private void RequestRefresh()
+        {
+            if (!game.Picking || !choicePopup.IsOpen || choicePopup.IsClosing || game.Ads.Busy)
+                return;
+            FlightProgression skills = game.Run.Skills;
+            if (!skills.CanRefresh || !game.Ads.IsAvailable)
+                return;
+            int current = skills.Level;
+            feedback.text = "";
+            game.Ads.Show(FlightRewardPlacement.FlightSkillRefresh, result =>
+            {
+                if (!game.Picking || game.Run.Skills != skills || skills.Level != current || !choicePopup.IsOpen || choicePopup.IsClosing)
+                    return;
+                if (result.Success)
+                    Offer(true);
+                else
+                {
+                    feedback.text = result.ErrorMessage;
+                    UpdateRefresh();
+                }
+            });
+            UpdateRefresh();
+        }
+
+        /// <summary>
+        /// 没有新候选时禁用刷新 保留当前卡片供玩家选择
+        /// </summary>
+        private void UpdateRefresh()
+        {
+            checkAt = Time.unscaledTime + .5f;
+            FlightProgression skills = game.Run.Skills;
+            var ads = game.Ads;
+            shuffle.interactable = !ads.Busy && skills.CanRefresh && ads.IsAvailable;
+            shuffle.image.color = shuffle.interactable ? new Color32(0, 167, 119, 255) : new Color32(106, 127, 143, 255);
+            remaining.text = ads.Busy ? "广告播放中" :
+                skills.RefreshesLeft == 0 ? "刷新已用完" :
+                !skills.CanRefresh ? "暂无可刷新技能" :
+                !ads.IsAvailable ? "广告暂不可用" :
+                $"广告刷新  {skills.RefreshesLeft}/{game.Data.CombatAds.Refreshes}";
+        }
+
+        /// <summary>
         /// 阻止连续点击穿透到下一次升级
         /// </summary>
         private void Choose(int index)
         {
-            if (Time.unscaledTime - opened < .18f || !choicePopup.IsOpen)
+            if (game.Ads.Busy || Time.unscaledTime - opened < .18f || !choicePopup.IsOpen)
                 return;
             choicePopup.Close(() => game.Choose(index));
         }
@@ -178,7 +229,11 @@ namespace YangTools.Demos
         /// </summary>
         private void Update()
         {
-            if (choicePopup.IsOpen && game.Run.Skills.Refreshed)
+            if (!choicePopup.IsOpen || game == null || game.Run == null)
+                return;
+            if (Time.unscaledTime >= checkAt)
+                UpdateRefresh();
+            if (game.Run.Skills.RefreshesUsed > 0)
                 deck.localScale = Vector3.one * Mathf.SmoothStep(.8f, 1, (Time.unscaledTime - opened) / .2f);
         }
     }

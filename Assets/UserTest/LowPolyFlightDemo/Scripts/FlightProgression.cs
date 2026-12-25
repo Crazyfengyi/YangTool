@@ -20,7 +20,11 @@ namespace YangTools.Demos
         internal int Cost => catalog.FirstCost + (Level - 1) * catalog.Increment;
         internal bool Ready => !Maxed && Experience >= Cost;
         internal bool Maxed { get; private set; }
-        internal bool Refreshed { get; private set; }
+        internal int RefreshesUsed { get; private set; }
+        internal int RefreshesLeft => Mathf.Max(0, catalog.CombatAds.Refreshes - RefreshesUsed);
+        internal bool CanRefresh => Ready && RefreshesLeft > 0 && HasAlternative;
+        private bool HasAlternative { get; set; }
+
         /// <summary>
         /// 查询技能等级
         /// </summary>
@@ -68,17 +72,17 @@ namespace YangTools.Demos
         }
 
         /// <summary>
-        /// 优先抽取已投入但未进化的流派并保留一次刷新
+        /// 优先抽取已投入但未进化的流派 从完整候选池判断下一次能否刷新
         /// </summary>
         internal void Draw(bool refresh)
         {
-            if (!Ready || refresh && Refreshed)
+            if (!Ready || refresh && !CanRefresh)
                 return;
 
             previous.Clear();
             if (refresh)
                 previous.AddRange(Choices);
-            Refreshed = refresh;
+            RefreshesUsed = refresh ? RefreshesUsed + 1 : 0;
             Choices.Clear();
             available.Clear();
             foreach (FlightAbility skill in catalog.Skills)
@@ -104,6 +108,8 @@ namespace YangTools.Demos
             foreach (FlightAbility skill in previous)
                 if (Choices.Count < 3)
                     Choices.Add(skill);
+            // 多次刷新时上轮未保留的卡片可再次进入候选池
+            HasAlternative = System.Array.Exists(catalog.Skills, skill => Eligible(skill) && !Choices.Contains(skill));
         }
 
         /// <summary>

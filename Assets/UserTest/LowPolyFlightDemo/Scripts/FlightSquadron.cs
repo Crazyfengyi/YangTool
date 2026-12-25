@@ -89,6 +89,16 @@ namespace YangTools.Demos
         }
 
         /// <summary>
+        /// 复活时直接回收敌弹 不触发击毁计分或重置友方编队
+        /// </summary>
+        internal void ClearThreats(float safeUntil)
+        {
+            waves.DelayAfterRevive(safeUntil);
+            foreach (FlightMissile shot in shots)
+                shot.gameObject.SetActive(false);
+        }
+
+        /// <summary>
         /// 先处理子弹拦截与导弹互撞再结算飞机受击
         /// </summary>
         internal bool Tick(FlightPlane plane, float elapsed, float dt, FlightSkillController run)
@@ -349,7 +359,7 @@ namespace YangTools.Demos
         /// </summary>
         private void LateUpdate()
         {
-            indicators.Draw(shots);
+            indicators?.Draw(shots);
         }
 
         /// <summary>

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace YangTools.Demos
 {
     /// <summary>
-    /// 大厅金币与单局战斗调试
+    /// 大厅金币 燃油与单局战斗调试
     /// </summary>
     public sealed class FlightGMPanel : MonoBehaviour
     {
@@ -23,6 +23,12 @@ namespace YangTools.Demos
         [SerializeField] private Button small; // 增加一百
         [SerializeField] private Button medium; // 增加一千
         [SerializeField] private Button large; // 增加一万
+        [SerializeField] private GameObject fuelPanel; // 大厅燃油调试
+        [SerializeField] private TMP_Text fuelValue; // 当前燃油
+        [SerializeField] private TMP_Text fuelTime; // 下次恢复
+        [SerializeField] private Button fuelAdd; // 增加一格
+        [SerializeField] private Button fuelFull; // 补满
+        [SerializeField] private Button fuelEmpty; // 清空
         [SerializeField] private GameObject battle; // 局内专属操作
         [SerializeField] private TMP_Text health; // 当前耐久
         [SerializeField] private Button healthLock; // 锁血开关
@@ -39,6 +45,7 @@ namespace YangTools.Demos
         private readonly FlightGMSkillRow[] rows = new FlightGMSkillRow[6]; // 单页最多六项
         private FlightGame game; // 所属对局
         private int page; // 当前流派
+        private float updateFuelAt; // 下一次倒计时刷新
 
         /// <summary>
         /// 绑定入口并预热各流派共用的技能行
@@ -52,6 +59,9 @@ namespace YangTools.Demos
             small.onClick.AddListener(() => Credit(100));
             medium.onClick.AddListener(() => Credit(1000));
             large.onClick.AddListener(() => Credit(10000));
+            fuelAdd.onClick.AddListener(() => AdjustFuel(false, false));
+            fuelFull.onClick.AddListener(() => AdjustFuel(true, false));
+            fuelEmpty.onClick.AddListener(() => AdjustFuel(false, true));
             healthLock.onClick.AddListener(ToggleLock);
             fill.onClick.AddListener(() => Grant(null, true));
             for (int i = 0; i < tabs.Length; i++)
@@ -73,6 +83,8 @@ namespace YangTools.Demos
         /// </summary>
         private void LateUpdate()
         {
+            if (fuelPanel.activeInHierarchy && Time.unscaledTime >= updateFuelAt)
+                RefreshFuel();
             bool visible = game.CanOpenGM;
             if (entry.gameObject.activeSelf == visible)
                 return;
@@ -88,21 +100,45 @@ namespace YangTools.Demos
         }
 
         /// <summary>
-        /// 大厅仅显示钱包并根据战斗状态调整弹窗高度
+        /// 大厅显示金币和燃油 战斗中显示金币和局内操作
         /// </summary>
         private void Open()
         {
             if (popup.IsOpen || !game.OpenGM())
                 return;
             bool playing = game.Run != null;
-            body.sizeDelta = new Vector2(960, playing ? 1710 : 546);
+            body.sizeDelta = new Vector2(960, playing ? 1710 : 826);
             battle.SetActive(playing);
+            fuelPanel.SetActive(!playing);
+            if (!playing)
+                RefreshFuel();
             exitText.text = playing ? "继续飞行" : "返回大厅";
             balance.text = $"当前金币   {game.Profile.Coins}";
             gain.text = "";
             if (playing)
                 Select(page);
             popup.Open();
+        }
+
+        /// <summary>
+        /// 调整大厅燃油并同步倒计时
+        /// </summary>
+        private void AdjustFuel(bool full, bool empty)
+        {
+            game.Profile.AdjustFuel(full, empty);
+            RefreshFuel();
+        }
+
+        /// <summary>
+        /// 显示调试后的油量和恢复进度
+        /// </summary>
+        private void RefreshFuel()
+        {
+            game.Profile.RefreshFuel();
+            var fuel = game.Profile.Fuel;
+            fuelValue.text = $"当前燃油   {fuel.Balance}";
+            fuelTime.text = $"下次恢复   {fuel.Countdown}";
+            updateFuelAt = Time.unscaledTime + .5f;
         }
 
         /// <summary>
@@ -172,7 +208,7 @@ namespace YangTools.Demos
             string state = skills.Evolved(page) ? $"已进化   {data.Evolutions[page].Title}" :
                 $"进化进度   {skills.Counts[page]}/{data.EvolutionCost}";
             progress.text = $"{data.Branches[page]}流派     {state}";
-            policy.text = run.TestRun ? "测试对局   不记录成绩和结算金币" : "开启锁血或添加技能后，本局不计成绩和结算金币";
+            policy.text = run.TestRun ? "测试对局   金币正常结算，不计入纪录" : "开启锁血或添加技能后，金币正常结算，不计入纪录";
             int count = 0;
             bool available = false;
             foreach (FlightAbility skill in data.Skills)

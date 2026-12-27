@@ -35,6 +35,7 @@ namespace YangTools.Demos
 #endif
         internal int MaxHealth => Aircraft.BaseHealth + (int)Skills[Hull] + Gear.ExtraHealth;
         internal float Immunity { get; private set; }
+        internal float DodgeTimeLeft => Mathf.Max(0, dashTime);
         internal float Phantom { get; private set; }
         internal bool Protected => Immunity > 0 || Phantom > 0;
         internal bool Armored { get; private set; }

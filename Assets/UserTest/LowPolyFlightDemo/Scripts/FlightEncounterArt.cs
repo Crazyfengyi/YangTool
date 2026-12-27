@@ -3,7 +3,7 @@ using UnityEngine;
 namespace YangTools.Demos
 {
     /// <summary>
-    /// 将首领装甲、危险范围和加速尾焰合入战场的动态网格
+    /// 将首领装甲 危险范围和加速速度线合入战场的动态网格
     /// </summary>
     internal sealed partial class FlightIndicators
     {
@@ -19,20 +19,18 @@ namespace YangTools.Demos
         /// <summary>
         /// 以战斗时钟驱动特效 暂停时保持静止
         /// </summary>
-        private void DrawBattle(FlightBoss boss, FlightSupplies supplies, Transform plane, FlightEquipment gear)
+        private void DrawBattle(FlightBoss boss, FlightSupplies supplies, FlightPlane player, FlightEquipment gear)
         {
             foreach (FlightSupplies.Drop item in supplies.Items)
                 if (item.Visible)
                     Circle(item.Position, 1.6f + .15f * Mathf.Sin(item.Left * 5), .09f, Pearl);
             if (gear.Boosting)
             {
+                player.DrawExhaust(gear.Thrust, gear.BoostLeft);
+                Transform plane = player.transform;
                 Vector3 tail = plane.position - plane.forward * 1.25f;
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    Vector3 nozzle = tail + plane.right * (.55f * side);
-                    Vector3 end = nozzle - plane.forward * (gear.Thrust * 5);
-                    Face(nozzle + plane.right * .27f, nozzle - plane.right * .27f, end, Ice);
-                    Face(nozzle + plane.right * .16f, nozzle - plane.right * .16f, Vector3.Lerp(nozzle, end, .7f) + Vector3.up * .15f, Pearl);
                     for (int i = 0; i < 5; i++)
                     {
                         float offset = Mathf.Repeat(gear.BoostLeft * 32 + i * 7, 24) - 12;

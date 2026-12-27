@@ -36,7 +36,7 @@ namespace YangTools.Demos
         /// <summary>
         /// 按世界方向绘制不随机身旋转的耐久条
         /// </summary>
-        internal void Draw(FlightMissile[] shots, FlightBoss boss, FlightSupplies supplies, Transform plane,
+        internal void Draw(FlightMissile[] shots, FlightBoss boss, FlightSupplies supplies, FlightPlane plane,
             FlightEquipment gear, FlightCompanion formation)
         {
             vertices.Clear();
@@ -46,7 +46,7 @@ namespace YangTools.Demos
             if (formation.WaveTime > 0)
                 DrawWave(formation.WaveOrigin, formation.WaveTime, formation.WaveRadius);
             if (plane != null && formation.Evolved)
-                DrawTactics(formation, plane);
+                DrawTactics(formation, plane.transform);
             foreach (FlightMissile shot in shots)
             {
                 if (!shot.Active)

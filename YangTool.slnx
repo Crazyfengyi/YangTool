@@ -31,6 +31,9 @@
   <Project Path="Assets/Plugins/JMO Assets/Cartoon FX Remaster/Demo Assets/Kino Bloom/KinoBloom.Runtime.gen.csproj" />
   <Project Path="Assets/Plugins/JMO Assets/Welcome Screen/CFXR.WelcomeScreen.gen.csproj" />
   <Project Path="Assets/UserTest/AllProjects/FruitTowerDemo/FruitTowerDemo.gen.csproj" />
+  <Project Path="Assets/UserTest/BlackHoleDemo/BlackHoleDemo.gen.csproj" />
+  <Project Path="Assets/UserTest/JourneyToWestBattle/Scripts/JourneyBattle.gen.csproj" />
+  <Project Path="Assets/UserTest/JourneyToWestBattle/Tests/Editor/JourneyBattle.Tests.gen.csproj" />
   <Project Path="Assets/UserTest/ResizeSettingLib/Core/Scripts/ResizeSettingLib.gen.csproj" />
   <Project Path="Assets/UserTest/ShopSystem/Editor/ShopSystem.Editor.gen.csproj" />
   <Project Path="Assets/UserTest/ShopSystem/ShopSystem.gen.csproj" />

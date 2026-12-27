@@ -33,7 +33,7 @@ namespace YangTools.Demos
         private FlightWaves waves; // 来袭调度
         private FlightMissileArt art; // 共享弹体模型
         private FlightIndicators indicators; // 耐久与蓄力预告
-        private Transform player; // 涡轮尾流原点
+        private FlightPlane player; // 主机气流与编队参照
         private FlightEquipment equipment; // 当前飞行装备
         private Mesh interceptor; // 母舰攻击机
         private bool[] sparks; // 受击火花标记
@@ -160,7 +160,7 @@ namespace YangTools.Demos
         /// </summary>
         internal bool Tick(FlightPlane plane, float elapsed, float dt, FlightSkillController run)
         {
-            player = plane.transform;
+            player = plane;
             equipment = run.Gear;
             Vector3 target = plane.transform.position;
             float difficulty = elapsed * 300 / rampTime;

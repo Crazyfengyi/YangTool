@@ -119,9 +119,9 @@ namespace YangTools.Demos
     }
 
     /// <summary>
-    /// 云海飞行成长与资源配置
+    /// 导弹别追我成长与资源配置
     /// </summary>
-    [CreateAssetMenu(menuName = "云海飞行/成长配置")]
+    [CreateAssetMenu(menuName = "导弹别追我/成长配置")]
     public sealed class FlightCatalog : ScriptableObject
     {
         public FlightFuelSettings Fuel = new(); // 燃油恢复与补给价格

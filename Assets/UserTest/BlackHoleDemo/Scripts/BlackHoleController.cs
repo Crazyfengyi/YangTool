@@ -127,6 +127,20 @@ namespace BlackHoleDemo
         }
 
         /// <summary>
+        /// 在完整地面上同时关闭开口的碰撞与草坪裁剪
+        /// </summary>
+        internal void SetOpening(bool open, Renderer meadow, Renderer shadows)
+        {
+            surface.enabled = open;
+            if (open) return;
+            visuals ??= new MaterialPropertyBlock();
+            visuals.SetVector(Hole, new Vector4(0, 0, -10, 0));
+            visuals.SetVector(FieldSize, new Vector4(BlackHoleLevel.HalfWidth, BlackHoleLevel.HalfLength, 0, 0));
+            meadow.SetPropertyBlock(visuals);
+            shadows.SetPropertyBlock(visuals);
+        }
+
+        /// <summary>
         /// 同步地面开口与阴影裁剪范围
         /// </summary>
         internal void Draw(Renderer meadow, Renderer shadows)
@@ -134,6 +148,7 @@ namespace BlackHoleDemo
             float progress = stage + 1 == floors.Length ? 1f :
                 Mathf.InverseLerp(thresholds[stage], thresholds[stage + 1], total);
             pulse = Mathf.Max(0, pulse - Time.deltaTime * 2.6f);
+            visuals ??= new MaterialPropertyBlock();
             visuals.SetVector(Hole, new Vector4(Center.x, Center.z, Radius, progress));
             visuals.SetFloat(Pulse, pulse);
             visuals.SetVector(FieldSize, new Vector4(BlackHoleLevel.HalfWidth, BlackHoleLevel.HalfLength, 0, 0));

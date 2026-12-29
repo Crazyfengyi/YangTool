@@ -23,12 +23,14 @@ namespace BlackHoleDemo
         internal float Radius => radius;
         internal Vector3 Position => body.position;
         internal bool InPlay => gameObject.activeSelf;
+        internal Color FragmentColor { get; private set; }
 
         /// <summary>
         /// 记录关卡初始姿态
         /// </summary>
-        internal void Prepare()
+        internal void Prepare(Color color)
         {
+            FragmentColor = color;
             origin = body.position;
             orientation = body.rotation;
         }
@@ -58,6 +60,33 @@ namespace BlackHoleDemo
         {
             body.isKinematic = false;
             body.WakeUp();
+        }
+
+        /// <summary>
+        /// 以碰撞体表面计算冲击距离
+        /// </summary>
+        internal float DistanceTo(Vector3 point)
+        {
+            return Vector3.Distance(shape.ClosestPoint(point), point);
+        }
+
+        /// <summary>
+        /// 从场地移除已摧毁的物品并保留重玩时复用的实例
+        /// </summary>
+        internal void Shatter()
+        {
+            gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// 按距离衰减水平冲击与上抛速度
+        /// </summary>
+        internal void Kick(Vector3 point, float strength)
+        {
+            Vector3 away = body.position - point;
+            away.y = 0;
+            body.AddForce((away.normalized * 4.6f + Vector3.up * 5.4f) * strength, ForceMode.VelocityChange);
+            body.AddTorque(Random.insideUnitSphere * (12f * strength), ForceMode.VelocityChange);
         }
 
         /// <summary>

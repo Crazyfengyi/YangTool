@@ -95,8 +95,33 @@ namespace BlackHoleDemo
                     Vector3 p = items[i].Position;
                     float reach = radius + items[i].Radius * .4f;
                     if ((new Vector2(p.x, p.z) - point).sqrMagnitude > reach * reach) continue;
-                    tower.Standing = false;
-                    for (int j = tower.Start; j < tower.End; j++) items[j].Release();
+                    ReleaseTower(tower);
+                    break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// 让整座塔恢复刚体模拟
+        /// </summary>
+        private void ReleaseTower(Tower tower)
+        {
+            tower.Standing = false;
+            for (int i = tower.Start; i < tower.End; i++) items[i].Release();
+        }
+
+        /// <summary>
+        /// 冲击波触及任意楼层时先解除对应塔体的锁定
+        /// </summary>
+        internal void ReleaseInBlast(Vector3 point, float range)
+        {
+            foreach (Tower tower in towers)
+            {
+                if (!tower.Standing) continue;
+                for (int i = tower.Start; i < tower.End; i++)
+                {
+                    if (items[i].DistanceTo(point) > range) continue;
+                    ReleaseTower(tower);
                     break;
                 }
             }
@@ -109,8 +134,23 @@ namespace BlackHoleDemo
         {
             Quaternion rotation = Quaternion.Euler(0, items.Count * 137.5f, 0);
             SwallowableItem item = Instantiate(prefab, new Vector3(x, y, z), rotation, transform);
-            item.Prepare();
+            item.Prepare(FragmentColor(prefab));
             items.Add(item);
+        }
+
+        /// <summary>
+        /// 为不同口味的碎片选取主色
+        /// </summary>
+        private Color FragmentColor(SwallowableItem food)
+        {
+            if (food == melon || food == kiwi) return new Color(.36f, .85f, .035f);
+            if (food == pineapple || food == lemonJelly) return new Color(1, .72f, .018f);
+            if (food == orange) return new Color(1, .28f, .006f);
+            if (food == sky) return new Color(.035f, .53f, 1);
+            if (food == pink) return new Color(1, .093f, .39f);
+            if (food == blueberry) return new Color(.038f, .09f, .72f);
+            if (food == grapeJelly) return new Color(.55f, .04f, .86f);
+            return new Color(.94f, .028f, .018f);
         }
 
         /// <summary>

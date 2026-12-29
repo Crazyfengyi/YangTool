@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$OdinDirectory,
     [Parameter(Mandatory = $true)][string]$UnityDataDirectory,
-    [Parameter(Mandatory = $true)][string]$BackupDirectory
+    [Parameter(Mandatory = $true)][string]$BackupDirectory,
+    [switch]$SerializationEditor
 )
 
 $ErrorActionPreference = 'Stop'
@@ -12,6 +13,13 @@ $backup = New-Item -ItemType Directory -Path $BackupDirectory
 $staging = New-Item -ItemType Directory -Path (Join-Path $backup.FullName 'patched')
 $variants = @('.', 'NoEditor', 'NoEmitAndNoEditor')
 $assemblyName = 'Sirenix.Utilities.dll'
+$typeName = 'Sirenix.Utilities.UnityExtensions'
+if ($SerializationEditor) {
+    # 撤销记录使用序列化程序集中的独立实现，仅修补编辑器版本。
+    $variants = @('.')
+    $assemblyName = 'Sirenix.Serialization.dll'
+    $typeName = 'Sirenix.Serialization.Utilities.UnityExtensions'
+}
 
 $unity = [Mono.Cecil.AssemblyDefinition]::ReadAssembly(
     (Join-Path $UnityDataDirectory 'Managed/UnityEngine/UnityEngine.CoreModule.dll'))
@@ -36,9 +44,15 @@ try {
         $original = Join-Path $backupFolder $assemblyName
         Copy-Item -LiteralPath $source -Destination $original
 
-        $odin = [Mono.Cecil.AssemblyDefinition]::ReadAssembly($original)
+        $reader = [Mono.Cecil.ReaderParameters]::new()
+        $pdb = [IO.Path]::ChangeExtension($source, '.pdb')
+        if ($SerializationEditor -and (Test-Path -LiteralPath $pdb)) {
+            Copy-Item -LiteralPath $pdb -Destination $backupFolder
+            $reader.ReadSymbols = $true
+        }
+        $odin = [Mono.Cecil.AssemblyDefinition]::ReadAssembly($original, $reader)
         try {
-            $type = $odin.MainModule.GetType('Sirenix.Utilities.UnityExtensions')
+            $type = $odin.MainModule.GetType($typeName)
             $method = @($type.Methods | Where-Object {
                 $_.Name -eq 'SafeIsUnityNull' -and $_.HasBody -and $_.IsStatic -and
                 $_.ReturnType.FullName -eq 'System.Boolean' -and $_.Parameters.Count -eq 1 -and
@@ -70,6 +84,7 @@ try {
             # Cecil 会重新排列方法编号 更新模块标识以便 Unity 重建 TypeCache
             $writer = [Mono.Cecil.WriterParameters]::new()
             $writer.DeterministicMvid = $true
+            $writer.WriteSymbols = $odin.MainModule.HasSymbols
             $odin.Write((Join-Path $stagingFolder $assemblyName), $writer)
         }
         finally {

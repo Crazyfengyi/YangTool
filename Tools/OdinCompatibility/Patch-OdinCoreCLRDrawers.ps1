@@ -16,6 +16,8 @@ $backup = New-Item -ItemType Directory -Path $BackupDirectory
 $staging = New-Item -ItemType Directory -Path (Join-Path $backup.FullName 'patched')
 $original = Join-Path $backup.FullName $name
 Copy-Item -LiteralPath $source -Destination $original
+$pdb = [IO.Path]::ChangeExtension($source, '.pdb')
+if (Test-Path -LiteralPath $pdb) { Copy-Item -LiteralPath $pdb -Destination $backup.FullName }
 
 $resolver = [Mono.Cecil.DefaultAssemblyResolver]::new()
 $resolver.AddSearchDirectory((Resolve-Path (Join-Path $OdinDirectory 'Assemblies')).Path)
@@ -23,6 +25,7 @@ $resolver.AddSearchDirectory((Join-Path $UnityDataDirectory 'Managed/UnityEngine
 $resolver.AddSearchDirectory((Join-Path $UnityDataDirectory 'Managed'))
 $reader = [Mono.Cecil.ReaderParameters]::new()
 $reader.AssemblyResolver = $resolver
+$reader.ReadSymbols = Test-Path -LiteralPath $pdb
 $odin = [Mono.Cecil.AssemblyDefinition]::ReadAssembly($original, $reader)
 try {
     $module = $odin.MainModule
@@ -82,7 +85,10 @@ try {
         $il.InsertAfter($branch, $loadWrapper)
     }
     [Mono.Cecil.Rocks.MethodBodyRocks]::OptimizeMacros($body)
-    $odin.Write((Join-Path $staging.FullName $name))
+    # 保持调试符号与修补后的方法偏移一致
+    $writer = [Mono.Cecil.WriterParameters]::new()
+    $writer.WriteSymbols = $module.HasSymbols
+    $odin.Write((Join-Path $staging.FullName $name), $writer)
     Write-Output "Patched assembly staged in $($staging.FullName)"
 }
 finally {

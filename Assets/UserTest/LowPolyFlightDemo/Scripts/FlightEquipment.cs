@@ -36,6 +36,8 @@ namespace YangTools.Demos
         internal int Uses { get; private set; }
         internal int Pickups { get; set; }
         internal int Kills { get; set; }
+        internal int Dodges { get; set; } // 每枚敌弹只统计首次有效擦身
+        internal int Collisions { get; set; } // 两枚敌弹互撞记一次
         internal int Bosses { get; set; }
         internal float FireTime { get; set; }
         internal float SlowTime { get; set; }

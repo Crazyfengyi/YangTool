@@ -9,6 +9,8 @@ namespace YangTools.Demos
     [Serializable]
     internal sealed class FlightCareer
     {
+        internal const int PerLevel = 300; // 每级战机熟练度
+        internal const int MasteryCap = 9 * PerLevel; // 从一级升至十级
         private static readonly int[] Goals = { 180, 30, 5, 1 }; // 每日目标
         private static readonly int[] Payouts = { 100, 120, 80, 200 }; // 任务金币
         private static readonly string[] Titles = { "累计飞行秒数", "击毁追踪导弹", "拾取战场道具", "击败空中首领" }; // 任务名称
@@ -36,13 +38,14 @@ namespace YangTools.Demos
         /// </summary>
         internal int Record(int aircraft, int seconds, FlightEquipment gear)
         {
-            int prior = mastery[aircraft] / 300;
-            mastery[aircraft] = Mathf.Min(2700, mastery[aircraft] + seconds + gear.Kills * 2 + gear.Bosses * 60);
+            int prior = LevelAt(mastery[aircraft]);
+            int earned = seconds + gear.Kills * 2 + gear.Dodges * 2 + gear.Collisions * 4 + gear.Bosses * 60;
+            mastery[aircraft] = Mathf.Min(MasteryCap, mastery[aircraft] + earned);
             daily[0] += seconds;
             daily[1] += gear.Kills;
             daily[2] += gear.Pickups;
             daily[3] += gear.Bosses;
-            return (mastery[aircraft] / 300 - prior) * 100;
+            return (LevelAt(mastery[aircraft]) - prior) * 100;
         }
 
         /// <summary>
@@ -88,12 +91,22 @@ namespace YangTools.Demos
             => complete ? $"<color=#098158>{text}</color>" : text;
 
         /// <summary>
+        /// 读取指定机型已入账的累计熟练度
+        /// </summary>
+        internal int Mastery(int id) => mastery[id];
+
+        /// <summary>
+        /// 结算与飞行日志共用同一等级换算
+        /// </summary>
+        internal static int LevelAt(int xp) => 1 + xp / PerLevel;
+
+        /// <summary>
         /// 展示等级与距离下一级的累计进度
         /// </summary>
         internal (string Level, string Progress) Rank(int id)
         {
             int xp = mastery[id];
-            return xp >= 2700 ? ("LV.10", "王牌") : ($"LV.{1 + xp / 300}", $"{xp % 300}/300");
+            return ($"LV.{LevelAt(xp)}", xp >= MasteryCap ? "王牌" : $"{xp % PerLevel}/{PerLevel}");
         }
     }
 }

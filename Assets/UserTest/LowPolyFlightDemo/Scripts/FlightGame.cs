@@ -54,6 +54,7 @@ namespace YangTools.Demos
         [SerializeField] private FlightPopup actionPopup; // 结算与暂停面板
         [SerializeField] private TMP_Text title; // 面板标题
         [SerializeField] private TMP_Text result; // 本次与最佳成绩
+        [SerializeField] private FlightMasteryResult masteryResult; // 本局战机熟练度
         [SerializeField] private Button resultFuel; // 结算补给入口
         [SerializeField] private TMP_Text resultFuelValue; // 结算燃油余量
         [SerializeField] private TMP_Text resultFuelTime; // 下次恢复时间
@@ -458,12 +459,22 @@ namespace YangTools.Demos
                     xp = stats.Xp;
             }
             points = Run.Reward(kind, points);
-            if (kind == FlightScoreKind.Intercept)
-                Run.Gear.Kills++;
-            if (kind == FlightScoreKind.Redirect)
+            // 按实际事件累计熟练度统计 不受得分倍率影响
+            switch (kind)
             {
-                points = Mathf.RoundToInt(300 * Run.Gear.ScoreRate);
-                xp = 0;
+                case FlightScoreKind.Intercept:
+                    Run.Gear.Kills++;
+                    break;
+                case FlightScoreKind.Dodge:
+                    Run.Gear.Dodges++;
+                    break;
+                case FlightScoreKind.Collision:
+                    Run.Gear.Collisions++;
+                    break;
+                case FlightScoreKind.Redirect:
+                    points = Mathf.RoundToInt(300 * Run.Gear.ScoreRate);
+                    xp = 0;
+                    break;
             }
             Run.Skills.Gain(xp);
             score += points;
@@ -642,7 +653,10 @@ namespace YangTools.Demos
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             updateRecords = !Run.TestRun;
 #endif
+            int aircraft = Profile.Selected;
+            int prior = Profile.Career.Mastery(aircraft);
             int reward = Profile.Complete(elapsed, score, updateRecords, Run.Gear);
+            masteryResult.Show(Run.Aircraft, prior, Profile.Career.Mastery(aircraft));
             string records = updateRecords
                 ? $"    最佳  {FormatTime(Profile.BestTime)}\n最高分  {Profile.BestScore}"
                 : "\nGM 测试对局不计入纪录";
@@ -655,6 +669,7 @@ namespace YangTools.Demos
         private void ShowPanel(bool paused)
         {
             Controls(false);
+            masteryResult.gameObject.SetActive(!paused);
             actionPopup.Open();
             skillsButton.gameObject.SetActive(paused);
             resultFuel.gameObject.SetActive(!paused);

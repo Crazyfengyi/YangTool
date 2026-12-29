@@ -12,12 +12,12 @@ namespace BlackHoleDemo
         [SerializeField] private float response = 5.5f; // 跟随速度
 
         /// <summary>
-        /// 将指针的相对位移换算为地面距离
+        /// 校正斜视镜头的纵向缩短并保留原始推杆力度
         /// </summary>
-        internal Vector3 Project(Vector2 delta)
+        internal Vector3 Project(Vector2 input)
         {
-            float unit = view.orthographicSize * 2f / view.pixelHeight;
-            return new Vector3(delta.x, 0, delta.y / transform.up.z) * unit;
+            Vector3 direction = new Vector3(input.x, 0, input.y / transform.up.z);
+            return direction.normalized * input.magnitude;
         }
 
         /// <summary>
@@ -46,9 +46,11 @@ namespace BlackHoleDemo
             float size = Mathf.Max(6.6f, 5.28f / view.aspect) + zoom * .5f;
             view.orthographicSize = Mathf.Lerp(view.orthographicSize, size, t);
             float portrait = Mathf.Clamp01((1f - view.aspect) * 2.3f);
-            float maxZ = Mathf.Lerp(4.5f, 1.85f, portrait);
-            float focusZ = Mathf.Clamp(p.z * .58f + 2.28f + portrait * 1.85f, -3f, maxZ);
-            Vector3 focus = new Vector3(p.x * .36f, 0, focusZ);
+            float halfDepth = size / transform.up.z;
+            float xLimit = Mathf.Max(1.4f, BlackHoleLevel.HalfWidth - size * view.aspect * .73f);
+            float zLimit = Mathf.Max(5.5f, BlackHoleLevel.HalfLength - halfDepth * .54f);
+            float focusZ = Mathf.Clamp(p.z + Mathf.Lerp(1.6f, 3.1f, portrait), -zLimit + portrait * 1.25f, zLimit);
+            Vector3 focus = new Vector3(Mathf.Clamp(p.x, -xLimit, xLimit), 0, focusZ);
             transform.position = Vector3.Lerp(transform.position, focus - transform.forward * 20, t);
         }
     }

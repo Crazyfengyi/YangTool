@@ -2,7 +2,8 @@ Shader "BlackHoleDemo/Meadow"
 {
     Properties
     {
-        _Hole ("Hole", Vector) = (0,-6.25,0.375,0)
+        _Hole ("Hole", Vector) = (0,-10.8,0.375,0)
+        _HalfSize ("Field half size", Vector) = (9.5,13,0,0)
         _Pulse ("Pulse", Float) = 0
     }
     SubShader
@@ -16,6 +17,7 @@ Shader "BlackHoleDemo/Meadow"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             float4 _Hole;
+            float4 _HalfSize;
             float _Pulse;
             struct V { float4 pos:SV_POSITION; float2 p:TEXCOORD0; };
             V Vert(float3 p:POSITION)
@@ -33,9 +35,9 @@ Shader "BlackHoleDemo/Meadow"
                 float r=length(offset);
                 float d=r-_Hole.z;
                 float aa=max(.003,fwidth(d));
-                float edge=max(abs(p.x)-5.45,abs(p.y)-8.8);
+                float edge=max(abs(p.x)-_HalfSize.x,abs(p.y)-_HalfSize.y);
                 float3 lawn=lerp(float3(.18,.42,.008),float3(.35,.68,.012),
-                    saturate(.72-.045*abs(p.x)+.13*sin(p.x*1.3+p.y*.75)+.07*cos(p.y*2.3-p.x)));
+                    saturate(.72-.24*abs(p.x)/_HalfSize.x+.13*sin(p.x*1.3+p.y*.75)+.07*cos(p.y*2.3-p.x)));
                 float2 cell=p*1.7;
                 float seed=hash(floor(cell));
                 float2 q=frac(cell)-.5;

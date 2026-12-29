@@ -35,11 +35,21 @@ Shader "BlackHoleDemo/Panel"
             float4 Frag(V i):SV_Target
             {
                 float2 p=(i.uv-.5)*2;
+                if(_Mode==3)
+                {
+                    // 按屏幕像素计算提示条的半圆端点，缩放时保留平滑的单层边缘。
+                    float2 halfSize=.5/max(fwidth(i.uv),.00001);
+                    float2 pixel=p*halfSize;
+                    pixel.x=max(abs(pixel.x)-max(halfSize.x-halfSize.y,0),0);
+                    float radius=halfSize.y-max(1,halfSize.y*.06);
+                    float coverage=1-smoothstep(-.75,.75,length(pixel)-radius);
+                    return float4(.022,.018,.068,.82*coverage);
+                }
                 p.x*=_Ratio;
                 float d=box(p-float2(0,.04),float2(_Ratio-.05,.9),_Mode<2 || _Mode>4.5?.29:.77);
                 float alpha=mask(d-.04);
                 float3 col=lerp(float3(.09,.058,.34),float3(.30,.26,.88),i.uv.y);
-                if(_Mode==2 || _Mode==3) col=float3(.022,.018,.068);
+                if(_Mode==2) col=float3(.022,.018,.068);
                 if(_Mode==4) col=lerp(float3(.97,.20,.005),float3(1,.60,.018),i.uv.y);
                 if(_Mode==5) col=float3(.094,.064,.33);
                 col=lerp(float3(.028,.014,.096),col,mask(d));
@@ -72,7 +82,7 @@ Shader "BlackHoleDemo/Panel"
                         col=lerp(col,c,mask(r-.96));
                     }
                 }
-                return float4(col,alpha*(_Mode==3?.82:1));
+                return float4(col,alpha);
             }
             ENDHLSL
         }

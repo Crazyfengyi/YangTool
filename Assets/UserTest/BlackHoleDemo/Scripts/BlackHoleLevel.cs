@@ -4,10 +4,13 @@ using UnityEngine;
 namespace BlackHoleDemo
 {
     /// <summary>
-    /// 生成对称的水果路线与逐层收窄的水果塔
+    /// 管理场地物品与各座塔独立的支撑状态
     /// </summary>
-    public sealed class BlackHoleLevel : MonoBehaviour
+    public sealed partial class BlackHoleLevel : MonoBehaviour
     {
+        internal const float HalfWidth = 9.5f; // 场地半宽
+        internal const float HalfLength = 13f; // 场地半长
+
         [SerializeField] private SwallowableItem blueberry; // 蓝莓
         [SerializeField] private SwallowableItem strawberry; // 草莓
         [SerializeField] private SwallowableItem pink; // 草莓甜甜圈
@@ -15,92 +18,87 @@ namespace BlackHoleDemo
         [SerializeField] private SwallowableItem pineapple; // 菠萝片
         [SerializeField] private SwallowableItem kiwi; // 猕猴桃片
         [SerializeField] private SwallowableItem melon; // 西瓜
+        [SerializeField] private SwallowableItem orange; // 橙片
+        [SerializeField] private SwallowableItem rubyJelly; // 红果冻
+        [SerializeField] private SwallowableItem lemonJelly; // 黄果冻
+        [SerializeField] private SwallowableItem grapeJelly; // 紫果冻
+        [SerializeField] private SwallowableItem swirl; // 卷心糖
         [SerializeField] private MeshFilter shadows; // 合批接触阴影
-        private readonly List<SwallowableItem> items = new List<SwallowableItem>(180); // 回合物品
+
+        private readonly List<SwallowableItem> items = new List<SwallowableItem>(650); // 回合物品
+        private readonly List<Tower> towers = new List<Tower>(5); // 每座塔的支撑范围
+        private int routeStart; // 地面路线的起始索引
         private Mesh shade; // 动态阴影网格
         private Vector3[] corners; // 阴影顶点
         private Vector3[] uv; // 阴影坐标和浓度
-        private int towerStart; // 堆叠物品的起始索引
-        private bool standing; // 塔底尚未受到影响
 
         internal IReadOnlyList<SwallowableItem> Items => items;
 
         /// <summary>
-        /// 布置两侧引导路线与中央塔
+        /// 记录连续生成的塔底及上层物品索引
+        /// </summary>
+        private sealed class Tower
+        {
+            internal Vector2 Center; // 塔中心
+            internal int Start; // 底层起点
+            internal int Upper; // 上层起点
+            internal int End; // 结束位置的后一项
+            internal bool Standing; // 是否仍然锁定
+        }
+
+        /// <summary>
+        /// 先创建塔体再布置地面路线
         /// </summary>
         private void Awake()
         {
-            for (int sign = -1; sign <= 1; sign += 2)
-            {
-                for (int i = 0; i < 9; i++)
-                {
-                    float x = sign * (.57f + .51f * i);
-                    Place(blueberry, x, .195f, -5.83f + .46f * i);
-                    Place(strawberry, x, .30f, -6.78f + .46f * i);
-                    if (i < 7)
-                        Place(i % 2 == 0 ? pink : sky, sign * (.56f + .67f * i), .135f, -4.66f + .635f * i);
-                }
-                for (int i = 0; i < 8; i++)
-                {
-                    Place(i % 2 == 0 ? sky : pink, sign * 4.72f, .135f, .1f + i * 1.01f);
-                    Place(strawberry, sign * 3.78f, .30f, -.22f + i * 1.01f);
-                    Place(blueberry, sign * (i == 5 ? 3.96f : 3.52f), .195f, .31f + i * 1.01f);
-                }
-                for (int i = 0; i < 5; i++)
-                {
-                    float x = sign * (.6f + .63f * i);
-                    Place(i % 2 == 0 ? pink : sky, x, .134f, 7.98f - i * .67f);
-                    Place(blueberry, x, .194f, 6.84f - i * .57f);
-                }
-            }
-
-            towerStart = items.Count;
-            Layer(pineapple, 5, 1.17f, .16f);
-            Layer(pineapple, 5, 1.17f, .48f);
-            Layer(kiwi, 4, 1.07f, .785f);
-            Layer(kiwi, 4, 1.07f, 1.075f);
-            Layer(pink, 3, .95f, 1.355f);
-            Layer(pink, 3, .95f, 1.625f);
-            Place(melon, -.95f, 2.55f, .56f);
-            Place(melon, .95f, 2.55f, .56f);
-            Place(melon, 0, 2.55f, 2.46f);
+            BuildTower(0, 0, Pyramid);
+            BuildTower(-5.5f, 7, Cylinder);
+            BuildTower(5.5f, 7, Fortress);
+            BuildTower(-5.5f, -7, Heart);
+            BuildTower(5.5f, -7, CandyWall);
+            routeStart = items.Count;
+            BuildRoutes();
             CreateShadows();
         }
 
         /// <summary>
-        /// 复原外围路线并保持水果塔初始姿态
+        /// 分组记录物品并保留塔底的实际形状
+        /// </summary>
+        private void BuildTower(float x, float z, System.Action<Tower> build)
+        {
+            Tower tower = new Tower { Center = new Vector2(x, z), Start = items.Count };
+            build(tower);
+            tower.End = items.Count;
+            towers.Add(tower);
+        }
+
+        /// <summary>
+        /// 重置五座塔和地面散件
         /// </summary>
         internal void ResetLayout()
         {
-            standing = true;
-            for (int i = 0; i < items.Count; i++) items[i].ResetItem(i >= towerStart);
+            foreach (Tower tower in towers) tower.Standing = true;
+            for (int i = 0; i < items.Count; i++) items[i].ResetItem(i < routeStart);
         }
 
         /// <summary>
-        /// 洞沿开始侵入底层时整塔交给物理模拟
+        /// 仅当洞口侵入实际底层物品时解除该塔的锁定
         /// </summary>
         internal void CheckSupport(Vector3 center, float radius)
         {
-            if (!standing) return;
-            float dx = Mathf.Max(0, Mathf.Abs(center.x) - 2.34f);
-            float dz = Mathf.Max(0, Mathf.Abs(center.z - 1.51f) - 2.34f);
-            float reach = radius + pineapple.Radius * .4f;
-            if (dx * dx + dz * dz > reach * reach) return;
-            standing = false;
-            for (int i = towerStart; i < items.Count; i++) items[i].Release();
-        }
-
-        /// <summary>
-        /// 居中铺设一层堆叠物
-        /// </summary>
-        private void Layer(SwallowableItem prefab, int count, float spacing, float y)
-        {
-            float half = (count - 1) * .5f;
-            for (int row = 0; row < count; row++)
-            for (int col = 0; col < count; col++)
+            Vector2 point = new Vector2(center.x, center.z);
+            foreach (Tower tower in towers)
             {
-                bool blue = prefab == pink && (row + col) % 2 == 1;
-                Place(blue ? sky : prefab, (col - half) * spacing, y, 1.51f + (row - half) * spacing);
+                if (!tower.Standing || (point - tower.Center).sqrMagnitude > (4f + radius) * (4f + radius)) continue;
+                for (int i = tower.Start; i < tower.Upper; i++)
+                {
+                    Vector3 p = items[i].Position;
+                    float reach = radius + items[i].Radius * .4f;
+                    if ((new Vector2(p.x, p.z) - point).sqrMagnitude > reach * reach) continue;
+                    tower.Standing = false;
+                    for (int j = tower.Start; j < tower.End; j++) items[j].Release();
+                    break;
+                }
             }
         }
 
@@ -136,7 +134,7 @@ namespace BlackHoleDemo
             shade.MarkDynamic();
             shade.vertices = corners;
             shade.triangles = indices;
-            shade.bounds = new Bounds(Vector3.zero, new Vector3(16, 2, 23));
+            shade.bounds = new Bounds(Vector3.zero, new Vector3(HalfWidth * 2 + 4, 2, HalfLength * 2 + 4));
             shadows.sharedMesh = shade;
         }
 

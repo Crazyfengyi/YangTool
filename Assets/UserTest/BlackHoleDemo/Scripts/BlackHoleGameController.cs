@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 namespace BlackHoleDemo
 {
@@ -12,6 +13,7 @@ namespace BlackHoleDemo
         [SerializeField] private BlackHoleLevel level; // 水果布局
         [SerializeField] private BlackHoleCamera follow; // 视口控制
         [SerializeField] private BlackHoleHUD hud; // 关卡界面
+        [SerializeField] private BlackHoleJoystick joystick; // 动态摇杆
         [SerializeField] private Renderer meadow; // 草坪
         [SerializeField] private Renderer shadows; // 软阴影
         [SerializeField, Min(1)] private int duration = 60; // 时限
@@ -22,8 +24,10 @@ namespace BlackHoleDemo
         private float timeLeft; // 剩余时间
         private bool playing; // 正在计时
         private bool finished; // 已经结算
-        private Pointer pointer; // 当前指针
-        private Vector2 previous; // 上次指针位置
+        private Pointer pointer; // 本次按下的设备
+        private TouchControl finger; // 首次按下的真实触点
+        private int fingerId; // 触点编号
+        private Vector3 movement; // 地面方向与力度
 
         /// <summary>
         /// 初始化或重新开始一局
@@ -39,7 +43,7 @@ namespace BlackHoleDemo
         private void ResetRound()
         {
             playing = finished = false;
-            pointer = null;
+            ReleaseInput();
             donuts = melons = 0;
             timeLeft = duration;
             hole.ResetHole();
@@ -50,12 +54,51 @@ namespace BlackHoleDemo
         }
 
         /// <summary>
-        /// 支持鼠标与单指相对拖动
+        /// 锁定首次按下的触点以免其他手指延长主触点的按压时间
+        /// </summary>
+        private void BeginInput(Pointer current, Vector2 position)
+        {
+            if (current is Touchscreen screen)
+            {
+                fingerId = screen.primaryTouch.touchId.ReadValue();
+                foreach (TouchControl touch in screen.touches)
+                {
+                    if (touch.touchId.ReadValue() != fingerId || !touch.press.isPressed) continue;
+                    finger = touch;
+                    break;
+                }
+                if (finger == null) return;
+            }
+            pointer = current;
+            joystick.Show(position);
+        }
+
+        /// <summary>
+        /// 结束本次操控并清空物理步使用的输入
+        /// </summary>
+        private void ReleaseInput()
+        {
+            pointer = null;
+            finger = null;
+            movement = Vector3.zero;
+            joystick.Hide();
+        }
+
+        /// <summary>
+        /// 切出窗口时取消仍在持续的移动
+        /// </summary>
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused && pointer != null) ReleaseInput();
+        }
+
+        /// <summary>
+        /// 读取鼠标或单指摇杆并在首次推出静止区时开始计时
         /// </summary>
         private void Update()
         {
             Pointer current = Pointer.current;
-            if (current != null && current.press.wasPressedThisFrame)
+            if (pointer == null && current != null && current.press.wasPressedThisFrame)
             {
                 Vector2 position = current.position.ReadValue();
                 if (finished)
@@ -63,28 +106,22 @@ namespace BlackHoleDemo
                     if (hud.OverRetry(position)) ResetRound();
                     return;
                 }
-                if (!hud.OverHud(position))
-                {
-                    pointer = current;
-                    previous = position;
-                }
+                if (!hud.OverHud(position)) BeginInput(current, position);
             }
             if (pointer == null) return;
-            if (!pointer.press.isPressed || !pointer.added)
+            if (!pointer.added || !pointer.press.isPressed ||
+                (finger != null && (!finger.press.isPressed || finger.touchId.ReadValue() != fingerId)))
             {
-                pointer = null;
-                hole.Stop();
+                ReleaseInput();
                 return;
             }
-            Vector2 next = pointer.position.ReadValue();
-            if (!playing && (next - previous).sqrMagnitude < 4f) return;
-            if (!playing)
+            Vector2 point = (finger != null ? finger.position : pointer.position).ReadValue();
+            movement = follow.Project(joystick.Read(point));
+            if (!playing && movement.sqrMagnitude > 0f)
             {
                 playing = true;
                 hud.Begin();
             }
-            hole.Drag(follow.Project(next - previous));
-            previous = next;
         }
 
         /// <summary>
@@ -93,7 +130,7 @@ namespace BlackHoleDemo
         private void FixedUpdate()
         {
             if (!playing) return;
-            hole.Step();
+            hole.Step(movement);
             level.CheckSupport(hole.Center, hole.Radius);
             for (int i = 0; i < level.Items.Count; i++)
             {
@@ -110,8 +147,7 @@ namespace BlackHoleDemo
             if (!won && timeLeft > 0) return;
             finished = true;
             playing = false;
-            pointer = null;
-            hole.Stop();
+            ReleaseInput();
             for (int i = 0; i < level.Items.Count; i++)
                 if (level.Items[i].InPlay) level.Items[i].Freeze();
             hud.Finish(won, donuts, donutGoal, melons, melonGoal);

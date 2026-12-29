@@ -10,6 +10,7 @@ namespace BlackHoleDemo
         private const int Sides = 64; // 洞沿分段数
         private static readonly int Hole = Shader.PropertyToID("_Hole"); // 洞口参数
         private static readonly int Pulse = Shader.PropertyToID("_Pulse"); // 升级光晕
+        private static readonly int FieldSize = Shader.PropertyToID("_HalfSize"); // 可活动场地半尺寸
 
         [SerializeField] private Rigidbody body; // 地面运动刚体
         [SerializeField] private MeshCollider surface; // 中空地面
@@ -20,7 +21,6 @@ namespace BlackHoleDemo
         private MaterialPropertyBlock visuals; // 独立显示参数
         private Mesh[] floors; // 缓存各级地面
         private Vector3 origin; // 初始位置
-        private Vector3 target; // 拖动目标
         private int total; // 累计吞噬数量
         private int stage; // 当前成长阶段
         private float pulse; // 成长反馈强度
@@ -98,34 +98,21 @@ namespace BlackHoleDemo
         {
             total = stage = 0;
             pulse = 0;
-            body.position = target = origin;
+            body.position = origin;
             surface.sharedMesh = floors[0];
         }
 
         /// <summary>
-        /// 按屏幕位移更新目标并限制在围栏内
+        /// 按摇杆力度持续移动并根据当前洞口大小限制活动范围
         /// </summary>
-        internal void Drag(Vector3 distance)
+        internal void Step(Vector3 input)
         {
-            target += distance;
-            target.x = Mathf.Clamp(target.x, -5.45f + Radius, 5.45f - Radius);
-            target.z = Mathf.Clamp(target.z, -8.8f + Radius, 8.8f - Radius);
-        }
-
-        /// <summary>
-        /// 松手后立即停止追赶拖动目标
-        /// </summary>
-        internal void Stop()
-        {
-            target = body.position;
-        }
-
-        /// <summary>
-        /// 在物理步内沿地面移动
-        /// </summary>
-        internal void Step()
-        {
-            body.MovePosition(Vector3.MoveTowards(body.position, target, moveSpeed * Time.fixedDeltaTime));
+            Vector3 target = body.position + input * (moveSpeed * Time.fixedDeltaTime);
+            float xLimit = BlackHoleLevel.HalfWidth - Radius;
+            float zLimit = BlackHoleLevel.HalfLength - Radius;
+            target.x = Mathf.Clamp(target.x, -xLimit, xLimit);
+            target.z = Mathf.Clamp(target.z, -zLimit, zLimit);
+            body.MovePosition(target);
         }
 
         /// <summary>
@@ -137,7 +124,6 @@ namespace BlackHoleDemo
             if (stage + 1 >= floors.Length || total < thresholds[stage + 1]) return;
             surface.sharedMesh = floors[++stage];
             pulse = 1f;
-            Drag(Vector3.zero);
         }
 
         /// <summary>
@@ -150,6 +136,7 @@ namespace BlackHoleDemo
             pulse = Mathf.Max(0, pulse - Time.deltaTime * 2.6f);
             visuals.SetVector(Hole, new Vector4(Center.x, Center.z, Radius, progress));
             visuals.SetFloat(Pulse, pulse);
+            visuals.SetVector(FieldSize, new Vector4(BlackHoleLevel.HalfWidth, BlackHoleLevel.HalfLength, 0, 0));
             meadow.SetPropertyBlock(visuals);
             shadows.SetPropertyBlock(visuals);
         }

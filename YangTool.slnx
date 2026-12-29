@@ -34,6 +34,7 @@
   <Project Path="Assets/UserTest/BlackHoleDemo/BlackHoleDemo.gen.csproj" />
   <Project Path="Assets/UserTest/JourneyToWestBattle/Scripts/JourneyBattle.gen.csproj" />
   <Project Path="Assets/UserTest/JourneyToWestBattle/Tests/Editor/JourneyBattle.Tests.gen.csproj" />
+  <Project Path="Assets/UserTest/OrbitBuffDemo/OrbitBuffDemo.gen.csproj" />
   <Project Path="Assets/UserTest/ResizeSettingLib/Core/Scripts/ResizeSettingLib.gen.csproj" />
   <Project Path="Assets/UserTest/ShopSystem/Editor/ShopSystem.Editor.gen.csproj" />
   <Project Path="Assets/UserTest/ShopSystem/ShopSystem.gen.csproj" />

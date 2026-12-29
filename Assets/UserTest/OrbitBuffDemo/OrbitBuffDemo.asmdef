@@ -1,0 +1,5 @@
+{
+    "name": "OrbitBuffDemo",
+    "rootNamespace": "YangTools.Demos.RiftTrack",
+    "references": ["Unity.InputSystem", "Unity.ugui"]
+}

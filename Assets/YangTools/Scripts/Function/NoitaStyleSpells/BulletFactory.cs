@@ -89,7 +89,7 @@ namespace NoitaStyleSpells
         /// 从指定预制体队列取得弹体 或创建新实例
         /// </summary>
         /// <param name="prefab">弹体预制体与对象池索引</param>
-        private Bullet Get(Bullet prefab)
+        public Bullet Get(Bullet prefab)
         {
             if (!pools.TryGetValue(prefab, out Queue<Bullet> pool))
             {

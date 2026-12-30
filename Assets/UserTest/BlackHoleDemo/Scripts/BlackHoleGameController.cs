@@ -10,9 +10,19 @@ namespace BlackHoleDemo
     internal enum GameMode { Menu, Hole, Bomber }
 
     /// <summary>
+    /// 飞机模式的通关条件
+    /// </summary>
+    internal enum FlightObjective
+    {
+        [InspectorName("炸毁所有西瓜")] AllMelons,
+        [InspectorName("炸毁指定数量的物品")] ItemCount,
+        [InspectorName("炸毁所有西瓜并满足物品数量")] Both
+    }
+
+    /// <summary>
     /// 管理拖动操作以及限时收集回合
     /// </summary>
-    public sealed class BlackHoleGameController : MonoBehaviour
+    public sealed partial class BlackHoleGameController : MonoBehaviour
     {
         [SerializeField] private BlackHoleController hole; // 玩家黑洞
         [SerializeField] private BomberController bomber; // 轰炸机
@@ -24,11 +34,19 @@ namespace BlackHoleDemo
         [SerializeField] private BlackHoleJoystick joystick; // 动态摇杆
         [SerializeField] private Renderer meadow; // 草坪
         [SerializeField] private Renderer shadows; // 软阴影
-        [SerializeField, Min(1)] private int duration = 60; // 时限
-        [SerializeField, Min(1)] private int donutGoal = 12; // 甜甜圈目标
-        [SerializeField, Min(1)] private int melonGoal = 3; // 西瓜目标
-        [SerializeField, Min(1)] private int destroyGoal = 200; // 摧毁目标
+        [SerializeField] private OrchardCampaign campaign; // 关卡与随机规则
+        [SerializeField] private OrchardMenu home; // 选关界面
+        private OrchardProgress progress; // 本地进度
+        private OrchardStage currentStage; // 当前布局数据
+        private int seed; // 本次随机挑战的种子
+        private int duration; // 关卡时限
+        private int donutGoal; // 甜甜圈目标
+        private int melonGoal; // 西瓜目标
+        private FlightObjective flightObjective; // 轰炸目标
+        private int destroyGoal; // 摧毁数量目标
         private GameMode mode; // 当前玩法
+        private float slowTime; // 升级慢放的剩余真实时间
+        private float priorScale; // 进入慢放前的时间倍率
         private int destroyed; // 已摧毁件数
         private int donuts; // 已收集甜甜圈
         private int melons; // 已收集西瓜
@@ -45,7 +63,8 @@ namespace BlackHoleDemo
         /// </summary>
         private void Start()
         {
-            ResetRound(GameMode.Menu);
+            progress = new OrchardProgress(campaign.stages.Length);
+            LoadPage();
         }
 
         /// <summary>
@@ -53,21 +72,25 @@ namespace BlackHoleDemo
         /// </summary>
         private void ResetRound(GameMode next)
         {
+            RestoreSpeed();
             mode = next;
             playing = finished = false;
             ReleaseInput();
             donuts = melons = destroyed = 0;
             timeLeft = duration;
             hole.ResetHole();
-            bool flying = mode == GameMode.Bomber;
+            bool preview = mode == GameMode.Menu;
+            bool flying = progress.Mode == GameMode.Bomber;
             bool opening = mode == GameMode.Hole;
             hole.SetOpening(opening, meadow, shadows);
             flightFloor.enabled = !opening;
             depth.SetActive(opening);
-            bomber.ResetFlight(flying, hole.Center);
-            follow.Focus(flying ? bomber.transform : null, mode == GameMode.Menu);
-            level.ResetLayout();
-            hud.ResetView(mode == GameMode.Menu, flying, donutGoal, melonGoal, destroyGoal);
+            level.ResetLayout(flying, preview);
+            bomber.ResetFlight(flying && !preview, hole.Center, duration, level.Barrels, flying && preview);
+            follow.Focus(flying && !preview ? bomber.transform : null, preview);
+            hud.ResetView(mode == GameMode.Menu, flying, donutGoal, melonGoal, flightObjective);
+            if (preview) home.Show(progress, currentStage, level.FlightMelons);
+            else if (flying) hud.Destruction(0, destroyGoal, level, bomber);
             hud.Clock(timeLeft);
         }
 
@@ -115,20 +138,21 @@ namespace BlackHoleDemo
         /// </summary>
         private void Update()
         {
+            if (slowTime > 0 && (slowTime -= Time.unscaledDeltaTime) <= 0) RestoreSpeed();
             Pointer current = Pointer.current;
+            if (mode == GameMode.Menu)
+            {
+                Browse(home.Read(current));
+                return;
+            }
             if (pointer == null && current != null && current.press.wasPressedThisFrame)
             {
                 Vector2 position = current.position.ReadValue();
-                if (mode == GameMode.Menu)
-                {
-                    GameMode choice = hud.Choice(position);
-                    if (choice != GameMode.Menu) ResetRound(choice);
-                    return;
-                }
                 if (finished)
                 {
                     if (hud.OverRetry(position)) ResetRound(mode);
                     else if (hud.OverSwitch(position)) ResetRound(GameMode.Menu);
+                    else if (hud.OverAdvance(position)) Advance();
                     return;
                 }
                 if (!hud.OverHud(position)) BeginInput(current, position);
@@ -168,6 +192,8 @@ namespace BlackHoleDemo
             return donuts == donutGoal && melons == melonGoal;
         }
 
+        #region 飞机轰炸
+
         /// <summary>
         /// 累加同一物理步中所有炸弹的命中数
         /// </summary>
@@ -175,9 +201,50 @@ namespace BlackHoleDemo
         {
             int hits = bomber.Step(movement, level, follow, hud);
             destroyed += hits;
-            if (hits > 0) hud.Destruction(destroyed, destroyGoal);
-            return destroyed >= destroyGoal;
+            int previousSeconds = bomber.UpgradeSeconds;
+            bool promoted = bomber.Promote(destroyed);
+            if (promoted)
+            {
+                if (priorScale <= 0) priorScale = Time.timeScale;
+                slowTime = .32f;
+                Time.timeScale = priorScale * .42f;
+                hud.Upgrade(bomber.Stage);
+            }
+            if (hits > 0 || promoted || (destroyed >= bomber.NextGoal && previousSeconds != bomber.UpgradeSeconds))
+                hud.Destruction(destroyed, destroyGoal, level, bomber);
+            else hud.TrackMelons(level, bomber);
+            return destroyed >= level.FlightItems || (flightObjective != FlightObjective.ItemCount && FlightWon());
         }
+
+        /// <summary>
+        /// 提前完成与倒计时结束共用同一套判定
+        /// </summary>
+        private bool FlightWon()
+        {
+            bool allMelons = level.MelonsDestroyed == level.FlightMelons;
+            bool enoughItems = destroyed >= destroyGoal;
+            if (flightObjective == FlightObjective.ItemCount) return enoughItems;
+            return allMelons && (flightObjective == FlightObjective.AllMelons || enoughItems);
+        }
+
+        /// <summary>
+        /// 结束升级特写并恢复原有时间倍率
+        /// </summary>
+        private void RestoreSpeed()
+        {
+            if (priorScale > 0) Time.timeScale = priorScale;
+            slowTime = priorScale = 0;
+        }
+
+        /// <summary>
+        /// 防止退出时带出局内慢放
+        /// </summary>
+        private void OnDisable()
+        {
+            RestoreSpeed();
+        }
+
+        #endregion
 
         /// <summary>
         /// 两种模式共用倒计时并优先判定最后一刻的胜利
@@ -189,13 +256,18 @@ namespace BlackHoleDemo
             timeLeft = Mathf.Max(0, timeLeft - Time.fixedDeltaTime);
             hud.Clock(timeLeft);
             if (!won && timeLeft > 0) return;
+            if (mode == GameMode.Bomber) won = FlightWon();
+            RestoreSpeed();
             finished = true;
             playing = false;
             ReleaseInput();
             if (mode == GameMode.Bomber) bomber.StopFlight();
             for (int i = 0; i < level.Items.Count; i++)
                 if (level.Items[i].InPlay) level.Items[i].Freeze();
-            hud.Finish(won, donuts, donutGoal, melons, melonGoal, destroyed, destroyGoal);
+            bool firstFinal = won && !progress.CanShuffle && progress.Index == campaign.stages.Length - 1;
+            if (won) progress.Complete();
+            hud.ShowActions(won, progress.Infinite, firstFinal, progress.Index == campaign.stages.Length - 1);
+            hud.Finish(won, donuts, donutGoal, melons, melonGoal, destroyed, destroyGoal, bomber.Detonated);
         }
 
         /// <summary>

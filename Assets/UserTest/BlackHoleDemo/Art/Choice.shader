@@ -1,6 +1,14 @@
 Shader "BlackHoleDemo/Choice"
 {
-    Properties { _Mode ("Mode",Float)=0 [PerRendererData] _MainTex ("Texture",2D)="white"{} }
+    Properties
+    {
+        _Mode ("Mode",Float)=0
+        _Progress ("Destruction",Float)=-1
+        _Done ("Completed", Float)=0
+        _Page ("Selected", Float)=0
+        _Locked ("Locked", Float)=0
+        [PerRendererData] _MainTex ("Texture",2D)="white"{}
+    }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" }
@@ -21,7 +29,7 @@ Shader "BlackHoleDemo/Choice"
                 o.tint=color;
                 return o;
             }
-            float _Mode;
+            float _Mode, _Progress, _Done, _Page, _Locked;
             float cut(float d) { return 1-smoothstep(-.013,.013,d); }
             float box(float2 p, float2 size, float corner)
             {
@@ -33,13 +41,53 @@ Shader "BlackHoleDemo/Choice"
                 float2 uv=i.uv.xy;
                 if(_Mode==0)
                 {
-                    float shade=.79-.71*smoothstep(.09,.6,uv.y)+.58*smoothstep(.74,1,uv.y);
-                    return float4(.014,.01,.085,shade);
+                    float shade=.78*(1-smoothstep(.02,.33,uv.y))+.43*smoothstep(.76,1,uv.y);
+                    return float4(.02,.016,.115,shade);
                 }
                 float ratio=fwidth(uv.y)/max(fwidth(uv.x),.00001);
                 float2 p=(uv*2-1)*float2(ratio,1);
                 float d=box(p-float2(0,.035),float2(ratio-.05,.889),.37);
                 float3 dark=float3(.035,.018,.145);
+                if(_Mode==6)
+                {
+                    float slot=floor(uv.x*6);
+                    float2 dotPos=float2((frac(uv.x*6)-.5)*ratio/3,p.y);
+                    float radius=length(dotPos);
+                    float active=1-step(.5,abs(slot-_Page));
+                    float3 dotCol=slot<_Done ? float3(.14,1,.52) : float3(.46,.45,.74);
+                    dotCol=lerp(dotCol,float3(1,.65,.012),active);
+                    float3 c=lerp(dark,dotCol,cut(radius-.43-.19*active));
+                    c+=.43*cut(length(dotPos-float2(-.12,.18))-.12);
+                    return float4(c,cut(radius-.55-.22*active));
+                }
+                if(_Mode>=7)
+                {
+                    bool play=_Mode==10;
+                    bool arrow=_Mode==7 || _Mode==8;
+                    float h=uv.y;
+                    float3 bg=lerp(float3(.092,.029,.35),float3(.31,.13,.85),h);
+                    if(play) bg=_Locked>0 ? lerp(.09,.36,h)*float3(.9,.86,1.3) : lerp(float3(.97,.105,.003),float3(1,.66,.014),h);
+                    if(_Mode==9) bg=lerp(float3(.035,.02,.15),float3(.11,.076,.29),h);
+                    if(_Mode==11) bg=lerp(float3(.048,.011,.24),float3(.32,.062,.62),h);
+                    float face=box(p-float2(0,.092),float2(ratio-.078,.824),.81);
+                    float outline=box(p,float2(ratio-.018,.98),.97);
+                    bg+=float3(.23,.25,.18)*cut(abs(face+.068)-.022)*h;
+                    bg=lerp(bg,play ? float3(1,.84,.23) : float3(.68,.57,1),cut(abs(face)-.037));
+                    float3 ink=lerp(play ? float3(.45,.046,.012) : dark,bg,cut(face-.024));
+                    if(arrow)
+                    {
+                        float2 a=float2(p.x*(_Mode==7?-1:1),p.y-.08);
+                        ink=lerp(ink,1,cut(box(float2(a.x+abs(a.y)*.83-.15,a.y),float2(.14,.405),.09)));
+                    }
+                    if(play)
+                    {
+                        float2 a=p-float2(1.03-ratio,.09);
+                        float f=max(-a.x-.19,abs(a.y)+.64*a.x-.26);
+                        if(_Locked>0) f=min(box(a+float2(0,.12),float2(.28,.225),.052),max(abs(length(a-float2(0,.11))-.18)-.047,-a.y));
+                        ink=lerp(ink,float3(1,.995,.79),cut(f));
+                    }
+                    return float4(ink,cut(outline));
+                }
                 float3 col=lerp(float3(.06,.036,.24),float3(.17,.11,.56),uv.y);
                 if(_Mode==2) col=lerp(float3(.125,.052,.73),float3(.37,.27,1),uv.y);
                 if(_Mode==3) col=lerp(float3(.91,.061,.007),float3(1,.45,.022),uv.y);
@@ -68,13 +116,23 @@ Shader "BlackHoleDemo/Choice"
                         float tail=box(q+float2(0,.413),float2(.231,.065),.042);
                         col=lerp(col,float3(1,.974,.79),cut(min(wing,min(tail,fuselage))));
                     }
-                    float2 arrow=p-float2(ratio-.69,.035);
-                    col=lerp(col,1,cut(box(float2(arrow.x+abs(arrow.y)-.10,arrow.y),float2(.083,.244),.066)));
+                    col=lerp(col,float3(1,.88,.33),cut(abs(d+.028)-.028)*saturate((i.tint.a-.8)*5));
+                    col*=i.tint.a;
                 }
                 if(_Mode==1)
                 {
+                    col=lerp(float3(.17,.019,.48),float3(.48,.093,.83),uv.y);
+                    col=lerp(col,float3(1,.66,.065),cut(abs(d+.042)-.038));
                     float2 spark=float2(abs(p.x)-ratio+.57,p.y-.035);
                     col=lerp(col,float3(1,.77,.055),cut(abs(spark.x)*1.45+abs(spark.y)-.26));
+                }
+                if (_Progress >= 0)
+                {
+                    float2 bar=float2(p.x,p.y+.62);
+                    float edge=ratio-.32;
+                    float track=cut(box(bar,float2(edge,.078),.072));
+                    float fill=1-smoothstep(-.012,.012,bar.x-lerp(-edge,edge,_Progress));
+                    col=lerp(col,lerp(float3(.024,.018,.095),float3(.12,1,.46),fill),track);
                 }
                 col=lerp(dark,col,cut(d));
                 float outer=box(p+float2(0,.017),float2(ratio-.007,.979),.416);

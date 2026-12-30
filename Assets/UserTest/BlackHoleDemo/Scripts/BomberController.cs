@@ -5,8 +5,9 @@ namespace BlackHoleDemo
     /// <summary>
     /// 控制悬停飞行 姿态和自动投弹
     /// </summary>
-    public sealed class BomberController : MonoBehaviour
+    public sealed partial class BomberController : MonoBehaviour
     {
+        private const int RingCount = 6; // 环形弹数量
         [SerializeField] private Transform airframe; // 机身
         [SerializeField] private Transform propeller; // 螺旋桨
         [SerializeField] private TrailRenderer left; // 左翼气流
@@ -19,6 +20,23 @@ namespace BlackHoleDemo
         [SerializeField, Min(1)] private float turnSpeed = 360f; // 每秒转向角度
         [SerializeField, Min(.15f)] private float interval = .65f; // 投弹间隔
         [SerializeField, Min(.1f)] private float fallTime = .45f; // 落地耗时
+        [SerializeField] private Transform kegPrefab; // 连锁炸药桶
+        [SerializeField] private Rigidbody melonPiece; // 西瓜切块
+        [SerializeField] private Rigidbody orangePiece; // 橙片切块
+        [SerializeField] private Rigidbody pineapplePiece; // 菠萝切块
+        [SerializeField] private UpgradeRule[] upgrades =
+        {
+            new UpgradeRule(20, 5), new UpgradeRule(60, 7), new UpgradeRule(120, 8),
+            new UpgradeRule(220, 10), new UpgradeRule(350, 10)
+        }; // 五次武器升级条件
+        private FruitDebris debris; // 立体碎块池
+        private PowderChain chain; // 本局引爆队列
+        private int stage; // 当前武器等级
+        private float stageTime; // 本档已使用的游戏时间
+        private float durationScale; // 按回合长度缩放升级间隔
+        private int combo; // 连续命中次数
+        private float grace; // 连击有效时间
+        private Transform[] racks = new Transform[4]; // 翼下挂弹
         private Transform sight; // 当前落点
         private BombProjectile[] bombs; // 在途炸弹池
         private ExplosionController[] blasts; // 爆炸池
@@ -34,16 +52,24 @@ namespace BlackHoleDemo
         /// </summary>
         private void Awake()
         {
+            chain = new PowderChain(kegPrefab);
+            debris = new FruitDebris(melonPiece, orangePiece, pineapplePiece);
+            for (int i = 0; i < racks.Length; i++)
+            {
+                Transform rack = Instantiate(bombPrefab, airframe).transform;
+                rack.localPosition = new Vector3((i % 2 == 0 ? -1 : 1) * (1.45f + i / 2 * 1.2f), -.35f, .12f);
+                rack.localRotation = Quaternion.Euler(-90, 0, 0);
+                rack.localScale *= 1.95f;
+                racks[i] = rack;
+            }
             sight = Instantiate(sightPrefab);
-            float diameter = blastPrefab.Radius * 2.45f;
-            sight.localScale = new Vector3(diameter, diameter, 1);
-            bombs = new BombProjectile[Mathf.CeilToInt(fallTime / interval) + 1];
+            bombs = new BombProjectile[(Mathf.CeilToInt(fallTime / interval) + 2) * (RingCount + 1)];
             for (int i = 0; i < bombs.Length; i++)
             {
                 bombs[i] = Instantiate(bombPrefab);
                 bombs[i].gameObject.SetActive(false);
             }
-            blasts = new ExplosionController[Mathf.CeilToInt(ExplosionController.Lifetime / interval) + 1];
+            blasts = new ExplosionController[(Mathf.CeilToInt(ExplosionController.Lifetime / interval) + 1) * (RingCount + 1) + 8];
             for (int i = 0; i < blasts.Length; i++)
             {
                 blasts[i] = Instantiate(blastPrefab);
@@ -54,12 +80,19 @@ namespace BlackHoleDemo
         /// <summary>
         /// 重置航向和飞机位置并清空前一局的所有效果
         /// </summary>
-        internal void ResetFlight(bool active, Vector3 start)
+        internal void ResetFlight(bool active, Vector3 start, int duration, Vector2[] barrels, bool preview)
         {
             StopFlight();
             foreach (ExplosionController blast in blasts) blast.gameObject.SetActive(false);
             nextBomb = nextBlast = 0;
-            cooldown = heading = bank = 0;
+            chain.Configure(barrels);
+            chain.Reset(active || preview);
+            debris.Clear();
+            stage = combo = 0;
+            stageTime = 0;
+            durationScale = duration / 60f;
+            ApplyWeapon();
+            cooldown = heading = bank = grace = 0;
             transform.SetPositionAndRotation(new Vector3(start.x, altitude, start.z), Quaternion.identity);
             airframe.localPosition = Vector3.zero;
             airframe.localRotation = Quaternion.identity;
@@ -75,6 +108,7 @@ namespace BlackHoleDemo
         /// </summary>
         internal void StopFlight()
         {
+            chain.Stop();
             input = Vector3.zero;
             left.emitting = right.emitting = false;
             sight.gameObject.SetActive(false);
@@ -94,25 +128,34 @@ namespace BlackHoleDemo
             transform.position = p;
             sight.position = new Vector3(p.x, .02f, p.z);
             cooldown -= dt;
+            grace -= dt;
             if (cooldown <= 0)
             {
-                bombs[nextBomb].Drop(p - Vector3.up * .24f);
-                nextBomb = (nextBomb + 1) % bombs.Length;
+                Fire(p - Vector3.up * .24f);
                 cooldown += interval;
             }
             int total = 0;
+            int barrels = 0;
+            Vector3 center = Vector3.zero;
+            for (int i = 0; i < chain.Count; i++)
+            {
+                if (!chain.Tick(i, dt, out Vector3 point)) continue;
+                barrels++;
+                total += Blast(point, 1.42f, level, follow, ref center);
+            }
             foreach (BombProjectile bomb in bombs)
             {
-                if (!bomb.gameObject.activeSelf || !bomb.Step(fallTime, out Vector3 point)) continue;
+                if (!bomb.gameObject.activeSelf || !bomb.Step(out Vector3 point)) continue;
                 bomb.gameObject.SetActive(false);
-                int hits = blasts[nextBlast].Detonate(point, level, follow.transform);
-                nextBlast = (nextBlast + 1) % blasts.Length;
-                if (hits > 0)
-                {
-                    follow.Shake(hits);
-                    hud.ShowBonus(point, hits);
-                    total += hits;
-                }
+                total += Blast(point, bomb.Power, level, follow, ref center);
+                if (bomb.Cluster) Spread(point + Vector3.up * .45f, 2.05f, .76f, .36f, 5);
+            }
+            if (total > 0 || barrels > 0)
+            {
+                combo = grace > 0 ? combo + 1 : 1;
+                grace = interval + .6f;
+                follow.Shake(total + barrels * 3);
+                hud.ShowBonus(total > 0 ? center / total : p - Vector3.up * altitude, total, combo, barrels);
             }
             return total;
         }
@@ -122,6 +165,7 @@ namespace BlackHoleDemo
         /// </summary>
         private void Update()
         {
+            debris.Tick();
             if (!airframe.gameObject.activeSelf) return;
             float dt = Time.deltaTime;
             bool moving = input.sqrMagnitude > .0001f;
@@ -133,7 +177,7 @@ namespace BlackHoleDemo
             airframe.localRotation = Quaternion.Euler(0, 0, bank);
             airframe.localPosition = Vector3.up * (.085f * Mathf.Sin(Time.time * 3.6f));
             propeller.Rotate(0, 0, 1490 * dt);
-            left.emitting = right.emitting = moving;
+            left.emitting = right.emitting = moving || stage >= 3;
         }
     }
 }

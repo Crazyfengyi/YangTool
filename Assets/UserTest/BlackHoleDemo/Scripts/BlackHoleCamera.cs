@@ -65,7 +65,7 @@ namespace BlackHoleDemo
             float zoom = Mathf.InverseLerp(.375f, 1.1f, hole.Radius);
             float size = Mathf.Max(6.6f, 5.28f / view.aspect) + zoom * .5f;
             if (aircraft) size = Mathf.Max(7.85f, 6.2f / view.aspect);
-            if (menu) size = Mathf.Max(7.35f, 5.45f / view.aspect);
+            if (menu) size = Mathf.Max(19.55f, 9.7f / view.aspect);
             view.orthographicSize = Mathf.Lerp(view.orthographicSize, size, t);
             float portrait = Mathf.Clamp01((1f - view.aspect) * 2.3f);
             float halfDepth = size / transform.up.z;
@@ -80,7 +80,7 @@ namespace BlackHoleDemo
                 float upper = p.z + halfDepth * .57f;
                 focus.z = Mathf.Clamp(Mathf.Clamp(p.z + 1.95f, -zLimit, zLimit), lower, upper);
             }
-            if (menu) focus = new Vector3(0, 0, -2.85f);
+            if (menu) focus = new Vector3(.34f * Mathf.Sin(Time.unscaledTime * .54f), 0, 0.1f + .18f * Mathf.Cos(Time.unscaledTime * .45f));
             transform.position = Vector3.Lerp(transform.position, focus - transform.forward * 20, t);
         }
     }

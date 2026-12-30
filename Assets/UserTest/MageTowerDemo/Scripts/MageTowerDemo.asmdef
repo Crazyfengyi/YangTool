@@ -1,0 +1,4 @@
+{
+    "name": "MageTowerDemo",
+    "references": ["YangTool", "Unity.TextMeshPro", "Unity.InputSystem", "Unity.ugui"]
+}

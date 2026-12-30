@@ -14,14 +14,16 @@ namespace BlackHoleDemo
         [SerializeField] private MeshFilter display; // 特效网格
         [SerializeField, Min(.1f)] private float destroyRadius = 1.6f; // 核心摧毁范围
         [SerializeField, Min(.1f)] private float shockRadius = 3.2f; // 冲击半径
-        private readonly Vector3[] vertices = new Vector3[Quads * 4]; // 共用顶点
-        private readonly Vector3[] uv = new Vector3[Quads * 4]; // 图形类型和坐标
-        private readonly Color[] colors = new Color[Quads * 4]; // 顶点颜色
-        private readonly Particle[] pieces = new Particle[Shards]; // 可重复使用的碎片
+        private Vector3[] vertices = new Vector3[Quads * 4]; // 共用顶点
+        private Vector3[] uv = new Vector3[Quads * 4]; // 图形类型和坐标
+        private Color[] colors = new Color[Quads * 4]; // 顶点颜色
+        private Particle[] pieces = new Particle[Shards]; // 可重复使用的碎片
         private Mesh mesh; // 当前批次
         private Transform view; // 镜头方向
         private int count; // 碎片数量
         private int cursor; // 下一个顶点
+        private float strength; // 本次爆炸倍率
+        private bool pulse; // 仅绘制升级光圈
         private float age; // 播放进度
 
         internal float Radius => destroyRadius;
@@ -29,6 +31,7 @@ namespace BlackHoleDemo
         /// <summary>
         /// 碎片在爆点局部空间的轨迹
         /// </summary>
+        [System.Serializable]
         private struct Particle
         {
             internal Vector3 Position; // 相对位置
@@ -62,29 +65,35 @@ namespace BlackHoleDemo
         /// <summary>
         /// 先解锁整座塔再分别处理核心和外围物品
         /// </summary>
-        internal int Detonate(Vector3 point, BlackHoleLevel level, Transform cameraTransform)
+        internal int Detonate(Vector3 point, BlackHoleLevel level, Transform cameraTransform, float power, FruitDebris debris)
         {
             transform.position = point;
             gameObject.SetActive(true);
             view = cameraTransform;
             age = 0;
             count = 0;
-            float range = Mathf.Max(destroyRadius, shockRadius);
+            pulse = false;
+            strength = power;
+            float core = destroyRadius * power;
+            float range = Mathf.Max(core, shockRadius * Mathf.Sqrt(power));
             level.ReleaseInBlast(point, range);
             int hits = 0;
             for (int i = 0; i < level.Items.Count; i++)
             {
                 SwallowableItem item = level.Items[i];
                 if (!item.InPlay) continue;
+                float limit = range + item.Radius + .4f;
+                if ((item.Position - point).sqrMagnitude > limit * limit) continue;
                 float distance = item.DistanceTo(point);
-                if (distance <= destroyRadius)
+                if (distance <= core)
                 {
                     Scatter(item);
-                    item.Shatter();
+                    debris.Scatter(item);
+                    level.DestroyFood(i);
                     hits++;
                 }
                 else if (distance < range)
-                    item.Kick(point, Mathf.Lerp(1, .16f, Mathf.InverseLerp(destroyRadius, range, distance)));
+                    item.Kick(point, Mathf.Lerp(1, .16f, Mathf.InverseLerp(core, range, distance)));
             }
             Draw(0);
             return hits;
@@ -111,12 +120,24 @@ namespace BlackHoleDemo
         }
 
         /// <summary>
+        /// 只播放升级冲击环 避免额外结算伤害
+        /// </summary>
+        internal void Pulse(Vector3 point)
+        {
+            transform.position = point;
+            pulse = true;
+            age = 0;
+            gameObject.SetActive(true);
+            Draw(0);
+        }
+
+        /// <summary>
         /// 在火光消退后继续播放碎片落地
         /// </summary>
         private void Update()
         {
             age += Time.deltaTime;
-            if (age >= Lifetime) gameObject.SetActive(false);
+            if (age >= (pulse ? .55f : Lifetime)) gameObject.SetActive(false);
             else Draw(Time.deltaTime);
         }
 
@@ -128,9 +149,16 @@ namespace BlackHoleDemo
             cursor = 0;
             float flash = Mathf.Clamp01(1 - age / .39f);
             float wave = Mathf.Clamp01(1 - age / .5f);
-            float size = shockRadius * (1 - wave * wave);
+            if (pulse)
+            {
+                float radius = 5.6f * (1 - wave * wave);
+                Quad(Vector3.up * .08f, Vector3.right * radius, Vector3.forward * radius, new Color(.27f, 1, 1, wave), 1);
+                Upload();
+                return;
+            }
+            float size = shockRadius * Mathf.Sqrt(strength) * (1 - wave * wave);
             Quad(Vector3.up * .035f, Vector3.right * size, Vector3.forward * size, new Color(1, .81f, .21f, wave), 1);
-            float core = (.44f + Mathf.Sin(flash * Mathf.PI)) * flash * 1.45f;
+            float core = (.44f + Mathf.Sin(flash * Mathf.PI)) * flash * 1.45f * strength;
             Quad(Vector3.up * .42f, view.right * core, view.up * core, new Color(1, .94f, .56f, flash), 0);
             for (int i = 0; i < Clouds; i++)
             {
@@ -148,6 +176,14 @@ namespace BlackHoleDemo
                 Quad(spark, ray * (.56f * flash), across * (.069f * flash), new Color(1, .87f, .21f, flash), 0);
             }
             for (int i = 0; i < count; i++) DrawShard(ref pieces[i], i, dt);
+            Upload();
+        }
+
+        /// <summary>
+        /// 同步合批网格并清除上次遗留的顶点
+        /// </summary>
+        private void Upload()
+        {
             System.Array.Clear(vertices, cursor, vertices.Length - cursor);
             mesh.vertices = vertices;
             mesh.colors = colors;

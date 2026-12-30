@@ -22,17 +22,20 @@ namespace BlackHoleDemo
         internal FoodKind Kind => kind;
         internal float Radius => radius;
         internal Vector3 Position => body.position;
+        internal Vector3 Origin => origin;
         internal bool InPlay => gameObject.activeSelf;
+        internal int Slice { get; private set; }
         internal Color FragmentColor { get; private set; }
 
         /// <summary>
         /// 记录关卡初始姿态
         /// </summary>
-        internal void Prepare(Color color)
+        internal void Prepare(Color color, int slice, Vector3 position, Quaternion rotation)
         {
+            Slice = slice;
             FragmentColor = color;
-            origin = body.position;
-            orientation = body.rotation;
+            origin = position;
+            orientation = rotation;
         }
 
         /// <summary>

@@ -6,7 +6,7 @@ Shader "BlackHoleDemo/Sight"
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent+5" "RenderType"="Transparent" }
         Pass
         {
-            Cull Off ZWrite Off ZTest Always
+            Cull Off ZWrite Off ZTest LEqual
             Blend SrcAlpha OneMinusSrcAlpha
             HLSLPROGRAM
             #pragma vertex Vert

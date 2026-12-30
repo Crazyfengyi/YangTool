@@ -44,6 +44,33 @@ namespace BlackHoleDemo
         }
 
         /// <summary>
+        /// 围绕中央金字塔砌出带垛口的双向城墙和西瓜角楼
+        /// </summary>
+        private void Turret(Tower tower)
+        {
+            float x = -Mathf.Sign(tower.Center.x);
+            float z = -Mathf.Sign(tower.Center.y);
+            for (int layer = 0; layer < 5; layer++)
+            {
+                float y = .145f + layer * .29f;
+                Stack(tower, kiwi, 0, y, 0);
+                for (int i = 1; i <= 2; i++)
+                {
+                    Stack(tower, kiwi, x * i * 1.07f, y, 0);
+                    Stack(tower, kiwi, 0, y, z * i * 1.07f);
+                }
+                if (layer == 0) tower.Upper = items.Count;
+            }
+            for (int i = 1; i <= 2; i++)
+            {
+                Stack(tower, i == 1 ? lemonJelly : rubyJelly, x * i * 1.07f, 1.755f, 0);
+                Stack(tower, i == 1 ? lemonJelly : rubyJelly, 0, 1.755f, z * i * 1.07f);
+            }
+            for (int i = 0; i < 6; i++) Stack(tower, pineapple, 0, 1.61f + .32f * i, 0);
+            Stack(tower, melon, 0, 4.16f, 0);
+        }
+
+        /// <summary>
         /// 中心菱形金字塔用草莓冠围住西瓜
         /// </summary>
         private void Pyramid(Tower tower)
@@ -142,7 +169,11 @@ namespace BlackHoleDemo
                     int index = (col + 3 + layer + row) % colors.Length;
                     Stack(tower, colors[index], col * .79f, .305f + layer * .61f, row * .8f - .4f);
                     if (layer > 0 && Mathf.Abs(col) == width)
-                        Stack(tower, swirl, col * .79f, (layer + 1) * .61f + .17f, row * .8f - .4f);
+                    {
+                        // 第二 三层同宽 两颗卷心糖叠在第三层外沿
+                        float top = layer == 1 ? 3 * .61f + .51f : (layer + 1) * .61f + .17f;
+                        Stack(tower, swirl, col * .79f, top, row * .8f - .4f);
+                    }
                 }
                 if (layer == 0) tower.Upper = items.Count;
             }

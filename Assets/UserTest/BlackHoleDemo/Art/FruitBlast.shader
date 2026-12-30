@@ -16,7 +16,12 @@ Shader "BlackHoleDemo/FruitBlast"
             V Vert(float3 p:POSITION,float3 uv:TEXCOORD0,float4 color:COLOR)
             {
                 V o;
-                o.pos=TransformObjectToHClip(p);
+                // 沿正交相机视线把穿入草地的顶点投回地表 保留屏幕轮廓和物体遮挡
+                float3 world=TransformObjectToWorld(p);
+                float3 towardEye=UNITY_MATRIX_V[2].xyz;
+                if(towardEye.y>.01 && world.y<.035)
+                    world+=towardEye*((.035-world.y)/towardEye.y);
+                o.pos=TransformWorldToHClip(world);
                 o.uv=uv;
                 o.tint=color;
                 return o;
@@ -26,7 +31,7 @@ Shader "BlackHoleDemo/FruitBlast"
                 float2 p=i.uv.xy;
                 float r=length(p);
                 float shape;
-                if(i.uv.z<.5) shape=1-smoothstep(.78,1,r);
+                if(i.uv.z<.5) shape=1-smoothstep(.64,1,r);
                 else if(i.uv.z<1.5) shape=saturate(1-abs(r-.91)*12);
                 else
                 {

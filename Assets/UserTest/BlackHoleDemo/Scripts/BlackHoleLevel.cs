@@ -25,8 +25,15 @@ namespace BlackHoleDemo
         [SerializeField] private SwallowableItem swirl; // 卷心糖
         [SerializeField] private MeshFilter shadows; // 合批接触阴影
 
-        private readonly List<SwallowableItem> items = new List<SwallowableItem>(650); // 回合物品
-        private readonly List<Tower> towers = new List<Tower>(5); // 每座塔的支撑范围
+        private List<SwallowableItem> items = new List<SwallowableItem>(650); // 回合物品
+        private List<Tower> towers = new List<Tower>(5); // 每座塔的支撑范围
+        private int castleStart; // 轰炸专属城堡的起始索引
+        private int flightItems; // 飞机模式开局物品总数
+        private List<int> flightMelons = new List<int>(9); // 本局实际参与轰炸的西瓜索引
+        internal int FlightItems => flightItems;
+        internal int FlightMelons => flightMelons.Count;
+        internal int MelonsDestroyed { get; private set; }
+        internal int CastleLeft { get; private set; }
         private int routeStart; // 地面路线的起始索引
         private Mesh shade; // 动态阴影网格
         private Vector3[] corners; // 阴影顶点
@@ -34,9 +41,12 @@ namespace BlackHoleDemo
 
         internal IReadOnlyList<SwallowableItem> Items => items;
 
+        #region 场地与塔体
+
         /// <summary>
         /// 记录连续生成的塔底及上层物品索引
         /// </summary>
+        [System.Serializable]
         private sealed class Tower
         {
             internal Vector2 Center; // 塔中心
@@ -44,21 +54,6 @@ namespace BlackHoleDemo
             internal int Upper; // 上层起点
             internal int End; // 结束位置的后一项
             internal bool Standing; // 是否仍然锁定
-        }
-
-        /// <summary>
-        /// 先创建塔体再布置地面路线
-        /// </summary>
-        private void Awake()
-        {
-            BuildTower(0, 0, Pyramid);
-            BuildTower(-5.5f, 7, Cylinder);
-            BuildTower(5.5f, 7, Fortress);
-            BuildTower(-5.5f, -7, Heart);
-            BuildTower(5.5f, -7, CandyWall);
-            routeStart = items.Count;
-            BuildRoutes();
-            CreateShadows();
         }
 
         /// <summary>
@@ -73,12 +68,83 @@ namespace BlackHoleDemo
         }
 
         /// <summary>
-        /// 重置五座塔和地面散件
+        /// 重置当前塔群和地面散件
         /// </summary>
-        internal void ResetLayout()
+        internal void ResetLayout(bool flying, bool preview)
         {
-            foreach (Tower tower in towers) tower.Standing = true;
-            for (int i = 0; i < items.Count; i++) items[i].ResetItem(i < routeStart);
+            flightItems = 0;
+            flightMelons.Clear();
+            MelonsDestroyed = 0;
+            CastleLeft = flying ? CastleCount : 0;
+            foreach (Tower tower in towers) tower.Standing = flying || tower.Start < castleStart;
+            for (int i = 0; i < items.Count; i++)
+            {
+                SwallowableItem item = items[i];
+                if (i >= castleStart && !flying)
+                {
+                    item.Shatter();
+                    continue;
+                }
+                item.ResetItem(preview || i < routeStart || i >= castleStart);
+                if (!flying) continue;
+                if (i >= routeStart && i < castleStart && Reserved(item))
+                {
+                    item.Shatter();
+                    continue;
+                }
+                flightItems++;
+                if (item.Kind == FoodKind.Melon) flightMelons.Add(i);
+            }
+        }
+
+        /// <summary>
+        /// 在飞机模式为城墙和桶底让出空位
+        /// </summary>
+        private bool Reserved(SwallowableItem food, bool route = true)
+        {
+            Vector3 p = food.Origin;
+            float r = food.Radius;
+            float x = Mathf.Abs(p.x);
+            float z = Mathf.Abs(p.z);
+            if (route && CastleCount > 0 && Mathf.Max(x, z) < 3.68f + r && Mathf.Max(x, z) > 2.48f - r && Mathf.Min(x, z) > .82f - r) return true;
+            p.y = 0;
+            foreach (Vector2 barrel in Barrels)
+                if (Vector2.Distance(new Vector2(p.x, p.z), barrel) < .48f + r) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// 按当前目标追踪滚落后的西瓜
+        /// </summary>
+        internal Vector3 NearestMelon(Vector3 plane, bool castleOnly)
+        {
+            Vector3 nearest = Vector3.zero;
+            float best = float.MaxValue;
+            foreach (int index in flightMelons)
+            {
+                if (castleOnly && index < castleStart) continue;
+                SwallowableItem crown = items[index];
+                if (!crown.InPlay) continue;
+                Vector3 delta = crown.Position - plane;
+                delta.y = 0;
+                if (delta.sqrMagnitude >= best) continue;
+                best = delta.sqrMagnitude;
+                nearest = delta;
+            }
+            return nearest;
+        }
+
+        /// <summary>
+        /// 只在实际炸毁西瓜时计数 城堡西瓜同时推进角楼挑战
+        /// </summary>
+        internal void DestroyFood(int index)
+        {
+            if (items[index].Kind == FoodKind.Melon)
+            {
+                MelonsDestroyed++;
+                if (index >= castleStart) CastleLeft--;
+            }
+            items[index].Shatter();
         }
 
         /// <summary>
@@ -133,8 +199,9 @@ namespace BlackHoleDemo
         private void Place(SwallowableItem prefab, float x, float y, float z)
         {
             Quaternion rotation = Quaternion.Euler(0, items.Count * 137.5f, 0);
-            SwallowableItem item = Instantiate(prefab, new Vector3(x, y, z), rotation, transform);
-            item.Prepare(FragmentColor(prefab));
+            SwallowableItem item = Rent(prefab);
+            int slice = prefab == melon ? 0 : prefab == orange ? 1 : prefab == pineapple ? 2 : -1;
+            item.Prepare(FragmentColor(prefab), slice, new Vector3(x, y, z), rotation);
             items.Add(item);
         }
 
@@ -153,11 +220,17 @@ namespace BlackHoleDemo
             return new Color(.94f, .028f, .018f);
         }
 
+        #endregion
+
+        #region 接触阴影
+
         /// <summary>
         /// 以一张网格绘制全部物品的软阴影
         /// </summary>
         private void CreateShadows()
         {
+            if (shade && corners.Length == items.Count * 4) return;
+            if (shade) Destroy(shade);
             corners = new Vector3[items.Count * 4];
             uv = new Vector3[corners.Length];
             int[] indices = new int[items.Count * 6];
@@ -183,6 +256,7 @@ namespace BlackHoleDemo
         /// </summary>
         private void LateUpdate()
         {
+            if (!shade) return;
             for (int i = 0; i < items.Count; i++)
             {
                 SwallowableItem item = items[i];
@@ -209,5 +283,7 @@ namespace BlackHoleDemo
         {
             if (shade) Destroy(shade);
         }
+
+        #endregion
     }
 }

@@ -127,6 +127,15 @@ namespace BlackHoleDemo
         }
 
         /// <summary>
+        /// 在独立材质参数中记录地面配色
+        /// </summary>
+        internal void SetTheme(OrchardStage map)
+        {
+            visuals.SetColor("_Grass", map.grass);
+            visuals.SetFloat("_Garden", (int)map.style);
+        }
+
+        /// <summary>
         /// 在完整地面上同时关闭开口的碰撞与草坪裁剪
         /// </summary>
         internal void SetOpening(bool open, Renderer meadow, Renderer shadows)

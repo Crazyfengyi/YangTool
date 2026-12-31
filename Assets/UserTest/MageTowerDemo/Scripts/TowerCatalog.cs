@@ -3,12 +3,16 @@ using UnityEngine;
 namespace MageTowerDemo
 {
     /// <summary>
-    /// 队列符文 前八项为可发射的基础法术
+    /// 法术编号与配置顺序保持一致 新符文追加在末尾
     /// </summary>
     public enum Rune
     {
         Empty, Bolt, Fire, Ice, Storm, Shadow, Poison, Blade, Meteor,
-        Triple, Giant, Haste, Power, Pierce, Seek, Ring, Dual, Hit, Death, Timer, Repeat
+        Triple, Giant, Haste, Power, Pierce, Seek, Ring, Dual, Hit, Death, Timer, Repeat,
+        Well, Boomerang, Eye, Snake, Mine, Bat, Crystal, Boulder, Sun, Tornado,
+        Orbit, Spiral, Return, Wave, Bounce, Slow, Hover, Split, Growth, Ghost,
+        Kill, Distance, Returned, Near, Delay, RandomPair, Chance, Mirror, Alternate, Charge,
+        Stop, Gravity, Devour, Rewind, Parasite, Copy, Overload, Recursive
     }
 
     /// <summary>
@@ -61,7 +65,45 @@ namespace MageTowerDemo
             new("命中触发", "弹体命中时从命中点释放下一组", "E393FF"),
             new("消亡触发", "弹体结束时从消失点释放下一组", "E393FF"),
             new("定时触发", "飞行中每 0.25 秒释放下一组", "E393FF"),
-            new("重复施法", "0.18 秒后再次施放下一组", "E393FF")
+            new("重复施法", "0.18 秒后再次施放下一组", "E393FF"),
+            new("微型黑洞", "牵引周围敌人  3 秒后坍缩爆炸", "A371FF", 85, 9),
+            new("回旋魔刃", "穿过敌群后折返  返程可再次命中", "78E4EB", 31, 14),
+            new("虚空魔眼", "悬浮追敌并发射奥术弹  定时触发可替换攻击", "EF82FF", 18, 5),
+            new("灵蛇", "连续追击最多七个不同目标", "9CE65F", 29, 19),
+            new("奥术地雷", "原地布雷  敌人接近时引爆  环形可铺开", "FF9842", 74, 8),
+            new("吸血蝙蝠", "追击后返回塔身  命中过敌人可回复 4 点生命", "F3538B", 24, 15),
+            new("冰晶", "放置冰晶  受己方弹体击中后向四周射出冰锥", "89EFFF", 24, 12),
+            new("巨型滚石", "碾压路径上的敌人  击杀使滚石增大", "F1B679", 46, 7),
+            new("小型太阳", "缓慢漂移  每 0.4 秒灼烧周围敌人", "FFB732", 19, 2),
+            new("龙卷风", "吸附并携带周围敌人  周期造成伤害", "6EEEC6", 16, 4),
+            new("环绕", "绕释放点旋转  塔身释放时跟随塔移动", "67E9E8"),
+            new("螺旋", "旋转并向外扩散", "64CCD9"),
+            new("回归", "飞至折返点后返回法师塔", "74FFBA"),
+            new("波浪", "沿正弦曲线左右摆动", "82DDFA"),
+            new("弹射", "命中后转向其他目标  额外弹射三次", "7CFBC1"),
+            new("迟缓", "弹速降至 20%  存在时间变为三倍", "5CE5DF"),
+            new("悬停", "飞行一段距离后固定在空中", "6FD4FA"),
+            new("分裂", "第一次命中后分出两枚较小的弹体", "56EDBD"),
+            new("成长", "沿路增加体积与伤害  最多三倍", "ABE68C"),
+            new("幽灵化", "反复穿过敌人  每 0.35 秒可再次命中", "89D9FF"),
+            new("击杀触发", "击杀时在敌人倒下的位置释放下一组", "FF88A5"),
+            new("距离触发", "每飞行 3 米释放下一组", "E795FF"),
+            new("返回触发", "弹体回到法师塔时释放下一组  自带回归", "D493FF"),
+            new("接近触发", "周围 3 米内聚集三名敌人时触发一次", "F698EA"),
+            new("延迟施法", "等待 1 秒后施放下一组", "CE97FF"),
+            new("随机施法", "随机选择后面两个完整组中的一组", "F6AEFF"),
+            new("概率施法", "有 50% 概率施放下一组", "D39AFF"),
+            new("镜像施法", "向正反两侧同时施放下一组", "DDA3FF"),
+            new("交替施法", "每轮交替选择后面两个完整组", "E1A8FF"),
+            new("蓄力施法", "跳过两轮  第三轮以五倍伤害释放下一组", "FF93B4"),
+            new("时间停止", "冻结己方弹体 2 秒  期间法杖继续发射", "FFDD85"),
+            new("万有引力", "使场上弹体持续 2 秒向同一目标点聚拢", "FFCC72"),
+            new("魔法黑洞", "吞噬附近的己方弹体  坍缩时释放累积伤害", "FF88DA", 45, 8),
+            new("时光倒流", "场上弹体沿记录路径倒飞并可再次命中", "FFED9C"),
+            new("法术寄生", "附着在敌人身上  搭配定时触发持续释放子法术", "F68B7C", 9, 12),
+            new("魔法复制器", "放在独立组后  再执行一次前一组", "FFE485"),
+            new("超载", "同时释放本轮剩余组  整轮额外充能 1.6 秒", "FFB253"),
+            new("无限递归", "下一组每次有 65% 概率重复  逐次衰减并共享额度", "FFD35B")
         };
         public float interval = .3f, overhead = .08f, recharge = .8f; // 基本间隔与附加时间
         public float[] rates = { 1.55f, 2.4f, 3.1f, 4.3f, 5.7f }; // 每分钟阶段的每秒刷怪数量
@@ -71,5 +113,15 @@ namespace MageTowerDemo
         public Mesh[] foes, missiles, effects; // 模型资源
 
         public RuneData this[Rune rune] => runes[(int)rune];
+
+        /// <summary>
+        /// 资源按基础弹体 进阶弹体和传奇弹体排列
+        /// </summary>
+        public Mesh Missile(Rune rune)
+        {
+            if (rune <= Rune.Meteor) return missiles[(int)rune - 1];
+            if (rune <= Rune.Tornado) return missiles[8 + (int)rune - (int)Rune.Well];
+            return missiles[rune == Rune.Devour ? 18 : 19];
+        }
     }
 }

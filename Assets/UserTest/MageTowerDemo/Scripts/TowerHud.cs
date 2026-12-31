@@ -132,6 +132,17 @@ namespace MageTowerDemo
             Box(540,top + 310,1080,620,Alpha(Ink,.965f));
             Line(0,top,1080,top,3,Edge);
             Header(game.TestMode ? "测 试 模 式" : "法 杖 序 列",top + 41);
+            if (game.wand.FrozenSeconds > 0)
+            {
+                Box(149,top + 41,220,38,Ink);
+                Text($"时停 {game.wand.FrozenSeconds:0.0} 秒",149,top + 41,27,Aqua,205);
+            }
+            int step = game.wand.ChargeStep;
+            if (step > 0)
+            {
+                Box(931,top + 41,220,38,Ink);
+                Text(step == 3 ? "五倍释放" : $"蓄力 {step} / 3",931,top + 41,27,Gold,205);
+            }
             for (int i = 0; i < game.slots.Length; i++)
                 Slot(game.slots[i],130 + i % 6 * 164,top + 151 + 144 * (i / 6),game.wand.light[i] > game.elapsed);
             Bar(540,1755,952,8,game.wand.Progress,Lilac);
@@ -155,7 +166,14 @@ namespace MageTowerDemo
             {
                 var parts = new List<string>();
                 foreach (var group in program.groups) parts.Add(Describe(group));
-                Text(string.Join("   /   ",parts),540,219,31,Ivory,898);
+                string formula = string.Join(" / ",parts);
+                if (formula.Length > 47)
+                {
+                    int middle = formula.Length / 2;
+                    Text(formula.Substring(0,middle),540,199,25,Ivory,898);
+                    Text(formula.Substring(middle),540,236,25,Ivory,898);
+                }
+                else Text(formula,540,219,31,Ivory,898);
                 Text($"共 {parts.Count} 组    ·    每轮 {program.duration:0.00} 秒",540,284,26,Lilac);
             }
             else Text(program.error,540,244,32,Red);
@@ -177,7 +195,14 @@ namespace MageTowerDemo
             Rune r = e.At(e.selected);
             RuneData info = game.catalog[r];
             Frame(540,841,936,175,Panel,Edge);
-            string stat = info.damage > 0 ? $"   ·   伤害 {info.damage * game.power:0}   弹速 {info.speed:0}" : "   ·   额外间隔 " + (game.catalog.overhead * game.speed).ToString("0.00") + " 秒";
+            string stat = r switch
+            {
+                Rune.Empty => "",
+                Rune.Stop or Rune.Gravity or Rune.Rewind or Rune.Copy => $"   ·   基础间隔 {game.catalog.interval * game.speed:0.00} 秒",
+                Rune.Mine or Rune.Crystal or Rune.Parasite => $"   ·   伤害 {info.damage * game.power:0}",
+                _ when info.damage > 0 => $"   ·   伤害 {info.damage * game.power:0}   弹速 {info.speed:0}",
+                _ => $"   ·   额外间隔 {game.catalog.overhead * game.speed:0.00} 秒"
+            };
             Text(info.title + stat,540,807,33,info.color,900);
             Text(info.detail,540,873,29,Ivory,910);
             Inventory(e);
@@ -192,15 +217,20 @@ namespace MageTowerDemo
         /// </summary>
         private string Describe(CastGroup g)
         {
-            if (g.kind == Rune.Dual) return "(" + Describe(g.first) + " + " + Describe(g.second) + ")";
-            if (g.kind == Rune.Repeat) return "重复(" + Describe(g.first) + ")";
-            string name = "";
+            string name = game.editor.slots[g.start] == Rune.Overload ? "超载 " : "";
+            if (g.kind == Rune.Copy) return name + "复制上一组";
+            if (g.first != null)
+            {
+                string operands = Describe(g.first);
+                if (g.second != null) operands += (g.kind == Rune.Dual ? "+" : "|") + Describe(g.second);
+                return name + game.catalog[g.kind].title + "(" + operands + ")";
+            }
             for (int i = g.start; i <= g.end; i++)
             {
                 Rune rune = game.editor.slots[i];
-                if (rune == Rune.Empty) continue;
+                if (rune == Rune.Empty || rune == Rune.Overload) continue;
                 name += game.catalog[rune].title;
-                if (rune <= Rune.Meteor) break;
+                if (WandCompiler.IsProjectile(rune)) break;
             }
             return g.child == null ? name : name + " → " + game.catalog[g.trigger].title.Substring(0,2) + "(" + Describe(g.child) + ")";
         }
@@ -215,14 +245,15 @@ namespace MageTowerDemo
             for (int i = 0; i < 3; i++)
             {
                 int id = game.offers[i], y = 760 + i * 248;
-                var data = id <= 20 ? game.catalog[(Rune)id] : null;
+                int passive = id - MageTowerGameController.PassiveStart;
+                var data = passive < 0 ? game.catalog[(Rune)id] : null;
                 Color color = data?.color ?? Aqua;
                 Frame(540,y,916,217,Panel,Edge);
                 Diamond(210,y,76,Edge);
                 Diamond(210,y,71,Ink);
                 Icon(data == null ? Rune.Ring : (Rune)id,210,y,1.16f,color);
-                Text(data?.title ?? MageTowerGameController.Rewards[id-21],620,y-43,42,color,610);
-                Text(data?.detail ?? MageTowerGameController.Details[id-21],620,y+35,28,Ivory,620);
+                Text(data?.title ?? MageTowerGameController.Rewards[passive],620,y-43,42,color,610);
+                Text(data?.detail ?? MageTowerGameController.Details[passive],620,y+35,28,Ivory,620);
             }
             Text("获得法术后可立即调整法杖",540,1473,30,Muted);
         }

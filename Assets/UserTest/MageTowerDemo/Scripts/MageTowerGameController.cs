@@ -16,6 +16,7 @@ namespace MageTowerDemo
     /// </summary>
     public sealed class MageTowerGameController : MonoBehaviour
     {
+        internal const int PassiveStart = (int)Rune.Recursive + 1; // 被动奖励紧接法术编号
         internal static readonly string[] Rewards = { "法杖扩容", "快速充能", "施法加速", "魔力增幅", "坚固塔身", "魔法护盾", "浮空核心", "元素精通" }; // 强化选项
         internal static readonly string[] Details = { "法杖增加一个插槽", "整轮充能时间缩短 20%", "组间施法间隔缩短 20%", "所有法术伤害提高 35%", "最大生命增加 45  并恢复 65 点", "每 8 秒抵消一次攻击  重复获得加快恢复", "解锁手指拖动走位  自动攻击", "提高元素反应伤害与导电跳跃次数" }; // 奖励说明
         [SerializeField, InspectorName("开局进入测试模式")] private bool startInTestMode; // 场景启动时使用的模式
@@ -81,7 +82,7 @@ namespace MageTowerDemo
             if (TestMode)
             {
                 System.Array.Resize(ref slots, 12);
-                for (Rune rune = Rune.Bolt; rune <= Rune.Repeat; rune++) bag.Add(rune);
+                WandEditorPanel.FillLibrary(bag);
             }
             else
             {
@@ -229,12 +230,19 @@ namespace MageTowerDemo
         /// </summary>
         private void Roll()
         {
-            offers[1] = level == 2 ? 27 : Passive();
-            offers[0] = Random.Range(1, 21);
-            if (level % 3 == 0 && slots.Length < 12) offers[1] = 21;
-            do offers[2] = Random.value < .65f ? Random.Range(1, 21) : Passive();
+            offers[1] = level == 2 ? PassiveStart + 6 : Passive();
+            offers[0] = DrawSpell();
+            if (level % 3 == 0 && slots.Length < 12) offers[1] = PassiveStart;
+            do offers[2] = Random.value < .65f ? DrawSpell() : Passive();
             while (offers[2] == offers[0] || offers[2] == offers[1]);
         }
+
+        /// <summary>
+        /// 每次法术抽取有百分之六概率出现传奇
+        /// </summary>
+        private static int DrawSpell() => Random.value < .06f
+            ? Random.Range((int)Rune.Stop, PassiveStart)
+            : Random.Range(1, (int)Rune.Stop);
 
         /// <summary>
         /// 排除已满或已获得的唯一增益
@@ -242,9 +250,9 @@ namespace MageTowerDemo
         private int Passive()
         {
             int id;
-            do id = Random.Range(21, 29);
-            while ((id == 21 && slots.Length >= 12) || (id == 27 && mobile) || (id == 26 && armor >= 4));
-            return id;
+            do id = Random.Range(0, Rewards.Length);
+            while ((id == 0 && slots.Length >= 12) || (id == 6 && mobile) || (id == 5 && armor >= 4));
+            return PassiveStart + id;
         }
 
         /// <summary>
@@ -253,23 +261,23 @@ namespace MageTowerDemo
         internal void Choose(int index)
         {
             int id = offers[index];
-            if (id <= 20)
+            if (id < PassiveStart)
             {
                 bag.Add((Rune)id);
                 editor.Open(this);
                 Switch(ScreenMode.Edit);
                 return;
             }
-            switch (id)
+            switch (id - PassiveStart)
             {
-                case 21: System.Array.Resize(ref slots, slots.Length + 1); break;
-                case 22: charge *= .8f; break;
-                case 23: speed *= .8f; break;
-                case 24: power *= 1.35f; break;
-                case 25: maxHp += 45; hp = Mathf.Min(hp + 65, maxHp); break;
-                case 26: armor++; shield = 0; break;
-                case 27: mobile = true; break;
-                case 28: mastery++; break;
+                case 0: System.Array.Resize(ref slots, slots.Length + 1); break;
+                case 1: charge *= .8f; break;
+                case 2: speed *= .8f; break;
+                case 3: power *= 1.35f; break;
+                case 4: maxHp += 45; hp = Mathf.Min(hp + 65, maxHp); break;
+                case 5: armor++; shield = 0; break;
+                case 6: mobile = true; break;
+                case 7: mastery++; break;
             }
             wand.Equip(Compile(slots));
             Switch(ScreenMode.Fight);

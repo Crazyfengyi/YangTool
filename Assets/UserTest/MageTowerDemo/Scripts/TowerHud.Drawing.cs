@@ -136,20 +136,31 @@ namespace MageTowerDemo
         }
 
         /// <summary>
-        /// 普通背包分页显示 测试法术库同屏展示所有可复制符文
+        /// 普通背包分页显示 测试法术库按功能分组
         /// </summary>
         private void Inventory(WandEditorPanel editor)
         {
-            Button(866,1015,252,81,editor.insert ? "插入模式" : "交换模式",false);
             if (game.TestMode)
             {
-                Text("无限法术库",205,1015,35,Gold);
-                Button(530,1015,260,81,"清空队列",false);
-                for (int i = 0; i < editor.bag.Count; i++)
-                    Slot(editor.bag[i],148 + i % 5 * 196,1141 + i / 5 * 143,editor.selected == 12 + i);
+                Button(184,366,252,64,"清空队列",false);
+                Button(896,366,252,64,editor.insert ? "插入模式" : "交换模式",false);
+                int page = editor.page;
+                for (int i = 0; i < WandEditorPanel.Tabs.Length; i++)
+                    Button(148 + i * 196,1002,183,91,WandEditorPanel.Tabs[i],page == i);
+                if (page == WandEditorPanel.Examples)
+                {
+                    for (int i = 0; i < WandExamples.All.Length; i++)
+                        Button(213 + i % 3 * 327,1141 + i / 3 * 143,310,120,WandExamples.All[i].name,false);
+                    Text("点击配方替换草稿   ·   确认后生效",540,1673,27,Gold);
+                    return;
+                }
+                int first = WandEditorPanel.Offsets[page];
+                for (int i = 0; i < WandEditorPanel.Offsets[page+1] - first; i++)
+                    Slot(editor.bag[first+i],148 + i % 5 * 196,1141 + i / 5 * 143,editor.selected == 12 + first + i);
                 Text("拖入可重复装备   ·   拖回法术库卸下",540,1673,27,Aqua);
                 return;
             }
+            Button(866,1015,252,81,editor.insert ? "插入模式" : "交换模式",false);
             Text("法术背包",180,1015,35,Gold);
             Text($"‹      {editor.page+1} / {editor.Pages}      ›",527,1013,34,Muted);
             for (int i = 0; i < 18; i++)
@@ -185,10 +196,15 @@ namespace MageTowerDemo
         }
 
         /// <summary>
-        /// 用不同的几何轮廓区分二十种法术
+        /// 用不同的几何轮廓区分法术
         /// </summary>
         private void Icon(Rune rune, float x, float y, float scale, Color c)
         {
+            if (rune > Rune.Repeat)
+            {
+                AdvancedIcon(rune,x,y,scale,c);
+                return;
+            }
             float X(float v) => x+v*scale;
             float Y(float v) => y+v*scale;
             void L(float a,float b,float u,float v,float w=6) => Line(X(a),Y(b),X(u),Y(v),w*scale,c);

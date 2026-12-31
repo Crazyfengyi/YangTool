@@ -14,6 +14,9 @@ namespace MageTowerDemo
         public int count = 1, pierce; // 发射数与穿透数
         public float scale = 1, power = 1, speed = 1; // 弹体倍率
         public bool seeking, ring; // 追踪与环射
+        public bool orbit, spiral, returning, wave, hover, ghost, growth; // 运动与接触规则
+        public int bounce, split; // 弹射与分裂次数
+        public float lifetime = 1; // 寿命倍率
     }
 
     /// <summary>
@@ -25,6 +28,8 @@ namespace MageTowerDemo
         public int errorSlot = -1; // 首个语法错误所在插槽
         public string error; // 错误提示
         public float duration; // 整轮秒数
+        public float recharge; // 轮末充能时间
+        public int overload = -1; // 同时施放的起始组
         public bool Valid => error == null;
     }
 
@@ -33,6 +38,27 @@ namespace MageTowerDemo
     /// </summary>
     public sealed class WandCompiler
     {
+        /// <summary>
+        /// 判断符文是否单独生成弹体
+        /// </summary>
+        public static bool IsProjectile(Rune r) => r is >= Rune.Bolt and <= Rune.Meteor
+            or >= Rune.Well and <= Rune.Tornado or Rune.Devour or Rune.Parasite;
+
+        /// <summary>
+        /// 判断作用于紧随弹体的修饰器
+        /// </summary>
+        internal static bool IsModifier(Rune r) => r is >= Rune.Triple and <= Rune.Ring or >= Rune.Orbit and <= Rune.Ghost;
+
+        /// <summary>
+        /// 判断后置生命周期事件
+        /// </summary>
+        internal static bool IsTrigger(Rune r) => r is >= Rune.Hit and <= Rune.Timer or >= Rune.Kill and <= Rune.Near;
+
+        /// <summary>
+        /// 是否需要读取两个完整子组
+        /// </summary>
+        internal static bool IsPair(Rune r) => r is Rune.Dual or Rune.RandomPair or Rune.Alternate;
+
         private readonly WandProgram program = new(); // 当前编译产物
         private readonly Rune[] slots; // 编译期间的输入
         private int cursor, cost; // 读指针与本组开销
@@ -52,16 +78,37 @@ namespace MageTowerDemo
         {
             var reader = new WandCompiler(source);
             var result = reader.program;
-            result.duration = data.recharge * charge;
+            result.recharge = data.recharge * charge;
+            float simultaneous = 0;
             while (reader.Peek() != Rune.Empty)
             {
                 reader.cost = 0;
+                int marker = -1;
+                if (reader.Peek() == Rune.Overload)
+                {
+                    marker = reader.cursor++;
+                    if (result.overload >= 0 || reader.Peek() == Rune.Empty)
+                    {
+                        reader.Fail(marker, "每轮只能超载一次且后面需要法术");
+                        return result;
+                    }
+                    result.overload = result.groups.Count;
+                    result.recharge += 1.6f;
+                    reader.cost++;
+                }
                 CastGroup group = reader.Read(0, reader.cursor);
                 if (!result.Valid) return result;
+                if (marker >= 0)
+                {
+                    group.start = marker;
+                    group.mask |= 1 << marker;
+                }
                 group.delay = (data.interval + reader.cost * data.overhead) * speed;
-                result.duration += group.delay;
+                if (result.overload < 0) result.duration += group.delay;
+                else simultaneous = System.Math.Max(simultaneous, group.delay);
                 result.groups.Add(group);
             }
+            result.duration += simultaneous + result.recharge;
             if (result.groups.Count == 0) reader.Fail(0, "请至少装备一个攻击法术");
             return result;
         }
@@ -84,31 +131,43 @@ namespace MageTowerDemo
             if (depth > 4) return Fail(owner, "嵌套最多四层");
             if (token == Rune.Empty) return Fail(owner, "后面缺少完整的法术组");
             var group = new CastGroup { start = cursor, kind = token };
-            if (token == Rune.Dual || token == Rune.Repeat)
+            if (IsPair(token) || token is Rune.Repeat or Rune.Delay or Rune.Chance or Rune.Mirror or Rune.Charge or Rune.Recursive)
             {
                 cost++;
                 group.mask = 1 << cursor++;
                 group.first = Read(depth + 1, group.start);
-                if (program.Valid && token == Rune.Dual)
+                if (program.Valid && IsPair(token))
                     group.second = Read(depth + 1, group.start);
+            }
+            else if (token is Rune.Stop or Rune.Gravity or Rune.Rewind or Rune.Copy)
+            {
+                if (token == Rune.Copy)
+                {
+                    if (depth != 0 || program.groups.Count == 0)
+                        return Fail(cursor, "复制器需要放在上一完整组之后");
+                    var previous = program.groups[^1];
+                    group.first = previous.kind == Rune.Copy ? previous.first : previous;
+                }
+                group.mask = 1 << cursor++;
             }
             else
             {
-                while (token >= Rune.Triple && token <= Rune.Ring)
+                while (IsModifier(token))
                 {
                     Modify(group, token);
                     group.mask |= 1 << cursor++;
                     cost++;
                     token = Peek();
                 }
-                if (token == Rune.Empty || token > Rune.Meteor)
+                if (!IsProjectile(token))
                     return Fail(group.start, "修饰后需接弹体  触发前需有弹体");
                 group.kind = token;
                 group.mask |= 1 << cursor++;
                 token = Peek();
-                if (token >= Rune.Hit && token <= Rune.Timer)
+                if (IsTrigger(token))
                 {
                     cost++;
+                    if (token == Rune.Returned) group.returning = true;
                     group.trigger = token;
                     group.triggerSlot = cursor++;
                     group.child = Read(depth + 1, group.triggerSlot);
@@ -133,6 +192,16 @@ namespace MageTowerDemo
                 case Rune.Pierce: group.pierce += 3; break;
                 case Rune.Seek: group.seeking = true; break;
                 case Rune.Ring: group.ring = true; group.count += 7; break;
+                case Rune.Orbit: group.orbit = true; break;
+                case Rune.Spiral: group.spiral = true; break;
+                case Rune.Return: group.returning = true; break;
+                case Rune.Wave: group.wave = true; break;
+                case Rune.Bounce: group.bounce += 3; break;
+                case Rune.Slow: group.speed *= .2f; group.lifetime *= 3; break;
+                case Rune.Hover: group.hover = true; break;
+                case Rune.Split: group.split++; break;
+                case Rune.Growth: group.growth = true; break;
+                case Rune.Ghost: group.ghost = true; break;
             }
         }
 

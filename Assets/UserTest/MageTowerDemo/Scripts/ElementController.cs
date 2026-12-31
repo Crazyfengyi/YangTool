@@ -19,7 +19,7 @@ namespace MageTowerDemo
         /// <summary>
         /// 结算一次碰撞 范围伤害不再派生同类碰撞
         /// </summary>
-        internal void Impact(Rune rune, Vector3 p, Revenant target, float damage, float scale)
+        internal void Impact(Rune rune, Vector3 p, Revenant target, float damage, float scale, System.Action<Vector3> onKill)
         {
             Color color = game.catalog[rune].color;
             if (rune == Rune.Fire || rune == Rune.Meteor)
@@ -30,24 +30,12 @@ namespace MageTowerDemo
                 foreach (var e in game.army.live)
                 {
                     if (e.hp <= 0 || (e.position - p).sqrMagnitude > radius * radius) continue;
-                    if (e.frozen > 0)
-                    {
-                        e.chill = e.frozen = e.cold = 0;
-                        Burst(e.position, damage, Color.cyan);
-                    }
-                    if (e.poison > 0)
-                    {
-                        Burst(e.position, e.poisonDamage * Mathf.Ceil(e.poison * 2), Color.green);
-                        e.poison = 0;
-                    }
-                    e.burn = 2;
-                    e.fireDamage = damage * .16f;
-                    e.TakeDamage(damage, null);
+                    Ignite(e, damage, onKill);
                 }
                 return;
             }
             if (!target) return;
-            target.TakeDamage(damage, null);
+            target.ApplyDamage(damage, onKill);
             game.fx.Show(1, p + Vector3.up * .52f, color, .7f, .17f);
             switch (rune)
             {
@@ -70,13 +58,14 @@ namespace MageTowerDemo
                         if (!next) break;
                         Vector3 delta = next.position - p;
                         game.fx.Show(5, p + Vector3.up * .8f, color, delta.magnitude, .2f, delta);
-                        next.TakeDamage(damage * .8f, null);
+                        next.ApplyDamage(damage * .8f, onKill);
                         p = next.position;
                         jumps.Add(next.id);
                     }
                     break;
                 case Rune.Poison:
-                    game.fx.Show(4, p, color, 2.3f * scale, 3, damage: damage);
+                    game.fx.Show(4, p, color, 2.3f * scale, 3, damage: damage, onKill: onKill);
+                    target.poisonKill = onKill;
                     target.poison = 2;
                     target.poisonDamage = damage * .24f;
                     break;
@@ -86,6 +75,7 @@ namespace MageTowerDemo
                     {
                         if (e == target || (e.position - p).sqrMagnitude > 9) continue;
                         e.burn = 2;
+                        e.fireKill = onKill;
                         e.fireDamage = damage * .16f * (1 + game.mastery * .25f);
                     }
                     break;
@@ -93,14 +83,35 @@ namespace MageTowerDemo
         }
 
         /// <summary>
+        /// 火球 陨石与太阳共用点燃规则
+        /// </summary>
+        internal void Ignite(Revenant e, float damage, System.Action<Vector3> onKill)
+        {
+            if (e.frozen > 0)
+            {
+                e.chill = e.frozen = e.cold = 0;
+                Burst(e.position, damage, Color.cyan, onKill);
+            }
+            if (e.poison > 0)
+            {
+                Burst(e.position, e.poisonDamage * Mathf.Ceil(e.poison * 2), Color.green, onKill);
+                e.poison = 0;
+            }
+            e.burn = 2;
+            e.fireDamage = damage * .16f;
+            e.fireKill = onKill;
+            e.ApplyDamage(damage, onKill);
+        }
+
+        /// <summary>
         /// 反应伤害仅作用一次
         /// </summary>
-        private void Burst(Vector3 point, float amount, Color color)
+        private void Burst(Vector3 point, float amount, Color color, System.Action<Vector3> onKill)
         {
             game.fx.Show(0, point, color, 3.5f, .44f);
             foreach (var e in game.army.live)
                 if ((e.position - point).sqrMagnitude < 12.25f)
-                    e.TakeDamage(amount * (1 + game.mastery * .4f), null);
+                    e.ApplyDamage(amount * (1 + game.mastery * .4f), onKill);
         }
     }
 }

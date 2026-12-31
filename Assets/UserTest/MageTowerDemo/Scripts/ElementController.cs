@@ -19,7 +19,7 @@ namespace MageTowerDemo
         /// <summary>
         /// 结算一次碰撞 范围伤害不再派生同类碰撞
         /// </summary>
-        internal void Impact(Rune rune, Vector3 p, Revenant target, float damage, float scale, System.Action<Vector3> onKill)
+        internal void Impact(Rune rune, Vector3 p, Revenant target, float damage, float scale, System.Action onKill)
         {
             Color color = game.catalog[rune].color;
             if (rune == Rune.Fire || rune == Rune.Meteor)
@@ -85,7 +85,7 @@ namespace MageTowerDemo
         /// <summary>
         /// 火球 陨石与太阳共用点燃规则
         /// </summary>
-        internal void Ignite(Revenant e, float damage, System.Action<Vector3> onKill)
+        internal void Ignite(Revenant e, float damage, System.Action onKill)
         {
             if (e.frozen > 0)
             {
@@ -106,7 +106,7 @@ namespace MageTowerDemo
         /// <summary>
         /// 反应伤害仅作用一次
         /// </summary>
-        private void Burst(Vector3 point, float amount, Color color, System.Action<Vector3> onKill)
+        private void Burst(Vector3 point, float amount, Color color, System.Action onKill)
         {
             game.fx.Show(0, point, color, 3.5f, .44f);
             foreach (var e in game.army.live)

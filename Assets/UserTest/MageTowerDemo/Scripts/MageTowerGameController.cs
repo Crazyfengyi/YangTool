@@ -17,8 +17,8 @@ namespace MageTowerDemo
     public sealed class MageTowerGameController : MonoBehaviour
     {
         internal const int PassiveStart = (int)Rune.Recursive + 1; // 被动奖励紧接法术编号
-        internal static readonly string[] Rewards = { "法杖扩容", "快速充能", "施法加速", "魔力增幅", "坚固塔身", "魔法护盾", "浮空核心", "元素精通" }; // 强化选项
-        internal static readonly string[] Details = { "法杖增加一个插槽", "整轮充能时间缩短 20%", "组间施法间隔缩短 20%", "所有法术伤害提高 35%", "最大生命增加 45  并恢复 65 点", "每 8 秒抵消一次攻击  重复获得加快恢复", "解锁手指拖动走位  自动攻击", "提高元素反应伤害与导电跳跃次数" }; // 奖励说明
+        internal static readonly string[] Rewards = { "法杖扩容", "快速充能", "施法加速", "魔力增幅", "坚固塔身", "魔法护盾", "元素精通" }; // 强化选项
+        internal static readonly string[] Details = { "法杖增加一个插槽", "整轮充能时间缩短 20%", "组间施法间隔缩短 20%", "所有法术伤害提高 35%", "最大生命增加 45  并恢复 65 点", "每 8 秒抵消一次攻击  重复获得加快恢复", "提高元素反应伤害与导电跳跃次数" }; // 奖励说明
         [SerializeField, InspectorName("开局进入测试模式")] private bool startInTestMode; // 场景启动时使用的模式
         [SerializeField] internal TowerCatalog catalog; // 数值与模型
         [SerializeField] internal BulletFactory factory; // 弹体工厂
@@ -38,7 +38,7 @@ namespace MageTowerDemo
         internal ScreenMode mode; // 游戏阶段
         internal float hp, maxHp, elapsed, power, speed, charge, flash, shield; // 对局属性
         internal int kills, level, xp, mastery, armor; // 进度与增益
-        internal bool won, mobile; // 通关与移动权限
+        internal bool won; // 通关状态
         internal bool TestMode { get; private set; }
         private Vector2 pointer; // 指针位置
         private bool held; // 按下状态
@@ -75,7 +75,6 @@ namespace MageTowerDemo
             elapsed = flash = shield = 0;
             xp = kills = mastery = armor = 0;
             won = false;
-            mobile = TestMode;
             level = 1;
             slots = new[] { Rune.Triple, Rune.Fire, Rune.Hit, Rune.Ice, Rune.Empty, Rune.Empty };
             bag.Clear();
@@ -115,11 +114,7 @@ namespace MageTowerDemo
                 pointer = hud.Project(input.position.ReadValue());
                 bool down = input.press.isPressed;
                 if (down && !held) Press(pointer);
-                if (!down && held)
-                {
-                    tower.dragging = false;
-                    if (mode == ScreenMode.Edit) editor.Release(pointer);
-                }
+                if (!down && held && mode == ScreenMode.Edit) editor.Release(pointer);
                 held = down;
             }
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -140,7 +135,7 @@ namespace MageTowerDemo
             elapsed += dt;
             flash -= dt;
             shield -= dt;
-            tower.Step(this, pointer, dt);
+            tower.Step(elapsed);
             wand.Step(dt);
             fx.Step(dt);
             army.Step(dt);
@@ -174,7 +169,6 @@ namespace MageTowerDemo
                         editor.Open(this);
                         Switch(ScreenMode.Edit);
                     }
-                    else if (mobile && p.y > 165) tower.Drag(p);
                     break;
                 case ScreenMode.Edit:
                     editor.Press(p);
@@ -198,11 +192,10 @@ namespace MageTowerDemo
         }
 
         /// <summary>
-        /// 切换面板并取消未结束的移动
+        /// 切换面板并刷新界面
         /// </summary>
         internal void Switch(ScreenMode value)
         {
-            tower.dragging = false;
             mode = value;
             if (value != ScreenMode.Fight) numbers.Clear();
             hud.Invalidate();
@@ -226,11 +219,11 @@ namespace MageTowerDemo
         }
 
         /// <summary>
-        /// 普通模式首轮可选移动
+        /// 生成普通模式的三项升级奖励
         /// </summary>
         private void Roll()
         {
-            offers[1] = level == 2 ? PassiveStart + 6 : Passive();
+            offers[1] = Passive();
             offers[0] = DrawSpell();
             if (level % 3 == 0 && slots.Length < 12) offers[1] = PassiveStart;
             do offers[2] = Random.value < .65f ? DrawSpell() : Passive();
@@ -245,13 +238,13 @@ namespace MageTowerDemo
             : Random.Range(1, (int)Rune.Stop);
 
         /// <summary>
-        /// 排除已满或已获得的唯一增益
+        /// 排除已满的增益
         /// </summary>
         private int Passive()
         {
             int id;
             do id = Random.Range(0, Rewards.Length);
-            while ((id == 0 && slots.Length >= 12) || (id == 6 && mobile) || (id == 5 && armor >= 4));
+            while ((id == 0 && slots.Length >= 12) || (id == 5 && armor >= 4));
             return PassiveStart + id;
         }
 
@@ -276,8 +269,7 @@ namespace MageTowerDemo
                 case 3: power *= 1.35f; break;
                 case 4: maxHp += 45; hp = Mathf.Min(hp + 65, maxHp); break;
                 case 5: armor++; shield = 0; break;
-                case 6: mobile = true; break;
-                case 7: mastery++; break;
+                case 6: mastery++; break;
             }
             wand.Equip(Compile(slots));
             Switch(ScreenMode.Fight);

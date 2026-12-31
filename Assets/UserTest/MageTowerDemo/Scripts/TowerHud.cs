@@ -119,13 +119,6 @@ namespace MageTowerDemo
                 Bar(540,268,690,15,game.army.boss.hp / game.army.boss.maxHp,Red);
             }
             if (game.armor > 0) Text(game.shield <= 0 ? "护盾就绪" : $"护盾 {game.shield:0.0}",90,218,25,Aqua,140);
-            if (game.tower.dragging)
-            {
-                var o = game.tower.origin;
-                var p = o + game.tower.stick;
-                Circle(o.x,o.y,108,6,Alpha(Ivory,.5f));
-                Diamond(p.x,p.y,37,Alpha(Gold,.85f));
-            }
             if (game.flash > .32f) Box(540,960,1080,1920,Alpha(Red,.13f));
             int shift = game.slots.Length > 6 ? 144 : 0;
             float top = 1510 - shift;
@@ -148,7 +141,7 @@ namespace MageTowerDemo
             Bar(540,1755,952,8,game.wand.Progress,Lilac);
             Button(540,1840,564,98,"编辑法杖",true);
             Text($"{game.wand.program.duration:0.00} 秒",136,1840,28,Muted,210);
-            Text(game.mobile ? "浮空移动" : "驻守",944,1840,28,game.mobile ? Aqua : Muted,210);
+            Text("驻守",944,1840,28,Muted,210);
         }
 
         /// <summary>

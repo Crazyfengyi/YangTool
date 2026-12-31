@@ -23,24 +23,26 @@ namespace MageTowerDemo
                 child.triggerSlot = s.group.triggerSlot;
                 child.child = s.group.child;
             }
-            Fire(s.cast, child, new Emitter { point = s.p, forward = s.dir, power = s.factor });
+            Fire(s.cast, child, ChildSource(s));
         }
 
         /// <summary>
         /// 逐个处理线段上的敌人
         /// </summary>
-        private bool Sweep(Shot s, Vector3 old, Vector3 end)
+        private bool Sweep(Shot s, Vector3 old, Vector3 end, float oldHeight)
         {
             var g = s.group;
+            float endHeight = s.height;
             Vector3 direction = end - old;
             float distance = direction.magnitude;
             if (distance > .0001f) direction /= distance;
             while (FindHit(s,old,direction,distance,out var enemy,out float along))
             {
                 s.p = old + direction * along;
+                s.height = distance > .0001f ? Mathf.Lerp(oldHeight,endHeight,along / distance) : endHeight;
                 s.hit.Add(enemy.id);
                 if (g.ghost) s.cooldown[enemy.id] = game.elapsed + .35f;
-                elements.Impact(g.kind,s.p,enemy,s.config.Damage,s.scale,s.onKill);
+                elements.Impact(g.kind,s.p,enemy,s.config.Damage,s.scale,KillCallback(s));
                 OnContact(s,enemy);
                 if (g.kind == Rune.Boulder && enemy.hp <= 0)
                 {
@@ -62,6 +64,7 @@ namespace MageTowerDemo
                 if (s.pierce-- <= 0) return true;
             }
             s.p = end;
+            s.height = endHeight;
             return false;
         }
 
@@ -77,7 +80,9 @@ namespace MageTowerDemo
             for (int i = 0; i < s.group.split * 2; i++)
             {
                 float angle = (i % 2 == 0 ? -1 : 1) * (24 + i / 2 * 12);
-                var emitter = new Emitter { point = s.p, forward = Quaternion.Euler(0,angle,0) * s.dir, power = s.factor * .58f };
+                var emitter = ChildSource(s);
+                emitter.forward = Quaternion.Euler(0,angle,0) * s.dir;
+                emitter.power *= .58f;
                 Launch(s.cast,s.group,emitter,5,true,enemy.id);
             }
         }
@@ -142,12 +147,13 @@ namespace MageTowerDemo
                 case Rune.Parasite:
                     if (pulse && s.host && s.host.id == s.hostId && s.host.hp > 0)
                     {
-                        s.host.ApplyDamage(s.config.Damage,s.onKill);
+                        s.host.ApplyDamage(s.config.Damage,KillCallback(s));
                         OnContact(s,s.host);
                     }
                     return false;
             }
             float radius = (kind == Rune.Well ? 4.4f : kind == Rune.Sun ? 2 : 2.65f) * s.scale;
+            var onKill = pulse && kind != Rune.Well ? KillCallback(s) : null;
             if (pulse) game.fx.Show(0,s.p,game.catalog[kind].color,radius,.24f);
             foreach (var e in game.army.live)
             {
@@ -160,8 +166,8 @@ namespace MageTowerDemo
                     e.position = Vector3.MoveTowards(e.position,goal,dt * (e.type == 6 ? 1 : 8));
                 }
                 if (kind == Rune.Well || !pulse) continue;
-                if (kind == Rune.Sun) elements.Ignite(e,s.config.Damage,s.onKill);
-                else e.ApplyDamage(s.config.Damage,s.onKill);
+                if (kind == Rune.Sun) elements.Ignite(e,s.config.Damage,onKill);
+                else e.ApplyDamage(s.config.Damage,onKill);
                 OnContact(s,e);
             }
             return false;
@@ -176,7 +182,7 @@ namespace MageTowerDemo
             if (kind == Rune.Meteor)
             {
                 var enemy = game.army.Nearest(s.p,null,3.5f * s.scale);
-                elements.Impact(kind,s.p,enemy,s.config.Damage,s.scale,s.onKill);
+                elements.Impact(kind,s.p,enemy,s.config.Damage,s.scale,KillCallback(s));
                 if (enemy) OnContact(s,enemy);
                 return;
             }
@@ -185,10 +191,11 @@ namespace MageTowerDemo
             game.fx.Show(0,s.p,game.catalog[kind].color,radius,.32f);
             game.fx.Show(1,s.p,game.catalog[kind].color,radius,.24f);
             if (kind == Rune.Crystal) EmitChild(s,Rune.Ice,8);
+            var onKill = KillCallback(s);
             foreach (var e in game.army.live)
             {
                 if (e.hp <= 0 || (e.position - s.p).sqrMagnitude > radius * radius) continue;
-                e.ApplyDamage(s.config.Damage + s.stored,s.onKill);
+                e.ApplyDamage(s.config.Damage + s.stored,onKill);
                 OnContact(s,e);
             }
         }

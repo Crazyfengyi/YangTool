@@ -29,7 +29,8 @@ namespace MageTowerDemo
         private struct Emitter
         {
             internal Vector3 point, forward; // 释放位置与备用方向
-            internal bool fromTower, locked; // 跟随塔身与固定朝向
+            internal float? parentHeight; // 触发瞬间母弹的模型高度
+            internal bool fromTower, locked; // 塔顶发射与固定朝向
             internal float power; // 逻辑节点累乘倍率
             internal Revenant host; // 命中后的寄生候选
             internal int hostId; // 防止池化后误认目标
@@ -58,17 +59,18 @@ namespace MageTowerDemo
             internal Bullet body; // 池化表现
             internal Vector3 p, dir, destination; // 位置与轨迹
             internal float age, timer, scale; // 存活时间与体积
-            internal float height; // 初始高度差
+            internal float startHeight, height; // 发射高度与当前弹道高度
+            internal float turnHeight, turnRange; // 折返点的高度与返程长度
             internal int pierce; // 剩余穿透
             internal Vector3 previous, axis, pivot; // 上帧位置 轴线与公转中心
             internal float distance, nextDistance, pulse, stored, baseDamage, baseScale; // 轨迹与持续伤害
             internal bool reverse, shatter; // 下一步倒放或破碎
             internal int bounces, historyCount; // 剩余弹射与轨迹长度
-            internal bool fromTower, inbound, returned, hasHit, nearby, split, consumed, rewinding; // 生命周期标记
+            internal bool inbound, returned, hasHit, nearby, split, consumed, rewinding; // 生命周期标记
             internal float factor; // 分支伤害倍率
             internal Revenant host; // 寄生对象
             internal int hostId; // 寄生目标复用编号
-            internal System.Action<Vector3> onKill; // 持续效果保存独立击杀回调
+            internal bool deploying; // 派生的布置法术正在从触发点展开
             internal readonly Vector3[] path = new Vector3[HistorySize]; // 历史路径
             internal readonly List<float> times = new(HistorySize); // 采样时间
             internal readonly Dictionary<int, float> cooldown = new(); // 幽灵弹体对每个敌人的再次命中时间
@@ -141,17 +143,18 @@ namespace MageTowerDemo
                 }
                 remaining = interval;
             }
+            // 延迟派生的弹体与即时派生一样在下一帧开始移动
+            int flying = shots.Count;
             for (int i = pending.Count - 1; i >= 0; i--)
             {
                 var r = pending[i];
                 if (game.elapsed < r.when) continue;
                 pending.RemoveAt(i);
-                if (r.source.fromTower) r.source.point = game.Center;
                 Fire(r.cast, r.group, r.source);
             }
             if (game.elapsed < freezeUntil) return;
             Interact();
-            for (int i = shots.Count - 1; i >= 0; i--)
+            for (int i = flying - 1; i >= 0; i--)
             {
                 var s = shots[i];
                 if (!s.consumed)
@@ -189,7 +192,7 @@ namespace MageTowerDemo
             }
             if (!WandCompiler.IsProjectile(group.kind))
             {
-                WorldSpell(group.kind, source.point);
+                WorldSpell(group.kind, source);
                 return;
             }
             var target = game.army.Nearest(source.point);
@@ -266,28 +269,47 @@ namespace MageTowerDemo
         }
 
         /// <summary>
+        /// 在扫掠命中点保存母弹位置与高度 避免读取上一帧模型位置或已回收的母弹
+        /// </summary>
+        private static Emitter ChildSource(Shot s, Revenant enemy = null)
+        {
+            return new Emitter
+            {
+                point = s.p, parentHeight = s.height, forward = s.dir, power = s.factor,
+                host = enemy, hostId = enemy ? enemy.id : 0
+            };
+        }
+
+        /// <summary>
         /// 发射派生法术并记录命中对象
         /// </summary>
         private void Trigger(Shot s, Rune trigger, Revenant enemy = null)
         {
             if (s.group.trigger != trigger) return;
-            Highlight(s.cast, 1 << s.group.triggerSlot);
-            Fire(s.cast, s.group.child, new Emitter
-            {
-                point = s.p, forward = s.dir, power = s.factor, host = enemy, hostId = enemy ? enemy.id : 0
-            });
+            ReleaseChild(s.cast,s.group,ChildSource(s,enemy));
         }
 
         /// <summary>
-        /// 保存独立快照 使飞行结束后的毒素击杀仍能在正确位置触发
+        /// 从触发位置释放下一层法术并复用本组额度
         /// </summary>
-        private System.Action<Vector3> KillCallback(Cast cast, CastGroup group, float power)
+        private void ReleaseChild(Cast cast, CastGroup group, Emitter source)
         {
-            return point =>
-            {
-                Highlight(cast, 1 << group.triggerSlot);
-                Fire(cast, group.child, new Emitter { point = point, forward = Vector3.forward, power = power });
-            };
+            Highlight(cast, 1 << group.triggerSlot);
+            Fire(cast,group.child,source);
+        }
+
+        /// <summary>
+        /// 每次施伤单独取样 穿透多次命中与持续伤害各自保留当时的起点
+        /// </summary>
+        private System.Action KillCallback(Shot s) => s.group.trigger == Rune.Kill
+            ? BindKill(s.cast,s.group,ChildSource(s)) : null;
+
+        /// <summary>
+        /// 回调只保存施法快照 不引用可能被回收复用的弹体
+        /// </summary>
+        private System.Action BindKill(Cast cast, CastGroup group, Emitter source)
+        {
+            return () => ReleaseChild(cast,group,source);
         }
 
         #endregion
@@ -302,7 +324,6 @@ namespace MageTowerDemo
             var s = shots[i];
             game.factory.Despawn(s.body);
             s.host = null;
-            s.onKill = null;
             s.cast = null;
             s.group = null;
             pool.Push(s);

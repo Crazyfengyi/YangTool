@@ -18,7 +18,7 @@ namespace MageTowerDemo
             internal int kind; // 效果编号
             internal float life, total, radius, tick, damage; // 生命周期与持续效果
             internal Vector3 point; // 世界位置
-            internal System.Action<Vector3> onKill; // 毒池的击杀归属
+            internal System.Action onKill; // 毒池的击杀归属
         }
 
         private readonly List<Item> active = new(); // 场上效果
@@ -35,7 +35,7 @@ namespace MageTowerDemo
         /// 播放扩散环 碎片 拾取物 预警 毒池或连锁光束
         /// </summary>
         internal void Show(int kind, Vector3 point, Color color, float radius, float life, Vector3 direction = default,
-            float damage = 0, System.Action<Vector3> onKill = null)
+            float damage = 0, System.Action onKill = null)
         {
             if (active.Count >= 360 && kind <= 1) return;
             Item v;

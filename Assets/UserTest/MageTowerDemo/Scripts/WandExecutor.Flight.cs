@@ -7,6 +7,10 @@ namespace MageTowerDemo
     /// </summary>
     internal sealed partial class WandExecutor
     {
+        private const float DeployTime = .12f; // 在首次伤害判定前完成展开
+
+        #region 弹体初始化与生命周期
+
         /// <summary>
         /// 重置池化状态并按弹体类别设置初始朝向和寿命
         /// </summary>
@@ -38,20 +42,22 @@ namespace MageTowerDemo
             s.nextDistance = 3;
             s.pulse = .15f;
             s.timer = .25f;
-            s.height = source.fromTower ? game.mobile ? 4 : 3.45f : 0;
+            s.height = s.startHeight = source.parentHeight ?? FlightLevel(kind,0,source.fromTower);
             s.p = s.pivot = source.point;
             s.dir = s.axis = source.forward;
-            s.fromTower = source.fromTower;
             s.inbound = s.returned = s.hasHit = s.nearby = s.consumed = s.rewinding = false;
             s.split = fragment;
             s.hit.Clear();
             s.cooldown.Clear();
+            s.host = null;
+            s.hostId = 0;
             if (exclude > 0) s.hit.Add(exclude);
             s.pierce = group.pierce + (kind == Rune.Shadow ? 3 : kind == Rune.Blade ? 2 : 0);
             s.bounces = group.bounce + (kind == Rune.Snake ? 6 : 0);
-            s.onKill = group.trigger == Rune.Kill ? KillCallback(cast, group, source.power) : null;
-            if (kind is Rune.Mine or Rune.Crystal && group.count > 1)
-                s.p += s.axis * 3;
+            bool spread = kind is Rune.Mine or Rune.Crystal && group.count > 1;
+            s.deploying = !source.fromTower && (spread || kind == Rune.Parasite);
+            s.destination = s.pivot + s.axis * (spread ? 3 : range);
+            if (spread && source.fromTower) s.p = s.destination;
             if (kind == Rune.Parasite)
             {
                 s.host = source.host && source.host.id == source.hostId && source.host.hp > 0
@@ -59,12 +65,11 @@ namespace MageTowerDemo
                 if (s.host)
                 {
                     s.hostId = s.host.id;
-                    s.p = s.host.position;
+                    if (source.fromTower) s.p = s.host.position;
                 }
             }
             s.reverse = s.shatter = false;
             s.previous = s.p;
-            s.destination = source.point + s.axis * range;
             s.historyCount = 0;
             s.times.Clear();
             Record(s);
@@ -82,6 +87,7 @@ namespace MageTowerDemo
         private bool Advance(Shot s, float dt)
         {
             Vector3 old = s.p;
+            float oldAge = s.age, oldHeight = s.height;
             s.previous = old;
             if (s.shatter) return true;
             if (s.reverse)
@@ -98,42 +104,25 @@ namespace MageTowerDemo
                 s.age += dt;
                 if (kind == Rune.Parasite && (!s.host || s.host.id != s.hostId || s.host.hp <= 0)) return true;
                 Move(s, dt);
-                Record(s);
+                s.height = FlightHeight(s);
             }
-            Vector3 end = s.p;
-            float travel = Vector3.Distance(old,end);
-            s.distance += travel;
+            float travel = Vector3.Distance(old,s.p);
             if (s.group.growth)
             {
-                float growth = Mathf.Min(3,1 + s.distance * .12f);
+                float growth = Mathf.Min(3,1 + (s.distance + travel) * .12f);
                 s.scale = Mathf.Min(5,s.baseScale * growth);
                 s.config.Damage = s.baseDamage * growth;
             }
-            if (!s.rewinding && s.age >= s.timer)
-            {
-                s.timer += .25f;
-                Trigger(s, Rune.Timer);
-            }
-            if (s.group.trigger == Rune.Distance && travel > .0001f)
-            {
-                while (s.distance >= s.nextDistance)
-                {
-                    s.p = Vector3.Lerp(old,end,1 - (s.distance - s.nextDistance) / travel);
-                    s.nextDistance += 3;
-                    Trigger(s, Rune.Distance);
-                }
-                s.p = end;
-            }
+            // 先截取实际飞行段 避免在碰撞终点以外触发
+            bool ended = !Persistent(kind) && kind != Rune.Meteor && Sweep(s,old,s.p,oldHeight);
+            TriggerAlongPath(s,oldAge,oldHeight,travel);
+            if (!s.rewinding) Record(s);
             if (s.group.trigger == Rune.Near && !s.nearby && Crowded(s.p))
             {
                 s.nearby = true;
                 Trigger(s, Rune.Near);
             }
-            if (Persistent(kind))
-            {
-                if (Field(s, dt)) return true;
-            }
-            else if (kind != Rune.Meteor && Sweep(s, old, end)) return true;
+            if (ended || (Persistent(kind) && Field(s,dt))) return true;
             Place(s);
             if (s.returned)
             {
@@ -150,6 +139,47 @@ namespace MageTowerDemo
         }
 
         /// <summary>
+        /// 按实际经过的时间和距离采样 保留触发瞬间的位置与高度
+        /// </summary>
+        private void TriggerAlongPath(Shot s, float oldAge, float oldHeight, float planned)
+        {
+            float travel = Vector3.Distance(s.previous,s.p);
+            float distance = s.distance;
+            s.distance += travel;
+            if (s.group.trigger == Rune.Timer && !s.rewinding)
+            {
+                float fraction = planned > .0001f ? Mathf.Clamp01(travel / planned) : 1;
+                float endAge = Mathf.Lerp(oldAge,s.age,fraction);
+                while (s.timer <= endAge)
+                {
+                    TriggerAt(s,oldHeight,Mathf.InverseLerp(oldAge,endAge,s.timer));
+                    s.timer += .25f;
+                }
+            }
+            if (s.group.trigger != Rune.Distance || travel <= .0001f) return;
+            while (s.nextDistance <= s.distance)
+            {
+                TriggerAt(s,oldHeight,(s.nextDistance - distance) / travel);
+                s.nextDistance += 3;
+            }
+        }
+
+        /// <summary>
+        /// 仅修改子组快照 不覆盖母弹当前的飞行状态
+        /// </summary>
+        private void TriggerAt(Shot s, float oldHeight, float fraction)
+        {
+            var source = ChildSource(s);
+            source.point = Vector3.Lerp(s.previous,s.p,fraction);
+            source.parentHeight = Mathf.Lerp(oldHeight,s.height,fraction);
+            ReleaseChild(s.cast,s.group,source);
+        }
+
+        #endregion
+
+        #region 运动与表现
+
+        /// <summary>
         /// 调整公转 螺旋 波浪 定点和返程运动
         /// </summary>
         private void Move(Shot s, float dt)
@@ -162,16 +192,28 @@ namespace MageTowerDemo
             if (homes && !s.inbound && (s.age >= s.config.Lifetime * .5f || s.distance >= 9 || kind == Rune.Bat && s.hasHit))
             {
                 s.inbound = true;
+                s.turnHeight = s.height;
+                s.turnRange = Vector3.Distance(s.p,s.pivot);
                 s.hit.Clear();
                 s.cooldown.Clear();
-                s.config.Lifetime = Mathf.Max(s.config.Lifetime,s.age + 3);
+                s.config.Lifetime = Mathf.Max(s.config.Lifetime,s.age + Mathf.Max(3,s.turnRange / Mathf.Max(speed,10) + .1f));
             }
             if (s.inbound)
             {
-                s.p = Vector3.MoveTowards(s.p,game.Center,Mathf.Max(speed,10) * dt);
-                s.returned = (s.p - game.Center).sqrMagnitude < .01f;
+                Vector3 home = s.pivot - s.p;
+                if (home.sqrMagnitude > .0001f) s.dir = home.normalized;
+                s.p = Vector3.MoveTowards(s.p,s.pivot,Mathf.Max(speed,10) * dt);
+                s.returned = s.p == s.pivot;
                 return;
             }
+            if (s.deploying)
+            {
+                Vector3 goal = kind == Rune.Parasite ? s.host.position : s.destination;
+                s.p = Vector3.Lerp(s.pivot,goal,s.age / DeployTime);
+                if (s.age >= DeployTime) s.deploying = false;
+                return;
+            }
+            if (kind == Rune.Parasite) { s.p = s.host.position; return; }
             if (game.elapsed < attractUntil)
             {
                 s.p = Vector3.MoveTowards(s.p,attractPoint,Mathf.Max(10,speed) * dt);
@@ -180,12 +222,10 @@ namespace MageTowerDemo
             if (g.hover && s.age >= .45f) return;
             if (g.orbit || g.spiral)
             {
-                if (g.orbit && s.fromTower) s.pivot = game.Center;
                 float r = g.spiral ? s.age * speed * .57f : Mathf.Min(3.7f,s.age * 10);
                 s.p = s.pivot + Quaternion.Euler(0,s.age * (g.spiral ? 235 : 137) * g.speed,0) * s.axis * r;
                 return;
             }
-            if (kind == Rune.Parasite) { s.p = s.host.position; return; }
             if (kind is Rune.Mine or Rune.Crystal) return;
             if (kind == Rune.Eye)
             {
@@ -215,23 +255,50 @@ namespace MageTowerDemo
         }
 
         /// <summary>
+        /// 塔顶发射与各类弹体的常规飞行高度
+        /// </summary>
+        private static float FlightLevel(Rune kind, float age, bool fromTower = false)
+        {
+            return kind switch
+            {
+                Rune.Eye or Rune.Parasite => 1.95f + .14f * Mathf.Sin(age * 6),
+                Rune.Mine or Rune.Crystal or Rune.Tornado => .1f,
+                _ => fromTower ? 4.13f : .68f
+            };
+        }
+
+        /// <summary>
+        /// 模型和子法术共用同一飞行高度 平面坐标仍用于索敌和碰撞
+        /// </summary>
+        private static float FlightHeight(Shot s)
+        {
+            if (s.inbound)
+            {
+                if (s.returned) return s.startHeight;
+                return Mathf.Lerp(s.startHeight,s.turnHeight,Vector3.Distance(s.p,s.pivot) / s.turnRange);
+            }
+            Rune kind = s.group.kind;
+            float height = Mathf.MoveTowards(s.startHeight,FlightLevel(kind,s.age),s.age * 13);
+            if (kind == Rune.Meteor) height += Mathf.Sin(Mathf.PI * Mathf.Clamp01(s.age / s.config.Lifetime)) * 3;
+            return height;
+        }
+
+        /// <summary>
         /// 让模型朝向运动方向并表现飞行高度
         /// </summary>
         private void Place(Shot s)
         {
             Rune kind = s.group.kind;
-            float height = .68f + Mathf.Max(0,s.height - s.age * 13);
-            if (kind == Rune.Meteor) height += Mathf.Sin(Mathf.PI * Mathf.Clamp01(s.age / s.config.Lifetime)) * 3;
-            if (kind is Rune.Eye or Rune.Parasite) height = 1.95f + .14f * Mathf.Sin(s.age * 6);
-            if (kind is Rune.Mine or Rune.Crystal or Rune.Tornado) height = .1f;
-            Vector3 look = s.inbound ? game.Center - s.p : s.dir;
+            Vector3 look = s.dir;
             Quaternion rot = look.sqrMagnitude > .0001f ? Quaternion.LookRotation(look) : Quaternion.identity;
             if (kind is Rune.Well or Rune.Devour or Rune.Sun or Rune.Tornado or Rune.Boomerang)
                 rot *= Quaternion.Euler(0,s.age * 240,0);
             if (kind == Rune.Boulder) rot *= Quaternion.Euler(s.distance * 78,0,0);
             if (kind == Rune.Eye) rot = Quaternion.identity;
             s.body.transform.localScale = Vector3.one * s.scale;
-            s.body.transform.SetPositionAndRotation(s.p + Vector3.up * height,rot);
+            s.body.transform.SetPositionAndRotation(s.p + Vector3.up * s.height,rot);
         }
+
+        #endregion
     }
 }

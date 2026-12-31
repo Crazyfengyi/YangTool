@@ -16,7 +16,7 @@ namespace MageTowerDemo
         internal int type, id, attack; // 敌人种类与连续编号
         internal float chill, frozen, burn, poison, tick, fireDamage, poisonDamage; // 元素计时和持续伤害
         internal int cold; // 寒冷层数
-        internal System.Action<Vector3> fireKill, poisonKill; // 持续效果的击杀归属
+        internal System.Action fireKill, poisonKill; // 持续效果的击杀归属
 
         /// <summary>
         /// 复用时重置全部计时
@@ -49,13 +49,13 @@ namespace MageTowerDemo
         /// <summary>
         /// 仅在生命首次降至零时通知施法组
         /// </summary>
-        internal bool ApplyDamage(float amount, System.Action<Vector3> onKill)
+        internal bool ApplyDamage(float amount, System.Action onKill)
         {
             if (hp <= 0 || amount <= 0) return false;
             hp -= amount;
             flash = .09f;
             game.numbers.ShowAtWorld(position + Vector3.up * (radius * 3), amount, amount >= 60, targetId: id);
-            if (hp <= 0) onKill?.Invoke(position);
+            if (hp <= 0) onKill?.Invoke();
             return true;
         }
 
